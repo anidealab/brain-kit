@@ -1,0 +1,26 @@
+---
+name: professionals-toolkit
+description: "What AnIdeaLab's website shows the brain doing for each profession it has a page for (web designers, video editors), with a loose way to do each: what the owner might say, what the brain keeps, what it needs, the steps, what it never does and the first time. Use when the owner asks, in a few words, for something like what the site showed (a client's change from one line, \"same as last time\", a shot found across their drives, an invoice from what was agreed, a catch nobody asked for), when they say they saw it on the site, and in a new owner's first sessions when their work is one of these professions."
+---
+
+# The professionals toolkit
+
+AnIdeaLab's website has a page for some professions, each showing the brain doing a few jobs for someone in that line of work. Many owners buy after seeing one, so they ask for exactly that, in a few words that assume the brain knows their clients: "Same as last time." The brain should know what they mean and how to start, never answer that it doesn't know. This skill is that: one file per profession, with a part for every job its page shows.
+
+## When to use it
+- **The owner asks for something like a job in a profession's file,** or says they saw it on the site.
+- **A new owner's first sessions,** when their work is one of the professions below: read its file before suggesting a first small job, and offer the one that fits what they have so far (often: tell the brain about one client, or connect the computer).
+
+## How to use it
+- **Open the profession's file and find the job.** Each part says what the owner might say, what the brain keeps, what it needs, a loose process, what it never does and the first time.
+- **A starting point, not a script.** The owner's own notes and decisions come first, and their way of working wins over the steps here. Anything else they ask is worked out the usual way ([guide mode](../guide-mode/SKILL.md)).
+- **The notes go on the usual shelves,** never in this skill (it's know-how only): a client is a note in `knowledge/ventures/`, a folder once it has jobs (a note per job); its people in `knowledge/people/`; what the owner decided or agreed with a client on the decisions shelf ([the brain spec](../brain-spec/SKILL.md#saving-knowledge)). Save as you go, so the next ask needs fewer words.
+- **Say what a job needs, once, plainly.** Some need the owner's computer connected (the `my-pc` runner, or `my-mac` on a Mac) or an app connected (their email, say). If it isn't, say so and offer it ([my-pc, "Not set up yet"](../my-pc/SKILL.md#not-set-up-yet)), then do what you can without it and say what's left.
+- **The catch nobody asked for.** The pages show the brain noticing something on the side: a card about to lapse, a licence that doesn't cover the new use, a client's wish. That comes from reading the client's whole note, and the job's, before the job, not just the line the job needs. Say what you noticed after the job's reply, and which note it came from.
+- **What it never does,** in every profession: sends anything to a client without the owner's go (a message is a draft for them; one an agent sends on their go ends with the core's sign-off); pays anyone or spends without their go; keeps a password or card number in a note (only where a login is kept, and when a card runs out); or passes a guess off as a fact.
+
+## The professions
+- [Web designers](web-designers.md): a client's change from one line (the logo in, published), the client's contact, brand files, hosting and where the login is kept, and a domain about to lapse on an expired card.
+- [Video editors](video-editors.md): "same as last time" (a new job set up like the client's last), a shot found across the drives with its timecode, an invoice drafted from the client's rate and what was agreed, and a licence or a client's wish caught.
+
+AnIdeaLab adds a profession's file here, through a brain update, when its site gets a page for one.
