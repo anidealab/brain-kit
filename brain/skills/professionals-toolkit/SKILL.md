@@ -1,6 +1,6 @@
 ---
 name: professionals-toolkit
-description: "What AnIdeaLab's website shows the brain doing for each profession it has a page for (web designers, video editors), with a loose way to do each: what the owner might say, what the brain keeps, what it needs, the steps, what it never does and the first time. Use when the owner asks, in a few words, for something like what the site showed (a client's change from one line, \"same as last time\", a shot found across their drives, an invoice from what was agreed, a catch nobody asked for), when they say they saw it on the site, and in a new owner's first sessions when their work is one of these professions."
+description: "What AnIdeaLab's website shows the brain doing for each profession it has a page for (web designers, video editors, AI creators), with a loose way to do each: what the owner might say, what the brain keeps, what it needs, the steps, what it never does and the first time. Use when the owner asks, in a few words, for something like what the site showed (a client's change from one line, \"same as last time\", a shot found across their drives, an invoice from what was agreed, a catch nobody asked for, a character swap or tonight's clip that remembers what each provider turned down), when they say they saw it on the site, and in a new owner's first sessions when their work is one of these professions."
 ---
 
 # The professionals toolkit
@@ -21,6 +21,7 @@ AnIdeaLab's website has a page for some professions, each showing the brain doin
 
 ## The professions
 - [Web designers](web-designers.md): a client's change from one line (the logo in, published), the client's contact, brand files, hosting and where the login is kept, and a domain about to lapse on an expired card.
+- [AI creators](ai-creators.md): a clip swapped for a character from one line, remembering his sheet, the model and size that worked, what each provider turned down and what each render cost; and tonight's clip from a recurring cast, with its caption, ready to post.
 - [Video editors](video-editors.md): "same as last time" (a new job set up like the client's last), a shot found across the drives with its timecode, an invoice drafted from the client's rate and what was agreed, and a licence or a client's wish caught.
 
 AnIdeaLab adds a profession's file here, through a brain update, when its site gets a page for one.
