@@ -32,6 +32,7 @@ This is AnIdeaLab's file, not the owner's. AnIdeaLab keeps it in the kit's repo,
 | Video editors | Video editors, videographers, creators who edit video for clients | `https://anidealab.com/ai-for-video-editors?from=message` | live |
 | AI creators | People who make AI video or images: characters, clips, viral swaps, on fal or similar | `https://anidealab.com/ai-for-ai-creators?from=message` | live |
 | Developers and founders | Software developers, indie hackers, solo founders and anyone building several projects with AI at once | `https://anidealab.com/ai-that-remembers?from=message` | live |
+| Private people | Someone written to as themselves, not about their work: family, friends, neighbours, a school or club contact | `https://anidealab.com/ai-that-keeps-track?from=message` | live |
 | Accountants | Accountants, bookkeepers, tax agents | `https://anidealab.com/assistant/accountant?from=message` | live |
 | Short-stay hosts | Airbnb and holiday-home hosts, people who manage short stays for owners | `https://anidealab.com/assistant/short-stay-host?from=message` | live |
 | Coaches | Coaches, course creators, online tutors and trainers | `https://anidealab.com/assistant/coach?from=message` | live |
