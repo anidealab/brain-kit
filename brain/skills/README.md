@@ -2,6 +2,8 @@
 
 How to do things. Every skill, the brain's own and copied, has a line in a list by topic, one line per skill, so open the list your job falls under, then the skill. Any agent, Claude Code included, reads this and opens the `SKILL.md` it needs, so keep it short: a new skill gets a line in a list, and only one most jobs need goes here too. How a skill is shaped and when to write one: the [brain spec](brain-spec/SKILL.md#a-skill). To find and add more: [find-skills](find-skills/SKILL.md).
 
+**Before adding or writing one,** check it against the core, the owner's own skills and defaults, and how the brain saves work (shelves, task notes, commits). If it would clash, tell the owner what and let them choose before saving it.
+
 **The two kinds.** In each list the brain's own come first, under "The brain's own": written for this brain, and changed freely. Any skill can have a `LESSONS.md` beside it: what agents learned using it here ([how skills learn](brain-spec/SKILL.md#how-skills-learn)). The rest are copied and kept as they came, and [lists/sources.md](lists/sources.md) names each with its source, commit and licence. That list is how the scripts tell the two kinds apart: a skill with a line in it is copied, and any other is the brain's own.
 
 ## The main ones
