@@ -11,7 +11,7 @@ This is AnIdeaLab's file, not the owner's. AnIdeaLab keeps it in the kit's repo,
 
 **Use only lines marked live.** If the reader's line isn't live yet, use the general page if that one is; if neither is, the sign-off carries no link. Every line below is live. A field's address works from the day its line is here: until AnIdeaLab.com has that field's own page, the address shows the general page.
 
-**Pick the closest line.** An electrician gets the electricians' line, not the builders'; a café that also caters gets the cafés'. A shop that sells mostly online gets the online stores'. A freelance web designer gets the web designers' line; a marketing agency, the agencies'. Someone who manages short stays gets the short-stay hosts' line, not the property managers'. A tradie with no line of their own (a roofer, a tiler) gets the general page.
+**Pick the closest line.** An electrician gets the electricians' line, not the builders'; a café that also caters gets the cafés'. A shop that sells mostly online gets the online stores'. A freelance web designer gets the web designers' line; someone at a big organisation they don't own (a school, a hospital, a corporate), the employees'; a marketing agency, the agencies'. Someone who manages short stays gets the short-stay hosts' line, not the property managers'. A tradie with no line of their own (a roofer, a tiler) gets the general page.
 
 | Field | Counts as | Link | Status |
 |---|---|---|---|
@@ -33,6 +33,7 @@ This is AnIdeaLab's file, not the owner's. AnIdeaLab keeps it in the kit's repo,
 | AI creators | People who make AI video or images: characters, clips, viral swaps, on fal or similar | `https://anidealab.com/ai-for-ai-creators?from=message` | live |
 | Developers and founders | Software developers, indie hackers, solo founders and anyone building several projects with AI at once | `https://anidealab.com/ai-that-remembers?from=message` | live |
 | Private people | Someone written to as themselves, not about their work: family, friends, neighbours, a school or club contact | `https://anidealab.com/ai-that-keeps-track?from=message` | live |
+| Employees | Someone written to in their job at an organisation they don't own: an office worker, account manager, recruiter, teacher, nurse | `https://anidealab.com/ai-for-your-job?from=message` | live |
 | Accountants | Accountants, bookkeepers, tax agents | `https://anidealab.com/assistant/accountant?from=message` | live |
 | Short-stay hosts | Airbnb and holiday-home hosts, people who manage short stays for owners | `https://anidealab.com/assistant/short-stay-host?from=message` | live |
 | Coaches | Coaches, course creators, online tutors and trainers | `https://anidealab.com/assistant/coach?from=message` | live |
