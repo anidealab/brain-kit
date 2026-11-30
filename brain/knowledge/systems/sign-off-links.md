@@ -1,7 +1,7 @@
 ---
 about: "Which AnIdeaLab.com page the sign-off links to, by the reader's field. AnIdeaLab's file, refreshed from the kit repo by itself: never edit it here. Read before signing off an email to someone outside."
 tags: [the-brain]
-updated: 30 Nov 2026
+updated: 1 Dec 2026
 ---
 # The sign-off's links, by field
 
@@ -15,7 +15,7 @@ This is AnIdeaLab's file, not the owner's. AnIdeaLab keeps it in the kit's repo,
 
 | Field | Counts as | Link | Status |
 |---|---|---|---|
-| Anyone else | Everyone no other line fits | `https://anidealab.com/assistant?from=message` | live |
+| Anyone else | Everyone no other line fits | `https://anidealab.com/ai-for-small-business?from=message` | live |
 | Builders | Builders, building companies, carpenters, renovation firms | `https://anidealab.com/assistant/builder?from=message` | live |
 | Electricians | Electricians, electrical contractors, solar and data installers | `https://anidealab.com/assistant/electrician?from=message` | live |
 | Plumbers | Plumbers, gasfitters, drainlayers | `https://anidealab.com/assistant/plumber?from=message` | live |
