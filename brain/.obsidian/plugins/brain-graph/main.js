@@ -1162,8 +1162,18 @@ const ICONS = {
   replay: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/>',
   fit: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>',
   settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  // The two libraries, for the centre buttons (shapes from Lucide, ISC licence).
+  knowledge: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  skills: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.75" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.75" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.75" cy="17.5" r="1.1" fill="currentColor" stroke="none"/>',
 };
+
+// The centre buttons: what each follows, its icon and its tooltip (with its key).
+const CENTRE_ON = [
+  ['all', 'fit', 'Centre on the whole brain, and follow it as it grows (F)'],
+  ['knowledge', 'knowledge', 'Centre on the knowledge library (K)'],
+  ['skills', 'skills', 'Centre on the skills library (S)'],
+];
 
 function el(parent, tag, cls, text) {
   const e = document.createElement(tag);
@@ -1246,6 +1256,7 @@ class BrainView extends ItemView {
     this.playing = false;
     this.cam = { x: 0, y: 0, k: 1 };
     this.autoCam = true;
+    this.camOn = 'all'; // what the camera follows: the whole brain, or just the knowledge or skills library
     this.camReady = false;
     this.hover = -1;
     this.chartHover = -1;
@@ -1364,6 +1375,8 @@ class BrainView extends ItemView {
     return {
       shown: Uint8Array.from(model.edges, (e) => ((e.bridge && set.bridges === 'hover') || e.list >= 0 || e.hub ? 0 : 1)),
       hidden: Uint8Array.from(model.nodes, (nd) => (excludedBy(this.excluded || [], vaultPath(nd.path)) ? 1 : 0)),
+      // Which library each note is in, for the centre buttons: 1 knowledge, 2 skills, 0 neither.
+      lib: Uint8Array.from(model.nodes, (nd) => { const top = vaultPath(nd.path).split('/')[0]; return top === 'knowledge' ? 1 : top === 'skills' ? 2 : 0; }),
     };
   }
 
@@ -1443,9 +1456,14 @@ class BrainView extends ItemView {
     const now = el(bar, 'div', 'bg-now');
     this.nowTitle = el(now, 'div', 'bg-now-title');
     this.nowMeta = el(now, 'div', 'bg-now-meta');
-    // Recentre, a button on the navigator at the bottom: the camera follows the
-    // brain again as it moves and grows. It's lit while the camera is following.
-    this.fitBtn = iconButton(bar, 'fit', 'Recentre: follow the brain as it moves and grows (F)', () => { this.autoCam = true; this.requestFrame(); });
+    // Recentre: three buttons in one small group on the navigator at the bottom, for the whole brain,
+    // the knowledge library or the skills library. The camera follows that as it moves and grows,
+    // and the one it's following is lit.
+    const centre = el(bar, 'div', 'bg-centre');
+    this.centreBtns = {};
+    for (const [key, icon, label] of CENTRE_ON) {
+      this.centreBtns[key] = iconButton(centre, icon, label, () => this.centreOn(key));
+    }
     this.listBtn = iconButton(bar, 'list', 'Commits', () => this.toggleList());
     this.speedBtn = el(bar, 'button', 'bg-speed');
     this.speedBtn.title = 'Replay speed';
@@ -1719,10 +1737,19 @@ class BrainView extends ItemView {
     else if (k === 'ArrowLeft' || k === 'ArrowUp') this.stepBy(-1);
     else if (k === 'Home') this.glideTo(0);
     else if (k === 'End') { if (this.model) this.glideTo(this.model.endBeat + SETTLE); }
-    else if (k === 'f' || k === 'F') { this.autoCam = true; this.requestFrame(); }
+    else if (k === 'f' || k === 'F') this.centreOn('all');
+    else if (k === 'k' || k === 'K') this.centreOn('knowledge');
+    else if (k === 's' || k === 'S') this.centreOn('skills');
     else if (k === 'Escape') { this.toggleSettings(false); this.toggleList(false); }
     else return;
     e.preventDefault();
+  }
+
+  // Point the camera at the whole brain or one library, and follow it from there.
+  centreOn(which) {
+    this.camOn = which;
+    this.autoCam = true;
+    this.requestFrame();
   }
 
   requestFrame() {
@@ -2196,16 +2223,20 @@ class BrainView extends ItemView {
   }
 
   // The camera eases to fit the dots that are showing, so the brain fills the view
-  // as it grows. Panning or zooming by hand turns that off until you press F.
+  // as it grows; or just one library's dots, when a library's centre button is on.
+  // Panning or zooming by hand turns that off until you press a centre button, F, K or S.
   updateCamera(dt) {
     const N = this.ns, S = this.sim, n = this.model.nodes.length;
     if (!this.autoCam && this.camReady) return false;
+    const want = this.camOn === 'knowledge' ? 1 : this.camOn === 'skills' ? 2 : 0, lib = this.focus && this.focus.lib;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (let i = 0; i < n; i++) {
-      if (!N.on[i]) continue;
-      const x = S.x[i], y = S.y[i];
-      if (x < x0) x0 = x; if (x > x1) x1 = x;
-      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    for (let pass = want && lib ? 0 : 1; pass < 2 && x0 === Infinity; pass++) {
+      for (let i = 0; i < n; i++) {
+        if (!N.on[i] || (pass === 0 && lib[i] !== want)) continue;
+        const x = S.x[i], y = S.y[i];
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
     }
     if (x0 === Infinity) { x0 = y0 = -1; x1 = y1 = 1; }
     const area = this.graphArea();
@@ -2419,7 +2450,7 @@ class BrainView extends ItemView {
     }
     set('lines', fmtNum(lines), this.statEls.lines);
     const atEnd = this.tau >= m.endBeat - 0.01;
-    this.fitBtn.classList.toggle('is-following', this.autoCam);
+    for (const key in this.centreBtns) this.centreBtns[key].classList.toggle('is-following', this.autoCam && this.camOn === key);
     set('title', s ? s.subject : '', this.nowTitle);
     set('meta', s ? `${s.author} · ${fmtWhen(s.t)}${atEnd ? ' · latest' : ''}` : '', this.nowMeta);
     const cur = s ? i : -1;

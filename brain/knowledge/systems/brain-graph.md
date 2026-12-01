@@ -22,7 +22,8 @@ A view inside Obsidian that shows the brain growing, which came with the kit. Ev
 ## Using it
 - **Play** with the round button or the space bar. Drag along the curve, scroll over it or use the arrow keys to move through commits; the list button opens every commit.
 - **Point at a dot** to see its links; click it to open the note. Drag a dot and its circle follows (physics on).
-- **Zoom** with the scroll wheel; double-click or press F to recentre.
+- **Zoom** with the scroll wheel; double-click to recentre.
+- **Centre on** the whole brain, the knowledge library or the skills library with the three buttons in the timeline box (or F, K and S). The camera fits that part and follows it as it grows; the lit button is the one it's following. Panning or zooming by hand stops it, and a double-click picks it up again.
 - **Live:** while it's open it checks for new commits every 15 seconds and plays them in.
 - **Options** (the sliders button, top right): speed, replay when opened, skill links on hover or always, physics and hold shape, theme and accent colour. They save to `.obsidian/plugins/brain-graph/data.json`. The replay always shows the whole history.
 

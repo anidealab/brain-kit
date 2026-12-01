@@ -312,6 +312,18 @@
 .brain-graph .bg-now-meta { margin-top: 2px; font-size: 11px; color: var(--bg-muted); font-variant-numeric: tabular-nums; }
 .brain-graph .bg-dock .bg-icon { width: 28px; height: 28px; border-radius: 8px; }
 .brain-graph .bg-dock .bg-icon svg { width: 16px; height: 16px; }
+/* The centre buttons (1 Dec 2026): the whole brain, knowledge or skills, in one small pill. */
+.brain-graph .bg-centre {
+  flex: none;
+  display: inline-flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--bg-faint);
+}
+.brain-graph .bg-dock .bg-centre .bg-icon { width: 26px; height: 24px; border-radius: 8px; }
+.brain-graph .bg-dock .bg-centre .bg-icon svg { width: 15px; height: 15px; }
+.brain-graph .bg-centre .bg-icon.is-following { background: var(--bg-accent-soft); }
 .brain-graph .bg-speed {
   flex: none;
   min-width: 34px;
