@@ -473,6 +473,15 @@ def skill_lists(lib):
     for name in skills:
         if name not in listed:
             out.append(f"skills/{name}: no line in a topic list in skills/lists/; add one (under \"The brain's own\" if it's the brain's own)")
+    # A list is named for a kind of job or a tool, never a venture or project: projects end and the list goes stale with them.
+    projects = set()
+    for dirpath, dirnames, _ in os.walk(os.path.join(lib.root, "knowledge", "ventures")):
+        dirnames[:] = [d for d in dirnames if d != "history"]
+        projects |= set(dirnames)
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if f.endswith(".md") and f[:-3] in projects:
+            out.append(f"skills/lists/{f}: named like a venture or project folder; split it into lists by kind of job, "
+                       "and link those from the venture's note (the brain spec's \"A skill\")")
     return out
 
 

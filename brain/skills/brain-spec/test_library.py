@@ -72,6 +72,7 @@ class LibraryTest(unittest.TestCase):
                                     "Not a line: [plain](../plain/SKILL.md).\n"
                                     "## Copied\nFrom [a/b](https://github.com/a/b), commit `abc1234`, copied 1 Oct 2026.\n"
                                     "- [copied](../copied/SKILL.md): kept as it came. [tidy](../tidy/SKILL.md), [ghost](../ghost/SKILL.md).\n",
+            "skills/lists/robot.md": "# Robot\n- [brain-spec](../brain-spec/SKILL.md): the spec.\n",
             "skills/lists/sources.md": "# Where they came from\nSee [brain-spec](../brain-spec/SKILL.md).\n## a/b\n"
                                        "From [a/b](https://github.com/a/b), commit `abc1234`, copied 1 Oct 2026.\n\n"
                                        "- [copied](../copied/SKILL.md)\n- [tidy](../tidy/SKILL.md)\n- [ghost](../ghost/SKILL.md)\n",
@@ -162,6 +163,8 @@ class LibraryTest(unittest.TestCase):
         self.assertIn("skills/ghost/SKILL.md: links LESSONS.md, but there isn't one", problems)
         self.assertIn("skills/plain: no line in a topic list", problems, "a link outside a list item isn't a line")
         self.assertIn("skills/lists/work.md: a source's \"From\" line", problems)
+        self.assertIn("skills/lists/robot.md: named like a venture or project folder", problems)
+        self.assertNotIn("skills/lists/work.md: named like", problems)
         for fine in ("skills/tidy", "skills/plain/", "skills/copied/SKILL.md: 2", "skills/lists/sources.md:", "skills/other:"):
             self.assertNotIn(fine, problems)
 
