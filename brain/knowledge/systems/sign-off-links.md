@@ -26,7 +26,7 @@ This is AnIdeaLab's file, not the owner's. AnIdeaLab keeps it in the kit's repo,
 | Real estate agents | Real estate agents, agencies, people who sell property | `https://anidealab.com/assistant/real-estate?from=message` | live |
 | Property managers | Property managers, rental and letting agents | `https://anidealab.com/assistant/property-manager?from=message` | live |
 | Shops | Shops, boutiques, market stalls, other retail with a counter | `https://anidealab.com/assistant/shop?from=message` | live |
-| Online stores | Online stores, e-commerce brands, people who sell on Shopify, Etsy, Amazon or eBay | `https://anidealab.com/assistant/ecommerce?from=message` | live |
+| Online stores | Online stores, e-commerce brands, people who sell on Shopify, Etsy, Amazon, TikTok Shop or eBay | `https://anidealab.com/ai-for-online-sellers?from=message` | live |
 | Agencies | Marketing, advertising, design and web agencies and studios | `https://anidealab.com/assistant/agency?from=message` | live |
 | Web designers | Web designers and developers, freelancers and small studios who build sites for clients | `https://anidealab.com/ai-for-web-designers?from=message` | live |
 | Video editors | Video editors, videographers, creators who edit video for clients | `https://anidealab.com/ai-for-video-editors?from=message` | live |
