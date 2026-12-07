@@ -1,8 +1,8 @@
 # Index my computer, on Windows. The installer runs it last with -Map when BRAIN_KIT_SETUP=1 is set (AnIdeaLab's
-# set-up command), as a file from the kit's folder, with -Root C:\AI-Brain-Link: the map, nothing read. Then the
+# set-up command), as a file from the kit's folder, with -Root C:\ai-link-ail: the map, nothing read. Then the
 # set-up's agent runs it as a job on the owner's runner with -Plan (what to read) and -Minutes, and -More for the rest.
 # It also runs on its own, anywhere (no -Map or -Plan: map and read it all):
-#   powershell -ExecutionPolicy Bypass -File set-up\index-computer.ps1 -Root C:\AI-Brain-Link [-Map | -Plan <file> | -More] [-Minutes 45]
+#   powershell -ExecutionPolicy Bypass -File set-up\index-computer.ps1 -Root C:\ai-link-ail [-Map | -Plan <file> | -More] [-Minutes 45]
 #   (as a runner job: download it to a file first, set $env:INDEX_KIT_REF to the kit commit, and run it with -Root;
 #   away from the kit's folder it downloads its Python files from the kit at that commit.)
 # It gets uv (Astral's, MIT/Apache) into a folder of its own, and uv a Python and MarkItDown (Microsoft's,

@@ -3,13 +3,13 @@
 # in the browser, to sign in or sign up for a paid plan (S skips it), and asks whether you'd like Obsidian.
 # Then it installs Git and GitHub's command line (gh) if they're missing, and Obsidian if you said yes, signs
 # you in to GitHub, makes your brain's private repo (inviting AnIdeaLab's testing account to it, as the terms
-# say) and puts the brain in it, puts your copy in C:\AI-Brain-Link, sets up the PC runner if you say yes to
+# say) and puts the brain in it, puts your copy in C:\ai-link-ail, sets up the PC runner if you say yes to
 # it, so AI agents can run jobs on this PC, then sets Obsidian up on your brain, with its syncing on, if you
 # chose Obsidian. It doesn't open Obsidian: you go back to your chat, and your agent says how to open it.
 # Obsidian and the runner are extras: your brain works without either, and pasting the same command again
 # adds one later.
 # Safe to run again: it skips what's already done. It ends with a list of which steps finished, and
-# keeps it in C:\AI-Brain-Link\_logs\install.log, which the setup check reads.
+# keeps it in C:\ai-link-ail\_logs\install.log, which the setup check reads.
 # Where the brain comes from, first found:
 # - -Brain <a brain folder or a .bundle file>;
 # - a .bundle file next to this script (the zip tools\kit.py makes);
@@ -22,7 +22,9 @@ param([string]$Brain = '', [string]$Zip = '')
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $check = $env:BRAIN_KIT_CHECK # a test folder: nothing is installed, and GitHub and Obsidian aren't touched
-$root = if ($check) { $check } else { 'C:\AI-Brain-Link' }
+# The brain's folder on this PC: C:\ai-link-ail. A PC set up by an earlier kit has C:\AI-Brain-Link, and
+# goes on using it: never a second folder beside the first.
+$root = if ($check) { $check } elseif ((Test-Path 'C:\AI-Brain-Link') -and -not (Test-Path 'C:\ai-link-ail')) { 'C:\AI-Brain-Link' } else { 'C:\ai-link-ail' }
 # AnIdeaLab's set-up (the brain set up for you): BRAIN_KIT_SETUP=1, in the command its set-up page gives. It
 # lets AnIdeaLab's set-up account in to the brain even when the brain was made already (from the template),
 # maps this PC last (set-up\index-computer.ps1 -Map, beside install\: folders and documents' names, nothing opened) and sends the
@@ -46,7 +48,7 @@ function Ask($q, $default) {
   return $a.Trim()
 }
 
-# The steps and how each went, kept in C:\AI-Brain-Link\_logs\install.log as it goes and listed at the end,
+# The steps and how each went, kept in the brain's folder, in _logs\install.log, as it goes and listed at the end,
 # so if the setup stops, or its window is closed, the brain's agent and the setup check can see how far it
 # got. On an owner's PC (31 Oct 2026) it stopped after Obsidian with nothing on screen or on the PC to say why.
 $steps = [ordered]@{}
@@ -138,7 +140,7 @@ function Install-App($id, $what, [scriptblock]$find, [switch]$optional) {
   } elseif ($code -eq 0 -or $out -match 'already installed|No available upgrade') {
     "$what is installed, but this window can't see it yet. Close PowerShell, open it again and paste the same command."
   } else {
-    "Installing $what didn't finish (winget stopped with code $code; what it said is above). Paste the same command again. If it stops here again, send C:\AI-Brain-Link\_logs\install.log to whoever is helping you."
+    "Installing $what didn't finish (winget stopped with code $code; what it said is above). Paste the same command again. If it stops here again, send $logFile to whoever is helping you."
   }
   if ($optional) { Log "carried on without ${what}: $why"; return }
   throw $why
@@ -194,6 +196,13 @@ function New-BrainRepo($from) {
     $t = [IO.File]::ReadAllText($f.FullName, $noBom)
     $n = $t.Replace('{KIT_DATE}', $day).Replace('{KIT_ISO}', $iso)
     if ($n -cne $t) { [IO.File]::WriteAllText($f.FullName, $n, $noBom) }
+  }
+  # The PC's note gives the brain's folder on this PC, which other notes and skills go by. On a PC that
+  # keeps an earlier kit's folder, it says that one.
+  $pcNote = Inside $work 'knowledge' 'systems' 'my-pc.md'
+  if (-not $check -and $root -ne 'C:\ai-link-ail' -and (Test-Path -LiteralPath $pcNote)) {
+    $t = [IO.File]::ReadAllText($pcNote, $noBom)
+    [IO.File]::WriteAllText($pcNote, $t.Replace('C:\ai-link-ail', $root), $noBom)
   }
   # Deepest first, so a folder is renamed after what's in it.
   $named = @(Get-ChildItem -LiteralPath $work -Recurse -Force | Where-Object { $_.Name -cmatch '\{KIT_(DATE|ISO)\}' } | Sort-Object { $_.FullName.Length } -Descending)

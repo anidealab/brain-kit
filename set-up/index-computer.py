@@ -55,7 +55,7 @@ MAX_CHARS = 200_000                                          # one document's te
 
 # Home folders that are never the owner's documents, or are photos, music and video.
 HOME_SKIP = {"appdata", "library", "applications", "public", "saved games",
-             "contacts", "favorites", "links", "searches", "3d objects", "ai-brain-link", "actions-runner",
+             "contacts", "favorites", "links", "searches", "3d objects", "ai-link-ail", "ai-brain-link", "actions-runner",
              "anaconda3", "miniconda3", "go", "scoop", "ansel", "intelgraphicsprofiles", "creative cloud files",
              # cloud drives' own folders: a later step of their own (reading them downloads every file)
              "dropbox", "google drive", "my drive", "icloud drive", "iclouddrive", "box", "box sync", "mega", "pcloud drive"}
@@ -63,7 +63,7 @@ HOME_SKIP = {"appdata", "library", "applications", "public", "saved games",
 DRIVE_SKIP = {"windows", "program files", "program files (x86)", "programdata", "$recycle.bin", "system volume information",
               "recovery", "perflogs", "msocache", "config.msi", "$windows.~bt", "$windows.~ws", "$winreagent", "windowsapps",
               "steam", "steamlibrary", "epic games", "xboxgames", "riot games", "battle.net", "gog games", "origin games",
-              "ea games", "ubisoft", "intel", "amd", "nvidia", "drivers", "ai-brain-link", "actions-runner", "msys64",
+              "ea games", "ubisoft", "intel", "amd", "nvidia", "drivers", "ai-link-ail", "ai-brain-link", "actions-runner", "msys64",
               "cygwin64", "python", "nodejs", "temp", "tmp", "onedrivetemp"}
 # Folders anywhere that are tools', caches' or installs', on top of intake.py's own list.
 DEEP_SKIP = {"site-packages", "lib", "libs", "bin", "obj", "target", "vendor", "bower_components",
@@ -71,7 +71,7 @@ DEEP_SKIP = {"site-packages", "lib", "libs", "bin", "obj", "target", "vendor", "
              "env", ".env", "venv", ".venv", "conda", "envs", "pkgs", "installers", "drivers", "fonts",
              "models", "checkpoints", "lora", "loras", "datasets", "dataset", "renders", "frames", "footage", "proxies",
              # tried 25 Nov 2026: DaVinci Resolve's cache, a copy of a brain, a wallet's folder
-             "cacheclip", "cache clip", "proxy media", "optimized media", "render cache", "ai-brain-link",
+             "cacheclip", "cache clip", "proxy media", "optimized media", "render cache", "ai-link-ail", "ai-brain-link",
              "monero", "bitcoin", "electrum", "exodus", "wallet", "wallets", "ledger live"}
 # A folder or drive named like a backup: copies of what's searched anyway (tried 25 Nov 2026: a backup drive's copy of
 # a brain was 61% of a PC's text). Left out whole, and listed in the map.
@@ -478,7 +478,8 @@ def main():
     minutes = args.minutes or plan["minutes"] or 0
     since = time.time() - months * 30.44 * 86400
     never = {norm(work)}
-    for root in (os.path.join(home, "AI-Brain-Link"), "C:\\AI-Brain-Link", "D:\\AI-Brain-Link", os.environ.get("RUNNER_WORKSPACE", ""),
+    for root in (os.path.join(home, "ai-link-ail"), "C:\\ai-link-ail", os.path.join(home, "AI-Brain-Link"), "C:\\AI-Brain-Link", "D:\\AI-Brain-Link",
+                 os.environ.get("RUNNER_WORKSPACE", ""),
                  os.environ.get("INDEX_BRAIN_ROOT", "")):
         if root and os.path.isdir(root):
             never.add(norm(os.path.realpath(root)))

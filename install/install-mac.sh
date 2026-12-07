@@ -4,14 +4,14 @@
 # browser, to sign in or sign up for a paid plan (S skips it), and asks whether you'd like Obsidian. Then it
 # installs Apple's command line tools (they have Git) and GitHub's command line (gh) if they're missing, and
 # Obsidian if you said yes, signs you in to GitHub, makes your brain's private repo (inviting AnIdeaLab's
-# testing account to it, as the terms say) and puts the brain in it, puts your copy in ~/AI-Brain-Link,
+# testing account to it, as the terms say) and puts the brain in it, puts your copy in ~/ai-link-ail,
 # sets up the Mac runner if you say yes to it, so AI agents can run jobs on this Mac, then sets Obsidian up on
 # your brain, with its syncing on, if you chose Obsidian. It doesn't open Obsidian: you go back to your chat,
 # and your agent says how to open it. Obsidian and the runner are extras: your brain works without either, and
 # pasting the same command again adds one later. It needs no password: gh and Obsidian come from
 # their own releases on GitHub, each checked against its checksum, not from Homebrew.
 # Safe to run again: it skips what's already done. It ends with a list of which steps finished, and keeps it
-# in ~/AI-Brain-Link/_logs/install.log, which the setup check reads.
+# in ~/ai-link-ail/_logs/install.log, which the setup check reads.
 # It's install-windows.ps1 for a Mac: the same steps in the same order, with the same questions. The brain is
 # the kit repo's brain/ folder beside this script's install/ folder (or --brain <a brain folder>), with the
 # Mac's parts added, since brain/ is made for a Windows PC: install/mac-brain/'s files where brain/ doesn't
@@ -26,7 +26,12 @@
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 check="${BRAIN_KIT_CHECK:-}"
 tools_check="${BRAIN_KIT_CHECK_TOOLS:-}"
-if [ -n "$check" ]; then root="$check"; else root="$HOME/AI-Brain-Link"; fi
+# The brain's folder on this Mac: ~/ai-link-ail. A Mac set up by an earlier kit has ~/AI-Brain-Link, and
+# goes on using it: never a second folder beside the first.
+old_folder=""
+if [ -n "$check" ]; then root="$check"
+elif [ -d "$HOME/AI-Brain-Link" ] && [ ! -d "$HOME/ai-link-ail" ]; then root="$HOME/AI-Brain-Link"; old_folder="AI-Brain-Link"
+else root="$HOME/ai-link-ail"; fi
 # AnIdeaLab's set-up (the brain set up for you): BRAIN_KIT_SETUP=1, in the command its set-up page gives. It
 # lets AnIdeaLab's set-up account in to the brain even when the brain was made already (from the template),
 # maps this Mac last (set-up/index-computer.sh --map, beside install/: folders and documents' names, nothing opened) and sends the
@@ -53,7 +58,7 @@ gh=""
 obsidian_app=""
 # The oldest versions the setup takes as it finds them. macOS: GitHub's runner needs 11, and gh's newest
 # builds need 12. gh: an older one on the PATH (an old Homebrew one, or the kit's own from an earlier run) is
-# replaced by the newest, in ~/AI-Brain-Link/Tools. Obsidian: the Obsidian Git plugin's minAppVersion (its
+# replaced by the newest, in ~/ai-link-ail/Tools. Obsidian: the Obsidian Git plugin's minAppVersion (its
 # manifest.json); an older Obsidian is replaced by the newest where it is, and its vaults and settings stay.
 macos_min=12
 gh_min=2.40.0
@@ -73,7 +78,7 @@ ask() {
 }
 yes_to() { ask "$1" Y; case "$answer" in [Yy]*) return 0 ;; *) return 1 ;; esac; }
 
-# The steps and how each went, kept in ~/AI-Brain-Link/_logs/install.log as it goes and listed at the end,
+# The steps and how each went, kept in ~/ai-link-ail/_logs/install.log as it goes and listed at the end,
 # so if the setup stops, or its window is closed, the brain's agent and the setup check can see how far it got.
 log_file="$root/_logs/install.log"
 log() { printf '%s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$log_file" 2>/dev/null; }
@@ -192,7 +197,7 @@ ensure_git() {
 }
 
 # GitHub's command line, from its own release, checked against the release's checksums, into
-# ~/AI-Brain-Link/Tools, so it needs no password; new Terminal windows get it on their PATH.
+# ~/ai-link-ail/Tools, so it needs no password; new Terminal windows get it on their PATH.
 install_gh() {
   local arch tag v zip tmp want got bin
   say "Installing GitHub's command line (gh), from its own release on GitHub..."
@@ -220,7 +225,7 @@ install_gh() {
   if [ -z "$check" ]; then
     local profile line
     # shellcheck disable=SC2016 # the line is written as it is, for Terminal to read
-    line='export PATH="$HOME/AI-Brain-Link/Tools/bin:$PATH"'
+    line='export PATH="$HOME/'"$(basename "$root")"'/Tools/bin:$PATH"'
     case "$(basename "${SHELL:-/bin/zsh}")" in bash) profile="$HOME/.bash_profile" ;; *) profile="$HOME/.zprofile" ;; esac
     if ! grep -qsF "$line" "$profile"; then
       printf '\n# GitHub'"'"'s command line (gh), from the AnIdeaLab brain kit'"'"'s installer\n%s\n' "$line" >> "$profile"
@@ -284,7 +289,7 @@ install_obsidian() {
 # there any more stops it, so the build says which to change here. A brain made elsewhere keeps its own words:
 # it gets the files and the skill lists' lines. Last, library.py builds the indexes.
 mac_brain() {
-  python3 - "$1" "$2" "$brain" "$here/mac-brain" "$day" "$iso" "${check:+strict}" <<'PY' >&2
+  BRAIN_KIT_OLD_FOLDER="$old_folder" python3 - "$1" "$2" "$brain" "$here/mac-brain" "$day" "$iso" "${check:+strict}" <<'PY' >&2
 import os, re, shutil, subprocess, sys
 mode, work, brain, overlay, day, iso, strict = (sys.argv[1:] + [""] * 7)[:7]
 TEXT = {".md", ".py", ".ps1", ".yml", ".json", ".txt", ".css", ".js", ".mjs", ".sh"}  # tools/kit.py's TEXT
@@ -392,9 +397,9 @@ if mode == "new":
          "- **Give the owner a command:** a task on the owner's computer runs through the runner if it can. If the owner has to do it, they get one command to paste into Terminal, not click-by-click steps, which are slower and easy to get wrong.")
     # The front door, in the owner's words.
     edit("README.md", "- **Obsidian,** if I've added it: this repo is a vault on my PC",
-         "- **Obsidian,** if I've added it: this repo is a vault on my Mac, in `~/AI-Brain-Link`, and its graph draws every link between notes ([setup and how to read it](knowledge/systems/obsidian-setup.md)).")
+         "- **Obsidian,** if I've added it: this repo is a vault on my Mac, in the brain's folder there (`~/ai-link-ail` as the installer makes it; a Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it; [the Mac's note](knowledge/systems/my-mac.md) says which), and its graph draws every link between notes ([setup and how to read it](knowledge/systems/obsidian-setup.md)).")
     edit("README.md", "- **My PC,**",
-         "- **My Mac,** if I've added its runner: agents run jobs on it through a GitHub Actions runner while it's on and I'm logged in ([the Mac](knowledge/systems/my-mac.md)). \"AI Brain Link - live jobs\", in my `~/AI-Brain-Link` folder, shows what's running.")
+         "- **My Mac,** if I've added its runner: agents run jobs on it through a GitHub Actions runner while it's on and I'm logged in ([the Mac](knowledge/systems/my-mac.md)). \"AI Link - live jobs\", in the brain's folder on my Mac, shows what's running (\"AI Brain Link - live jobs\" on a Mac set up before brain update 13).")
     edit("README.md", "- **Giving it files:**",
          "- **Giving it files:** in a chat, I attach them, or tell the agent where they are on my Mac.")
     edit("README.md", "- **Extras:**",
@@ -406,7 +411,7 @@ if mode == "new":
         edit("README.md", "- **[The skills](skills/README.md):**", f" {skills} to start,", how="swap", old=count.group(0))
     # The PC's note: no PC yet.
     edit("knowledge/systems/my-pc.md", "about: ",
-         "about: \"The owner's Windows PC, if they add one: this brain was set up on their Mac (the my-mac note). How agents reach a PC (the my-pc runner), its folders in C:/AI-Brain-Link, and what's on it.\"")
+         "about: \"The owner's Windows PC, if they add one: this brain was set up on their Mac (the my-mac note). How agents reach a PC (the my-pc runner), the brain's folder on it and its layout, and what's on it.\"")
     edit("knowledge/systems/my-pc.md", "# ",
          "\n*This brain was set up on the owner's Mac, so it has no PC runner yet: the Mac is in [my-mac](my-mac.md). The rest of this note is for a Windows PC, if they add one with the kit's Windows installer or `skills/my-pc/setup-runner.ps1`.*",
          how="after")
@@ -418,6 +423,17 @@ edit("skills/lists/the-brain.md", "- [my-pc](../my-pc/SKILL.md)",
 edit("skills/README.md", "- [my-pc](my-pc/SKILL.md)",
      "- [my-mac](my-mac/SKILL.md): run commands and jobs on the owner's Mac through the `my-mac` runner, and check or fix its setup.",
      how="after", done="- [my-mac](")
+
+# The Mac's note gives the brain's folder on this Mac, which other notes and skills go by. On a Mac that keeps
+# an earlier kit's folder, it says that one.
+old_folder = os.environ.get("BRAIN_KIT_OLD_FOLDER", "")
+mac_note = os.path.join(work, "knowledge", "systems", "my-mac.md")
+if old_folder and os.path.isfile(mac_note):
+    with open(mac_note, encoding="utf-8", newline="") as f:
+        text = f.read()
+    if "~/ai-link-ail" in text:
+        with open(mac_note, "w", encoding="utf-8", newline="") as f:
+            f.write(text.replace("~/ai-link-ail", "~/" + old_folder))
 
 library = os.path.join(work, "skills", "brain-spec", "library.py")
 if os.path.isfile(library):

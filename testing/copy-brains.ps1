@@ -5,7 +5,7 @@
 # The kit's installer invites the testing account to each brain repo it makes. This installs GitHub's
 # command line with winget if it's missing and adds the testing account to it the first time, accepts every
 # invitation still waiting, and clones each brain the account can reach into
-# C:\AI-Brain-Link\Brain-Copies\<owner>\<repo>, every branch and the whole history, or brings a copy it
+# C:\ai-link-ail\Brain-Copies\<owner>\<repo>, every branch and the whole history, or brings a copy it
 # made before up to date.
 # It uses the testing account for this run only: gh and git stay on whatever account they were on, and
 # the account's token is never written to a file. Safe to run again.
@@ -13,7 +13,8 @@
 & {
   $ErrorActionPreference = 'Continue'
   $tester = 'diagnostics-anidealab'
-  $root = if ($env:BRAIN_COPIES) { $env:BRAIN_COPIES } else { 'C:\AI-Brain-Link\Brain-Copies' }
+  # In the brain's folder on this PC: C:\ai-link-ail, or C:\AI-Brain-Link where an earlier kit made that one.
+  $root = if ($env:BRAIN_COPIES) { $env:BRAIN_COPIES } elseif ((Test-Path 'C:\AI-Brain-Link') -and -not (Test-Path 'C:\ai-link-ail')) { 'C:\AI-Brain-Link\Brain-Copies' } else { 'C:\ai-link-ail\Brain-Copies' }
 
   Write-Host "`n1. GitHub's command line, signed in as $tester"
   if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Index my computer, on a Mac. The installer runs it last with --map when BRAIN_KIT_SETUP=1 is set (AnIdeaLab's
-# set-up command), as a file from the kit's folder, with --root ~/AI-Brain-Link: the map, nothing read. Then the
+# set-up command), as a file from the kit's folder, with --root ~/ai-link-ail: the map, nothing read. Then the
 # set-up's agent runs it as a job on the owner's runner with --plan (what to read) and --minutes, and --more for the
 # rest. It also runs on its own (no --map or --plan: map and read it all):
-#   bash set-up/index-computer.sh --root ~/AI-Brain-Link [--map | --plan <file> | --more] [--minutes 45]
+#   bash set-up/index-computer.sh --root ~/ai-link-ail [--map | --plan <file> | --more] [--minutes 45]
 #   (as a runner job: download it to a file first, set INDEX_KIT_REF to the kit commit, and run it with --root;
 #   away from the kit's folder it downloads its Python files from the kit at that commit.) In a terminal, its
 #   progress is a bar that updates in place.
