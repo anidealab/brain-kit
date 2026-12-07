@@ -467,8 +467,9 @@ new_brain_repo() {
 # A brain made on another computer gets the Mac's parts here, in a commit of their own, so the Mac runner has
 # its workflow and agents its skill.
 # Run again on a brain that has them, it adds only the Mac parts the kit has gained since, and commits only then.
+# A change to a part the brain already has reaches it through a brain update: brain_update.py apply merges it in.
 add_mac_parts() {
-  if [ -f "$1/skills/my-mac/SKILL.md" ]; then say 'Bringing the Mac parts in your brain up to the kit...'
+  if [ -f "$1/skills/my-mac/SKILL.md" ]; then say 'Checking your brain has every Mac part the kit has...'
   else say 'Adding the Mac parts to your brain (the Mac runner workflow, its skill and a note for this Mac)...'; fi
   mac_brain add "$1" || { warn "Couldn't add the Mac parts. Your brain works without them, but agents can't run jobs on this Mac until it has them: ask Claude to add them from the AnIdeaLab brain kit (install/mac-brain)."; return; }
   git -C "$1" add -A
