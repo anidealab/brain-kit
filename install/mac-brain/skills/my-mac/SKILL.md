@@ -88,3 +88,4 @@ A new brain's [getting-started skill](../getting-started/SKILL.md) was written f
 - **Step 5, the tour:** Obsidian's shortcuts use Cmd where the skill says Ctrl (Cmd+G opens the map, Cmd+P the commands). Keys go in with one line in Terminal ("Keys on a Mac" above).
 - **Step 4, if the command stopped:** what it showed, and `~/AI-Brain-Link/_logs/install.log`, which has each step and the versions of the tools it found; then `bash ~/AI-Brain-Link/<repo name>/skills/my-mac/check-setup.sh` once the Mac parts are in.
 - **Step 7, their files:** "on their PC" is on their Mac ("Giving the brain files" above).
+- **Step 9, Claude on their computer:** the same offer and steps, with the brain's folder at `~/AI-Brain-Link/<repo name>`. On a Mac the folder's "Let cloud sessions run commands here in auto mode" switch goes on too, so a cloud chat can use the folder as well as their phone.
