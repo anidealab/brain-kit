@@ -418,7 +418,7 @@ if mode == "new":
 
 # The skill lists, in any brain.
 edit("skills/lists/the-brain.md", "- [my-pc](../my-pc/SKILL.md)",
-     "- [my-mac](../my-mac/SKILL.md): run commands and jobs on the owner's Mac through the `my-mac` runner, check or fix its setup, give the brain files from the Mac, and the Mac's part of a new brain's first session.",
+     "- [my-mac](../my-mac/SKILL.md): do a job on the owner's Mac: pick the way onto it (a folder connected to the AI app, or the `my-mac` runner), run commands and jobs through the runner, check or fix its setup, give the brain files from the Mac, and the Mac's part of a new brain's first session.",
      how="after", done="- [my-mac](")
 edit("skills/README.md", "- [my-pc](my-pc/SKILL.md)",
      "- [my-mac](my-mac/SKILL.md): run commands and jobs on the owner's Mac through the `my-mac` runner, and check or fix its setup.",

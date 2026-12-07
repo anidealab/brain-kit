@@ -5,7 +5,7 @@ updated: {KIT_DATE}
 ---
 # The owner's PC
 
-The PC is a GitHub Actions self-hosted runner for this brain's repo, labelled `my-pc` (and `gpu` with an NVIDIA card), started hidden when the owner signs in to Windows, under their own account, so it runs while they're signed in (a PC set up by an earlier kit runs it as a Windows service instead). The installer set it up; `skills/my-pc/setup-runner.ps1` sets it up again. **How to run a job on it** is the [my-pc skill](../../skills/my-pc/SKILL.md). `skills/my-pc/check-setup.ps1` checks the whole setup and changes nothing; with `-Send` its report also lands on this shelf, as `setup-check.md`.
+The PC is a GitHub Actions self-hosted runner for this brain's repo, labelled `my-pc` (and `gpu` with an NVIDIA card), started hidden when the owner signs in to Windows, under their own account, so it runs while they're signed in (a PC set up by an earlier kit starts it through a small script at sign-in, or runs it as a Windows service; both still work, and the my-pc skill has the one command that moves it). The installer set it up; `skills/my-pc/setup-runner.ps1` sets it up again. **How to run a job on it** is the [my-pc skill](../../skills/my-pc/SKILL.md). `skills/my-pc/check-setup.ps1` checks the whole setup and changes nothing; with `-Send` its report also lands on this shelf, as `setup-check.md`.
 
 ## Folder layout
 **The brain's folder on this PC:** `C:\ai-link-ail`
@@ -16,6 +16,7 @@ C:\ai-link-ail\
   _logs\          pc-run output, one UTF-16 log per run
   Tools\          shared tools, and watch-jobs.ps1 (the live jobs window)
   <repo name>\    the owner's copy of this brain, opened in Obsidian if they have it
+  Repos\<name>\  the owner's code repos, each cloned when first needed
   <Project>\<Stage>\<job>\   a job's data, made when a job first needs it
 ```
 
