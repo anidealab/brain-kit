@@ -35,7 +35,7 @@ A skill someone sends as a link to one file ("apply <link>"), from AnIdeaLab or 
    Then run `python3 skills/brain-spec/skill_updates.py map`.
 7. **Commit** ("Copied <skills> from <owner/repo>") and push.
 
-No topic fits: start a new list in `skills/lists/`, with a heading and a line saying what's in it, and link it from the skills list under "The lists by topic". A list holds the brain's own skills and copied ones together, the brain's own first under "The brain's own"; the scripts tell them apart by `sources.md`, so a copied skill missing from it would be taken for the brain's own and held to its rules. A copied skill never goes on the skills list itself, which every agent reads and so stays short (`library.py check` flags it past 6 KB).
+No topic fits: start a new list in `skills/lists/`, with a heading and a line saying what's in it, and link it from the skills list under "The lists by topic". A list holds the brain's own skills and copied ones together, the brain's own first under "The brain's own"; the scripts tell them apart by `sources.md`, so a copied skill missing from it would be taken for the brain's own and held to its rules. A copied skill never goes on the skills list itself, which every agent reads and so stays short (`library.py check` flags it past 8 KB).
 
 ## Keeping them up to date
 `python3 skills/brain-spec/skill_updates.py check` lists copied skills that changed, moved or were deleted at their source since they were copied. `update --source owner/repo` (try `--dry-run` first) brings a set up to date and keeps the brain's own changes. Read the diff before committing. It needs git and github.com.

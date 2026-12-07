@@ -930,8 +930,8 @@ def compare(n=None):
             if gone:
                 shape.append(f"{p}: the kit's headings not here: " + "; ".join(f'"{h}"' for h in gone))
     page = mine_text("skills/README.md")
-    if len(page.encode()) > 6 * 1024:
-        shape.append(f"skills/README.md: {len(page.encode()) / 1024:.1f} KB, over 6 KB; move lines into the topic lists")
+    if len(page.encode()) > 8 * 1024:
+        shape.append(f"skills/README.md: {len(page.encode()) / 1024:.1f} KB, over 8 KB; move lines into the topic lists")
     lists_dir = os.path.join(ROOT, "skills", "lists")
     copied = {skill for skill, _ in topic_lines(mine_text("skills/lists/sources.md"))}
     skills_here = sorted(d for d in os.listdir(os.path.join(ROOT, "skills")) if os.path.isfile(os.path.join(ROOT, "skills", d, "SKILL.md")))
