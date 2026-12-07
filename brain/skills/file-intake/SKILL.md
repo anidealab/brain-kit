@@ -50,7 +50,7 @@ By kind, whatever the size:
 | Apps' and the system's files | Skipped by the survey, and counted |
 
 ## The look-first step
-[intake.py](intake.py) is plain Python 3 with nothing to install for the survey. Everything about one pile goes in a **work folder outside the repo** (`C:\AI-Brain-Link\_intake\<name>` on the PC): the file list, the survey, the text and the agents' outcome files. The pile itself is never changed, moved or copied.
+[intake.py](intake.py) is plain Python 3 with nothing to install for the survey. Everything about one pile goes in a **work folder outside the repo** (`_intake\<name>` in the brain's folder on the PC, which is `C:\ai-link-ail` as the installer makes it; a PC set up before brain update 13 has `C:\AI-Brain-Link` and keeps it; the PC's note (`knowledge/systems/my-pc.md`) says which, on its "The brain's folder on this PC" line): the file list, the survey, the text and the agents' outcome files. The pile itself is never changed, moved or copied.
 ```
 python3 skills/file-intake/intake.py survey <folder or file>... --work <work folder>
 python3 skills/file-intake/intake.py convert --work <work folder>
@@ -61,13 +61,14 @@ python3 skills/file-intake/intake.py convert --work <work folder>
 - **In a cloud session,** the files are on the PC, so run both as one job ([my-pc](../my-pc/SKILL.md)) with `checkout` on and `artifact` set to the work folder, then download the artifact into a scratch folder: that copy is your work folder, and the agents you brief read the text from it. If the PC has no Python (the PC's note says), a job installs it first (`winget install --silent Python.Python.3.12`), and the runner restarts before the next job, as the my-pc skill says.
   ```
   # File intake: survey and text for <name>
-  $work = 'C:\AI-Brain-Link\_intake\<name>'
+  $folder = if ($env:BRAIN_FOLDER) { $env:BRAIN_FOLDER } else { 'C:\AI-Brain-Link' }  # the brain's folder on the PC, from the job
+  $work = "$folder\_intake\<name>"
   $tool = "$env:GITHUB_WORKSPACE\skills\file-intake\intake.py"
   python $tool survey 'C:\Users\Sam\Documents\Old laptop' --work $work
   python -m pip install --quiet "markitdown[all]"
   python $tool convert --work $work
   ```
-- **On a Mac,** the work folder is `~/AI-Brain-Link/_intake/<name>`, Python is `python3`, and the job runs through the Mac's own runner (its skill says how).
+- **On a Mac,** the work folder is `_intake/<name>` in the brain's folder on the Mac (`~/ai-link-ail`, or `~/AI-Brain-Link` on a Mac set up before brain update 13; the Mac's note says which), Python is `python3`, and the job runs through the Mac's own runner (its skill says how).
 - **The text stays out of the repo.** It's a working copy, it can be made again, and it may hold passwords the secrets gate keeps out of commits.
 
 ## AI chat exports

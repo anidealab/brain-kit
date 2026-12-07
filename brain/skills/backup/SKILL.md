@@ -58,18 +58,19 @@ Commit it, and push it before the job starts: the job runs the owner's copy of t
 
 **On a Mac, the owner sits beside the first one.** macOS asks before the runner reads Desktop, Documents, Downloads, Pictures, Movies or Music, and before it writes to an external drive, and a job nobody answers is simply refused ("no access" in the summary). The Mac's setup asks for the folders while the owner is there (the my-mac skill); the drive's question comes with the first backup, so tell them: "Your Mac may ask whether it can use the drive and your folders: click Allow."
 
-**Run it.** Start the runner's workflow with no checkout (the script runs from the owner's own copy of the brain, which has its full history; a job's checkout has only the last commit):
+**Run it.** Start the runner's workflow with no checkout (the script runs from the owner's own copy of the brain, which has its full history; a job's checkout has only the last commit). The job gives its command the brain's folder on the computer, whatever it's called there, as `$env:BRAIN_FOLDER` (`$BRAIN_FOLDER` on a Mac); a workflow from before brain update 13 doesn't, and its computer's folder is `AI-Brain-Link`, which is what the commands fall back to:
 - **Windows,** `pc-run.yml` ([my-pc](../my-pc/SKILL.md)), shell `powershell`, timeout 240:
   ```
   # Backup to the cold storage drive
   $py = Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1 -ExpandProperty FullName
   if (-not $py) { winget install --id Python.Python.3.12 -e --scope user --silent --accept-source-agreements --accept-package-agreements | Out-Host; $py = Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe" | Select-Object -Last 1 -ExpandProperty FullName }
-  & $py "C:\AI-Brain-Link\<repo name>\skills\backup\backup.py" run --drive auto
+  $folder = if ($env:BRAIN_FOLDER) { $env:BRAIN_FOLDER } else { 'C:\AI-Brain-Link' }
+  & $py "$folder\<repo name>\skills\backup\backup.py" run --drive auto
   ```
 - **Mac,** `mac-run.yml` (the my-mac skill), shell `bash`, timeout 240:
   ```
   # Backup to the cold storage drive
-  python3 ~/AI-Brain-Link/<repo name>/skills/backup/backup.py run --drive auto
+  python3 "${BRAIN_FOLDER:-$HOME/AI-Brain-Link}/<repo name>/skills/backup/backup.py" run --drive auto
   ```
 **The sometimes folders:** if `my-folders.json` has any, ask in the same message as the drive: "Shall I include your iCloud Desktop and Documents this time? It takes longer." Only on a yes, add `--sometimes` to the command. A sometimes folder can trip the tripwire after weeks away, since more has changed; ask the owner as below, and `--force` it if they say the files are fine.
 

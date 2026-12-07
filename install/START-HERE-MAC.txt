@@ -41,7 +41,7 @@ You need: a Mac, a Claude plan, and about 30 minutes, mostly waiting for install
      installed and set up, but not opened yet: Claude tells you how in the next step.
 
    If it stops partway, paste the same line again: it skips what's already done. What it
-   did is kept in ~/AI-Brain-Link/_logs/install.log.
+   did is kept in ~/ai-link-ail/_logs/install.log.
 
 3. CONNECT CLAUDE:
    - Go to https://claude.ai/code. It needs a paid plan (Pro or above). If it asks, connect GitHub and let Claude see your brain repo.
@@ -60,6 +60,6 @@ Later:
 - To check your setup any time, paste this into Terminal. It changes nothing, and copies a
   report you can paste into Claude with "Fix what this setup check found":
 
-bash ~/AI-Brain-Link/my-brain-ail/skills/my-mac/check-setup.sh
+bash ~/ai-link-ail/my-brain-ail/skills/my-mac/check-setup.sh
 
   (A brain made before 22 Nov 2026 has its own name: put it in place of my-brain-ail.)

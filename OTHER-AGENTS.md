@@ -11,7 +11,7 @@ The owner needs a free GitHub account. Then either:
 
 ## 2. Give your agent the brain
 Your agent needs to read and write the repo:
-- **An agent in the terminal or an editor** (Codex CLI, Gemini CLI, Cursor, Copilot, Aider and the like): clone the repo, or use the copy the command made (`C:\AI-Brain-Link\my-brain-ail` on a PC, `~/AI-Brain-Link/my-brain-ail` on a Mac), and work in that folder. It pushes to GitHub with the owner's sign-in.
+- **An agent in the terminal or an editor** (Codex CLI, Gemini CLI, Cursor, Copilot, Aider and the like): clone the repo, or use the copy the command made (`C:\ai-link-ail\my-brain-ail` on a PC, `~/ai-link-ail/my-brain-ail` on a Mac; `AI-Brain-Link` on a computer set up before December 2026), and work in that folder. It pushes to GitHub with the owner's sign-in.
 - **A cloud agent** (Codex in the cloud, Jules, Copilot's coding agent and the like): connect it to GitHub and give it access to `my-brain-ail`.
 - **A chat app** (ChatGPT, Gemini and the like): it needs a GitHub connection that can write as well as read. Without one it can only read, and the brain works much better with an agent that can write.
 

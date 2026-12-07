@@ -38,7 +38,7 @@ irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.ps1 | iex
      installed and set up, but not opened yet: Claude tells you how in the next step.
 
    If it stops partway, paste the same line again: it skips what's already done. What it
-   did is kept in C:\AI-Brain-Link\_logs\install.log.
+   did is kept in C:\ai-link-ail\_logs\install.log.
 
 3. CONNECT CLAUDE:
    - Go to https://claude.ai/code. It needs a paid plan (Pro or above). If it asks, connect GitHub and let Claude see your brain repo.
@@ -55,6 +55,6 @@ Later:
 - To check your setup any time, paste this into PowerShell. It changes nothing, and copies a
   report you can paste into Claude with "Fix what this setup check found":
 
-powershell -ExecutionPolicy Bypass -File "C:\AI-Brain-Link\my-brain-ail\skills\my-pc\check-setup.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\ai-link-ail\my-brain-ail\skills\my-pc\check-setup.ps1"
 
   (A brain made before 22 Nov 2026 has its own name: put it in place of my-brain-ail.)
