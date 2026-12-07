@@ -18,6 +18,7 @@ A "no" is "not now": nothing is recorded, and the next go brings everything sent
     python3 skills/brain-spec/brain_update.py compare      # this brain against the kit's brain at the update it's on
     python3 skills/brain-spec/brain_update.py compare --diff skills/brain-spec/library.py   # or --take, to put the kit's copy in
     python3 skills/brain-spec/brain_update.py finish       # after doing the messages: run the checks and compare, add them to the report
+    python3 skills/brain-spec/brain_update.py mac-parts --from 13   # a brain with a Mac: the Mac's parts since update 13, where an older copy ran the apply
     python3 skills/brain-spec/brain_update.py notice       # reminders.py runs this at session start: says if an update or a message is waiting
     python3 skills/brain-spec/brain_update.py read         # the owner said yes: mark the waiting messages from AnIdeaLab read
     python3 skills/brain-spec/brain_update.py send         # the "Send brain update reports" workflow runs this
@@ -30,7 +31,9 @@ goes too, and the agent puts back what's the owner's own (but not the brain's ow
 which give way to the kit's: the brain spec's "Brain updates" says why). Obsidian's settings files
 are the exception: there the brain's own lines stay, since the owner set them (two owners' brains,
 26 Oct 2026). A file the update adds is written, one it changed that this brain no longer has is
-written again, and one it deleted is deleted.
+written again, and one it deleted is deleted. In a brain with a Mac (one that has skills/my-mac/), the
+Mac's parts go in the same way: the runner's workflow, the my-mac skill and its scripts, and the Mac's note,
+which the kit keeps in install/mac-brain/, outside brain/, so a brain with no Mac never gets them.
 
 Three things `apply` never merges line by line. A copied skill (one with a line in skills/lists/sources.md)
 is kept as it came, so the update's copy of each changed file replaces this brain's whole, with the
@@ -54,7 +57,8 @@ kit's own skills, the copied skills, the brain graph) are listed where they diff
 skills this brain has brought up to date itself, and those with no source commit, listed apart as
 expected; files the owner
 fills in (the core, the front door, the skills list and lists, the knowledge library) are checked for
-their shape, not their words. It prints counts and file names only, and only counts the owner's own
+their shape, not their words. In a brain with a Mac, the Mac's parts are held to the kit's
+install/mac-brain/ the same way. It prints counts and file names only, and only counts the owner's own
 notes and files. `finish` runs it and puts its summary in the report.
 
 `notice` is the daily check: reminders.py runs it when a session starts, it asks the kit repo at most
@@ -119,6 +123,7 @@ AnIdeaLab sends a message to every brain at once only for something everyone sho
 | Message | Sent | Read | First line |
 |---|---|---|---|
 """  # the note brain/ has; `read` writes it if a brain doesn't
+MAC_PARTS = "install/mac-brain/"  # the kit's parts for a brain with a Mac, outside brain/: the Mac installer adds them
 LIBRARY_IN_KIT = "sign-off-links.md"  # the kit repo's copy, outside brain/, so a field can be added without an update
 
 
@@ -151,6 +156,26 @@ def git(*args, repo=CACHE, check=True, text=True, timeout=None):
     return r.stdout
 
 
+def clear(path):
+    """Delete a folder whole. Git's pack files are read-only, which on Windows stops a plain delete part-way and leaves a
+    broken cache behind, so a file that won't go is made writable and tried again. If the folder still can't be
+    deleted (a file in it is open elsewhere), it's moved aside, so the old cache is never taken for a good one."""
+    def writable(func, target, _):
+        try:
+            os.chmod(target, 0o700)
+            func(target)
+        except OSError:
+            pass
+    shutil.rmtree(path, **({"onexc": writable} if sys.version_info >= (3, 12) else {"onerror": writable}))
+    if os.path.exists(path):
+        aside = f"{path}.old-{os.getpid()}"
+        try:
+            os.rename(path, aside)
+        except OSError:
+            sys.exit(f"brain_update: couldn't clear {path}, the copy of the kit kept on this computer. Delete that folder and run this again.")
+        shutil.rmtree(aside, ignore_errors=True)
+
+
 def fetch(timeout=None):
     """Make or refresh the partial clone of the kit repo; return its newest commit on main.
     A new clone is made beside the cache and moved into place once it's whole, so one cut short
@@ -159,12 +184,12 @@ def fetch(timeout=None):
     if os.path.isdir(CACHE):
         r = subprocess.run(["git", "-C", CACHE, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=timeout)
         if r.returncode or r.stdout.strip() != SOURCE:
-            shutil.rmtree(CACHE, ignore_errors=True)
+            clear(CACHE)
     if not os.path.isdir(CACHE):
         os.makedirs(os.path.dirname(CACHE), exist_ok=True)
         part = CACHE + ".part"
         if os.path.isdir(part):
-            shutil.rmtree(part, ignore_errors=True)
+            clear(part)
         r = subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", SOURCE, part],
                            capture_output=True, text=True, timeout=timeout)
         if r.returncode:
@@ -468,6 +493,9 @@ def do_apply(args):
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             open(dest, "wb").write(new)
 
+    if has_mac():
+        mac_parts(base, target, start, done, places)  # the Mac's parts aren't in brain/, so the pass above didn't bring them
+
     before = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
     record(n, "applied")
     report = start_report(n, [(m, found[m][0], found[m][2]) for m in waiting], done, waiting[0] - 1, start, before, places, left)
@@ -506,6 +534,79 @@ def do_apply(args):
         print(f"\n\n========== Update {m}'s message ==========\n\n{message(head, found, m)}")
     print(f"\n\nThen fill in the report's sections in italics, one for each update's steps, and run: "
           f"python3 skills/brain-spec/brain_update.py finish")
+
+
+def has_mac():
+    """Whether this brain has the Mac's parts, which the Mac installer adds to a brain: its skill is the sign."""
+    return os.path.isfile(os.path.join(ROOT, "skills", "my-mac", "SKILL.md"))
+
+
+def mac_parts(base, target, start, done, places):
+    """Bring the kit's changes to the Mac's parts between two commits into a brain that has them. They live in the kit's
+    install/mac-brain/, not brain/ (which is made for a Windows PC), so a brain with no Mac never gets them. Each
+    changed file goes in as brain/'s do: a three-way merge, the update's lines over this brain's where both changed
+    the same place, both sides listed in places. A part that brain/ has taken in is left to brain/'s own change."""
+    for line in git("diff", "--name-status", "--no-renames", base, target, "--", MAC_PARTS).splitlines():
+        status, kit_path = line.split("\t", 1)
+        if blob(target, "brain/" + kit_path[len(MAC_PARTS):]) is not None:
+            continue
+        rel = fill(kit_path[len(MAC_PARTS):].encode(), start).decode()
+        dest = os.path.join(ROOT, rel)
+        mine = open(dest, "rb").read() if os.path.isfile(dest) else None
+        if status == "D":
+            if mine is not None:
+                os.remove(dest)
+                done["deleted"].append(rel)
+            continue
+        theirs = fill(blob(target, kit_path), start)
+        old = fill(blob(base, kit_path), start) if status == "M" else None
+        if mine is not None and mine.replace(b"\r\n", b"\n") == theirs.replace(b"\r\n", b"\n"):
+            done["same"].append(rel)
+            continue
+        if mine is None:
+            new = theirs
+            done["added" if status == "A" else "restored"].append(rel)
+        elif old is None or b"\0" in theirs or b"\0" in mine:
+            new = theirs
+            done["clashed"].append(rel)
+            places.append((rel, "whole", []))
+        else:
+            new, hunks = merge3(mine, old, theirs)
+            if new == mine and not hunks:
+                done["same"].append(rel)
+                continue
+            done["clashed" if hunks else "merged"].append(rel)
+            if hunks:
+                places.append((rel, "theirs", hunks))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, "wb").write(new)
+        if git("ls-tree", target, "--", kit_path).startswith("100755"):  # a script the Mac runs keeps its run bit
+            os.chmod(dest, os.stat(dest).st_mode | 0o111)
+            subprocess.run(["git", "-C", ROOT, "update-index", "--add", "--chmod=+x", "--", rel], capture_output=True)
+
+
+def do_mac_parts(args):
+    """The Mac's parts from one update to the one this brain is on now. `apply` does this itself in a brain whose copy
+    of this script has it; this is for the go that brought the script in, whose apply an older copy ran."""
+    if not has_mac():
+        sys.exit("brain_update: this brain has no Mac parts (no skills/my-mac/SKILL.md), so there's nothing to bring.")
+    head = fetch()
+    found = updates(head)
+    on = current(found)
+    if args.since not in found or on not in found or args.since >= on:
+        sys.exit(f"brain_update: --from takes the update this brain was on before its last go, a number below {on}, the one it's on now.")
+    done = {k: [] for k in ("added", "merged", "clashed", "restored", "deleted", "same")}
+    places = []
+    mac_parts(found[args.since][1], found[on][1], kit_start(), done, places)
+    print(f"The Mac's parts, from update {args.since} to {on}: " + ", ".join(
+        f"{len(done[k])} {label}" for k, label in (("added", "added"), ("merged", "merged"), ("clashed", "with the update's lines over this brain's"),
+                                                  ("restored", "brought back"), ("deleted", "deleted"), ("same", "already the same"))) + ".")
+    for k, label in (("added", "Added"), ("merged", "Merged"), ("clashed", "The update's lines over this brain's"), ("restored", "Brought back"), ("deleted", "Deleted")):
+        if done[k]:
+            print(f"  {label}: " + ", ".join(done[k]))
+    if places:
+        print_places(places)
+    print("\nSay in the update's report which of these changed, and what of the owner's own you put back.")
 
 
 def print_places(places):
@@ -701,6 +802,7 @@ SETTINGS = (".obsidian/", ".gitignore", "skills/sources/upstream.json")
 IN_THIS_BRAIN = re.compile(rb"(?m)^#+ In this brain")  # the section a brain adds at the end of a copied skill, for its lessons
 LESSONS_LINK = re.compile(rb"(?m)^Lessons from using this skill in (?:the|this) brain: \[LESSONS\.md\]\(LESSONS\.md\)\.?[ \t]*\n")  # the line the brain spec gives
 SKILL_LINK = re.compile(r"\]\(\.\./([a-z0-9-]+)/SKILL\.md\)")
+LEAD_LINK = re.compile(r"\s*- \[[^\]]*\]\(\.\./([a-z0-9-]+)/SKILL\.md\)")  # a list's line that starts with a skill's link: that skill's own line
 SOURCE_LINE = re.compile(r"From \[[^\]]+\]\(https://github\.com/[^)\s]+\), commit `[0-9a-f]{7,40}`")
 INDEX_MARKS = ("<!-" + "- index:start -->", "<!-" + "- index:end -->")
 INDEX_PART = re.compile("(?s)(?<=" + re.escape(INDEX_MARKS[0]) + ").*?(?=" + re.escape(INDEX_MARKS[1]) + ")")  # a shelf's index: library.py build writes it
@@ -797,12 +899,15 @@ def kind(rel):
 
 
 def kit_tree(commit, start):
-    """{this brain's path: blob id} for every file in the kit's brain/ at a commit, with the start date filled into names."""
+    """{this brain's path: blob id} for every file in the kit's brain/ at a commit, with the start date filled into names.
+    In a brain with a Mac, the Mac's parts too, which the kit keeps in install/mac-brain/: the brain is held to them as
+    to the rest, and brain/'s copy is the one that counts where it has the same file."""
     out = {}
-    for entry in git("ls-tree", "-r", "-z", commit, "--", "brain/").split("\0"):
-        if entry:
-            meta, path = entry.split("\t", 1)
-            out[fill(path[len("brain/"):].encode(), start).decode()] = meta.split()[2]
+    for prefix in ("brain/", MAC_PARTS) if has_mac() else ("brain/",):
+        for entry in git("ls-tree", "-r", "-z", commit, "--", prefix).split("\0"):
+            if entry:
+                meta, path = entry.split("\t", 1)
+                out.setdefault(fill(path[len(prefix):].encode(), start).decode(), meta.split()[2])
     return out
 
 
@@ -838,14 +943,20 @@ def headings(text):
 
 
 def topic_lines(text):
-    """(skill, the heading its line sits under) for each skill a list's lines name; a link in its prose isn't a line."""
-    out, heading = [], None
+    """(skill, the heading its line sits under) for each skill a list's lines name; a link in its prose isn't a line.
+    A skill with a line of its own (one that starts with its link) is placed by that line alone: its link in another
+    skill's line ("beside [x]") is a mention. A skill with none is placed by the lines that name it among others."""
+    lead, named, heading = [], [], None
     for line in re.sub(r"(?s)```.*?```", "", text).splitlines():
         if re.match(r"^#{1,6} ", line):
             heading = line.lstrip("#").strip()
         elif line.lstrip().startswith("- "):
-            out += [(name, heading) for name in SKILL_LINK.findall(line)]
-    return out
+            first = LEAD_LINK.match(line)
+            if first:
+                lead.append((first.group(1), heading))
+            named += [(name, heading) for name in SKILL_LINK.findall(line[first.end():] if first else line)]
+    own_line = {name for name, _ in lead}
+    return lead + [(name, heading) for name, heading in named if name not in own_line]
 
 
 def exemplar(n=None):
@@ -886,6 +997,7 @@ def compare(n=None):
     mine_repos = read_sources(mine_text(SOURCES))[1]
     own = own_commits(mine_repos, kit_repos)
     ahead, unsure = {}, {}  # {copied skill: its files that differ from the kit's or aren't here}
+    sectioned = []  # the kit's own skills that differ only by the "In this brain" section this brain added at the end
     rows = {k: {"same": 0, "changed": [], "missing": []} for k in ("kit", "settings", "filled")}
     for p in sorted(kit):
         row = rows[kind(p)]
@@ -908,6 +1020,9 @@ def compare(n=None):
             theirs = re.sub(rb"\n{3,}", b"\n\n", theirs)
         if theirs is not None and ours.rstrip() == theirs.rstrip():
             row["same"] += 1
+        elif (aside is None and theirs is not None and len(parts) == 3 and parts[0] == "skills" and parts[2] == "SKILL.md"
+              and not IN_THIS_BRAIN.search(theirs) and IN_THIS_BRAIN.split(ours)[0].rstrip() == theirs.rstrip()):
+            sectioned.append(p)  # the lessons this brain folded into a kit skill, where the brain spec says they go
         else:
             (row["changed"] if aside is None else aside.setdefault(skill, [])).append(p)
 
@@ -975,14 +1090,18 @@ def compare(n=None):
     url = EXEMPLAR.format(commit)
     total = lambda r: r["same"] + len(r["changed"]) + len(r["missing"])
     apart = sum(len(v) for v in ahead.values()) + sum(len(v) for v in unsure.values())
+    own_section = f", {len(sectioned)} the same but for this brain's \"In this brain\" section" if sectioned else ""
     out = [f"Compared with the kit's brain at update {on}: {url}", "",
-           f"Should match the kit (the scripts, workflows, the kit's own skills, the copied skills, the brain graph): {total(k) + apart} files, "
-           f"{k['same']} the same, {len(k['changed'])} changed, {len(k['missing'])} missing"
+           f"Should match the kit (the scripts, workflows, the kit's own skills, the copied skills, the brain graph): {total(k) + apart + len(sectioned)} files, "
+           f"{k['same']} the same{own_section}, {len(k['changed'])} changed, {len(k['missing'])} missing"
            + (f", {apart} in copied skills listed apart" if apart else "") + "."]
     if k["changed"]:
         out.append("  changed: " + files(k["changed"]))
     if k["missing"]:
         out.append("  missing: " + files(k["missing"]))
+    if sectioned:
+        out.append("  The kit's own skills that match the kit but for the \"In this brain\" section at their end, which is this brain's "
+                   "own (its lessons, where the brain spec says they go). Nothing to do for these: " + files(sectioned))
     if ahead:
         out.append("  Copied skills this brain has brought up to date from their sources itself, so they differ from the kit's as they should. "
                    "Leave them, and never take the kit's copies back: " + "; ".join(
@@ -1289,13 +1408,15 @@ def main():
     c.add_argument("number", type=int, nargs="?", help="another update to compare with")
     c.add_argument("--diff", metavar="FILE", help="how this brain's copy of one file differs from the kit's")
     c.add_argument("--take", metavar="FILE", help="put the kit's copy of one file into this brain")
+    m = sub.add_parser("mac-parts", help="in a brain with a Mac: bring the kit's changes to the Mac's parts since an earlier update (apply does this itself)")
+    m.add_argument("--from", dest="since", type=int, required=True, metavar="N", help="the update this brain was on before its last go")
     sub.add_parser("notice", help="say if an update or a message is waiting; reminders.py runs it at session start, and it asks the kit once a day")
     r = sub.add_parser("read", help="the owner said yes: mark the waiting messages from AnIdeaLab read")
     r.add_argument("numbers", type=int, nargs="*", help="only these messages (by default, every one waiting)")
     sub.add_parser("send", help="send update reports to AnIdeaLab's inbox (the workflow runs this)")
     args = p.parse_args()
     {"check": do_check, "apply": do_apply, "skip": do_skip, "finish": do_finish, "compare": do_compare, "notice": do_notice,
-     "read": do_read, "send": do_send}[args.cmd](args)
+     "read": do_read, "send": do_send, "mac-parts": do_mac_parts}[args.cmd](args)
 
 
 if __name__ == "__main__":
