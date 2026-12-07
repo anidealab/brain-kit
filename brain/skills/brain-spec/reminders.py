@@ -31,6 +31,8 @@ needs nothing outside Python's standard library. In a brain started from the AnI
 kit, it also runs brain_update.py notice beside it, which asks the kit repo at most once a day
 whether AnIdeaLab has sent an update or a message to every brain, and prints only when one is waiting,
 so a day with neither costs the session nothing.
+It first brings this copy of the brain up to date with main, a fast-forward only (session_pull.py),
+and says so in a line when it pulled or couldn't.
 It starts with one line saying which computer the session is on, from devices.py, then one saying who
 the owner is and what time it is where they live, from the core's first line ("<Name>'s second brain"),
 their note in knowledge/people/ and the time zone, so every session knows both without being told again.
@@ -243,6 +245,14 @@ def main(argv):
     now = datetime.now(UTC)
     if len(argv) == 3 and argv[1] == "--now":
         now = datetime.fromisoformat(argv[2].replace("Z", "+00:00")).astimezone(UTC)
+    pull = os.path.join(HERE, "session_pull.py")
+    if os.path.isfile(pull) and len(argv) == 1:  # this copy brought up to date with main first
+        try:
+            r = subprocess.run([sys.executable, pull], capture_output=True, text=True, timeout=75)
+            if r.stdout.strip():
+                print(r.stdout.strip())
+        except (OSError, subprocess.SubprocessError):
+            pass
     here = os.path.join(HERE, "devices.py")
     if os.path.isfile(here) and len(argv) == 1:  # which computer this session is on
         try:
