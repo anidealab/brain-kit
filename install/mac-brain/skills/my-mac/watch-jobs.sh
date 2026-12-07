@@ -1,11 +1,12 @@
 #!/bin/bash
 # Live view of what agents run on this Mac through the runner (mac-run.yml).
-# Each job writes ~/AI-Brain-Link/_logs/mac-run-<run id>.log: the command, then its output.
+# Each job writes _logs/mac-run-<run id>.log in the brain's folder on this Mac: the command, then its output.
 # This window follows the newest log as it grows, and moves to a new job's log when one starts.
-# Closing it stops only the watching. Installed as ~/AI-Brain-Link/Tools/watch-jobs.sh, opened by
-# "AI Brain Link - live jobs" in ~/AI-Brain-Link. macOS's own bash 3.2.
-logs="${1:-$HOME/AI-Brain-Link/_logs}"
-printf '\033]0;AI Brain Link - live jobs\007'
+# Closing it stops only the watching. Installed as Tools/watch-jobs.sh in that folder, opened by
+# "AI Link - live jobs" there ("AI Brain Link - live jobs" on a Mac set up by an earlier kit). The logs are
+# found from where this file is, since the folder's name differs between Macs. macOS's own bash 3.2.
+logs="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/_logs}"
+printf '\033]0;AI Link - live jobs\007'
 printf '\033[36m%s\033[0m\n' "Watching $logs. Jobs from GitHub show up here as they run."
 printf '\033[36m%s\033[0m\n' "Full history: your brain's repo on GitHub, the Actions tab, 'Run on my Mac'."
 current=""

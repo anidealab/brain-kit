@@ -2,7 +2,7 @@
 # Checks a second brain's setup on this Mac against the AnIdeaLab brain kit: the tools, the GitHub sign-in,
 # the brain's repo, its settings and its shape against the kit, the Mac runner, your copy of the brain and
 # Obsidian, the installer's last run and the Mac's settings. It changes nothing, apart from saving its report. Each line says OK, FIX (with
-# what to do, as a command where there is one), NOTE or INFO. The report is saved in ~/AI-Brain-Link and
+# what to do, as a command where there is one), NOTE or INFO. The report is saved in the brain's folder on this Mac and
 # copied, so you can paste it into a Claude session on your brain with: Fix what this setup check found.
 # With --send it also saves the report in the brain's repo, as knowledge/systems/setup-check.md, so an agent
 # can read it there, even before the runner works.
@@ -39,8 +39,20 @@ while [ $# -gt 0 ]; do
     *) shift ;;
   esac
 done
-root="$HOME/AI-Brain-Link"
+# The brain's folder on this Mac. Its name isn't fixed: the installer makes ~/ai-link-ail, and a Mac set up
+# by an earlier kit has ~/AI-Brain-Link and keeps it. So it's found: the folder this copy of the brain is
+# in, when that's one the kit made; else the one in the home folder, the one with a runner in it first.
+find_root() {
+  local own n
+  own=$(cd "$1/../../.." 2>/dev/null && pwd)
+  case "$(basename "$own")" in ai-link-ail|AI-Brain-Link) printf '%s\n' "$own"; return ;; esac
+  if [ -n "$own" ] && [ -d "$own/_runner" ]; then printf '%s\n' "$own"; return; fi
+  for n in ai-link-ail AI-Brain-Link; do if [ -d "$HOME/$n/_runner" ]; then printf '%s\n' "$HOME/$n"; return; fi; done
+  for n in ai-link-ail AI-Brain-Link; do if [ -d "$HOME/$n" ]; then printf '%s\n' "$HOME/$n"; return; fi; done
+  printf '%s\n' "$HOME/ai-link-ail"
+}
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+root=$(find_root "$here")
 export PATH="$root/Tools/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 me=$(whoami)
 computer=$(scutil --get ComputerName 2>/dev/null || hostname -s)
@@ -89,7 +101,7 @@ if [ -f "$runner/.runner" ]; then
   if [ -n "$svc" ] && [ -f "$HOME/Library/LaunchAgents/$svc.plist" ]; then
     ok "It's a LaunchAgent ($svc), so it starts when you log in"
     if launchctl list 2>/dev/null | grep -qF "$svc"; then ok 'It is running'
-    else fix "It isn't running, so jobs wait in the queue" 'cd ~/AI-Brain-Link/_runner && ./svc.sh start'; fi
+    else fix "It isn't running, so jobs wait in the queue" "cd \"$runner\" && ./svc.sh start"; fi
   else
     fix "It isn't set up as a LaunchAgent, so it only runs while its window is open" "bash \"$here/setup-runner.sh\""
   fi
@@ -296,7 +308,8 @@ section 'Mac settings'
 if launchctl list 2>/dev/null | grep -q 'com.anidealab.brain-keep-awake'; then ok "It doesn't sleep while it's on the charger and you're logged in (the keep-awake helper is on)"
 elif pmset -g custom 2>/dev/null | awk '/^AC Power/ {ac = 1} /^Battery Power/ {ac = 0} ac && $1 == "sleep" {print $2}' | grep -qx 0; then ok "It doesn't sleep while it's on the charger"
 else note "It sleeps while on the charger, and jobs wait while it's asleep" "bash \"$here/setup-runner.sh\"   (it asks to keep the Mac awake on the charger)"; fi
-if [ -f "$root/AI Brain Link - live jobs.command" ]; then ok "\"AI Brain Link - live jobs\" is in $root"; else note "No \"AI Brain Link - live jobs\" in $root" 'setup-runner.sh adds it; it shows what agents run, live'; fi
+# "AI Link - live jobs"; "AI Brain Link - live jobs" on a Mac set up by an earlier kit.
+if [ -f "$root/AI Link - live jobs.command" ] || [ -f "$root/AI Brain Link - live jobs.command" ]; then ok "The live jobs window's file is in $root"; else note "No \"AI Link - live jobs\" in $root" 'setup-runner.sh adds it; it shows what agents run, live'; fi
 if [ -d "$root/_logs" ]; then ok "The jobs' log folder is there ($root/_logs)"; else fix "There's no $root/_logs, where the Mac workflow writes its logs" "mkdir -p \"$root/_logs\""; fi
 info "Disk: $(df -H / | awk 'NR == 2 {print $4 " free of " $2}')"
 

@@ -4,7 +4,7 @@
 # version of add-api-keys.ps1, with the same options. Never a file, the clipboard, the screen or a command line
 # other programs can see. It knows no service: the agent's command says which key. The owner runs it from their
 # copy of the brain on the Mac, with what the agent filled in:
-#   bash ~/AI-Brain-Link/<repo name>/skills/add-a-key/add-api-keys.sh --secret OPENAI_API_KEY --page "https://platform.openai.com/api-keys" --tell "Sign in, press Create new secret key, and copy it." --prefix "sk-" --check "https://api.openai.com/v1/models"
+#   bash "<brain's folder>/<repo name>/skills/add-a-key/add-api-keys.sh" --secret OPENAI_API_KEY --page "https://platform.openai.com/api-keys" --tell "Sign in, press Create new secret key, and copy it." --prefix "sk-" --check "https://api.openai.com/v1/models"
 # Only --secret is needed. --prefix takes how keys start, comma-separated for more than one. --check is a URL
 # that answers 401 to a bad key, sent the key as "Authorization: Bearer <key>", or in the header --header names.
 # The brain's repo is the one that copy syncs with (or --repo owner/name). Safe to run again: a key already
@@ -23,7 +23,8 @@ while [ $# -gt 0 ]; do
     *) shift ;;
   esac
 done
-export PATH="$HOME/AI-Brain-Link/Tools/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+# gh is in the brain's folder's Tools/bin: ~/ai-link-ail, or ~/AI-Brain-Link on a Mac set up by an earlier kit.
+export PATH="$HOME/ai-link-ail/Tools/bin:$HOME/AI-Brain-Link/Tools/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 main() {
   local name here brain url owner login admin key starts s ok code value

@@ -2,7 +2,7 @@
 """Bringing a big pile of files into the brain: the look-first step and the file list.
 
 How it's used: SKILL.md in this folder. In short, everything about one pile lives in a work folder
-outside the repo (on the PC: C:\\AI-Brain-Link\\_intake\\<name>), and the file list in it, files.txt,
+outside the repo (on the PC: _intake\\<name> in the brain's folder), and the file list in it, files.txt,
 has one row for every file found, so nothing is quietly missed.
 
     intake.py survey PATH... --work DIR      walk the paths and write files.txt and survey.md.

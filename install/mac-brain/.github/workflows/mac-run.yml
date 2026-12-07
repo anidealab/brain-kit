@@ -17,8 +17,8 @@ on:
         description: "bash (macOS's own, version 3.2) or zsh"
         default: bash
       workdir:
-        description: "Folder to run in (~ is the owner's home folder)"
-        default: "~/AI-Brain-Link"
+        description: "Folder to run in (~ is the owner's home folder). Empty for the brain's folder on the Mac (the one its runner is in)"
+        default: ""
       timeout:
         description: "Minutes before the job is stopped (up to 4320, three days)"
         default: "60"
@@ -59,7 +59,16 @@ jobs:
           MAC_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          copy="$HOME/AI-Brain-Link/$MAC_REPO_NAME"
+          # The brain's folder on this Mac is the one this job's runner sits in (<folder>/_runner), whatever it's
+          # called: ~/ai-link-ail as the installer makes it, ~/AI-Brain-Link on a Mac set up by an earlier kit.
+          root=""; d="$RUNNER_WORKSPACE"
+          while [ -n "$d" ] && [ "$d" != "/" ] && [ "$d" != "." ]; do
+            if [ "$(basename "$d")" = "_runner" ]; then root="$(dirname "$d")"; break; fi
+            d="$(dirname "$d")"
+          done
+          if [ -z "$root" ]; then for n in ai-link-ail AI-Brain-Link; do if [ -d "$HOME/$n" ]; then root="$HOME/$n"; break; fi; done; fi
+          [ -n "$root" ] || root="$HOME/ai-link-ail"
+          copy="$root/$MAC_REPO_NAME"
           if [ -d "$copy/.git" ] && [ ! -f "$copy/.obsidian/plugins/obsidian-git/main.js" ]; then
             auth=$(printf 'x-access-token:%s' "$MAC_TOKEN" | base64 | tr -d '\n')
             echo "::add-mask::$auth"
@@ -85,11 +94,23 @@ jobs:
           # The command comes in through an env var, so quotes and $ signs in it reach the shell untouched.
           set +e
           case "$MAC_SHELL" in bash|zsh) ;; *) echo "Unknown shell '$MAC_SHELL': use bash or zsh."; exit 1 ;; esac
-          log="$HOME/AI-Brain-Link/_logs/mac-run-$MAC_RUN_ID.log"
+          # The brain's folder on this Mac is the one this job's runner sits in (<folder>/_runner), whatever it's
+          # called: ~/ai-link-ail as the installer makes it, ~/AI-Brain-Link on a Mac set up by an earlier kit.
+          root=""; d="$RUNNER_WORKSPACE"
+          while [ -n "$d" ] && [ "$d" != "/" ] && [ "$d" != "." ]; do
+            if [ "$(basename "$d")" = "_runner" ]; then root="$(dirname "$d")"; break; fi
+            d="$(dirname "$d")"
+          done
+          if [ -z "$root" ]; then for n in ai-link-ail AI-Brain-Link; do if [ -d "$HOME/$n" ]; then root="$HOME/$n"; break; fi; done; fi
+          [ -n "$root" ] || root="$HOME/ai-link-ail"
+          # The command can use it too, as $BRAIN_FOLDER.
+          export BRAIN_FOLDER="$root"
+          log="$root/_logs/mac-run-$MAC_RUN_ID.log"
           mkdir -p "$(dirname "$log")"
           script="$RUNNER_TEMP/mac-run-$MAC_RUN_ID.sh"
           printf '%s\n' "$MAC_COMMAND" > "$script"
           dir="${MAC_WORKDIR/#\~/$HOME}"
+          [ -n "$dir" ] || dir="$root"
           mkdir -p "$dir" && cd "$dir" || exit 1
           # The command goes in the log too, so the live jobs window on the Mac (skills/my-mac/watch-jobs.sh) shows what's running.
           { echo "== $(date -u '+%Y-%m-%d %H:%M:%SZ') | $MAC_SHELL | $PWD"; printf -- '-- command:\n%s\n-- output:\n' "$MAC_COMMAND"; } | tee "$log"

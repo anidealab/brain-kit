@@ -2,14 +2,14 @@
 # this brain's repo under the label my-pc (and gpu with an NVIDIA card), started hidden each time you
 # sign in to Windows, under your own account, so AI agents can run jobs on this PC while you're signed in
 # (a locked screen is fine).
-#   powershell -ExecutionPolicy Bypass -File skills\my-pc\setup-runner.ps1 [-Repo owner/name]
-# It needs no password and no admin rights. Only on a PC set up before, with the runner as a Windows
+#   powershell -ExecutionPolicy Bypass -File skills\my-pc\setup-runner.ps1 [-Repo owner/name] [-Root folder]
+# The runner goes in the brain's folder on this PC, which this finds by itself (Find-Root, below). It needs no password and no admin rights. Only on a PC set up before, with the runner as a Windows
 # service, it asks for admin rights once, to take that service off. Safe to run again.
 #   ... setup-runner.ps1 -StartupOnly
 # changes only how a runner that's already set up starts (the sign-in task below), and nothing else: for a
 # PC whose runner was set up by an earlier kit. It needs no GitHub sign-in.
 # How agents use the runner: skills/my-pc/SKILL.md. Works in Windows PowerShell 5.1.
-param([string]$Repo = '', [string]$Root = 'C:\AI-Brain-Link', [switch]$StartupOnly)
+param([string]$Repo = '', [string]$Root = '', [switch]$StartupOnly)
 $ErrorActionPreference = 'Stop'
 
 function Find-First($paths) { foreach ($p in $paths) { if ($p -and (Test-Path $p)) { return $p } }; return $null }
@@ -34,6 +34,23 @@ function Add-UserPath($dir) {
   return $true
 }
 function Quote($s) { "'" + "$s".Replace("'", "''") + "'" }
+# The brain's folder on this PC, which holds the runner, the logs, the tools and the brain's copy. Its
+# name isn't fixed: the installer makes C:\ai-link-ail, and a PC set up by an earlier kit has
+# C:\AI-Brain-Link and keeps it. So it's found: the folder this copy of the brain is in, when that's one
+# the kit made; else one the kit made on any fixed drive, the one with a runner in it first; else the
+# new name, to be made.
+function Find-Root {
+  $names = 'ai-link-ail', 'AI-Brain-Link'
+  $own = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
+  if ($own -and (($names -contains (Split-Path $own -Leaf)) -or (Test-Path (Join-Path $own '_runner')))) { return $own }
+  $drives = @('C:') + @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue | ForEach-Object { $_.DeviceID } | Where-Object { $_ -ne 'C:' })
+  $found = @(foreach ($d in $drives) { foreach ($n in $names) { if (Test-Path "$d\$n") { "$d\$n" } } })
+  $withRunner = $found | Where-Object { Test-Path (Join-Path $_ '_runner\.runner') } | Select-Object -First 1
+  if ($withRunner) { return $withRunner }
+  if ($found) { return $found[0] }
+  return 'C:\ai-link-ail'
+}
+if (-not $Root) { $Root = Find-Root }
 
 $runner = Join-Path $Root '_runner'
 # A runner that's set up knows its own repo and name (its .runner file), which -StartupOnly goes by.
@@ -207,12 +224,17 @@ try {
     exit 0
   }
 
-  Write-Host 'Adding the "AI Brain Link - live jobs" window to your desktop...'
+  Write-Host 'Adding the "AI Link - live jobs" window to your desktop...'
   $watch = Join-Path $Root 'Tools\watch-jobs.ps1'
   Copy-Item (Join-Path $PSScriptRoot 'watch-jobs.ps1') $watch -Force
   # A runner in another folder (a second one, or a test) gets its own shortcut, so the first one's stays.
-  $lnkName = if ((Split-Path $Root -Leaf) -eq 'AI-Brain-Link') { 'AI Brain Link - live jobs.lnk' } else { "AI Brain Link - live jobs ($(Split-Path $Root -Leaf)).lnk" }
-  $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) $lnkName))
+  # A PC set up by an earlier kit has the shortcut as "AI Brain Link - live jobs", and keeps that one.
+  $desk = [Environment]::GetFolderPath('Desktop')
+  $leaf = Split-Path $Root -Leaf
+  $tail = if ('ai-link-ail', 'AI-Brain-Link' -contains $leaf) { '' } else { " ($leaf)" }
+  $lnkName = "AI Link - live jobs$tail.lnk"
+  if (Test-Path -LiteralPath (Join-Path $desk "AI Brain Link - live jobs$tail.lnk")) { $lnkName = "AI Brain Link - live jobs$tail.lnk" }
+  $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk $lnkName))
   $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $lnk.Arguments = '-NoExit -ExecutionPolicy Bypass -File "' + $watch + '"'
   # AnIdeaLab's mark as its icon (the profile picture's, 24 Nov 2026), not PowerShell's

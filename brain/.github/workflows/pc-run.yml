@@ -17,8 +17,8 @@ on:
         description: "powershell (Windows PowerShell 5.1), cmd or bash (Git Bash)"
         default: powershell
       workdir:
-        description: "Folder to run in"
-        default: 'C:\AI-Brain-Link'
+        description: "Folder to run in. Empty for the brain's folder on the PC (the one its runner is in)"
+        default: ''
       timeout:
         description: "Minutes before the job is stopped (up to 4320, three days)"
         default: "60"
@@ -61,7 +61,13 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
-          $copy = "C:\AI-Brain-Link\$env:PC_REPO_NAME"
+          # The brain's folder on this PC is the one this job's runner sits in (<folder>\_runner), whatever it's
+          # called: C:\ai-link-ail as the installer makes it, C:\AI-Brain-Link on a PC set up by an earlier kit.
+          $root = $null; $d = "$env:RUNNER_WORKSPACE"
+          while ($d) { if ((Split-Path $d -Leaf) -eq '_runner') { $root = Split-Path $d -Parent; break }; $d = Split-Path $d -Parent }
+          if (-not $root) { $root = @('C:\ai-link-ail', 'C:\AI-Brain-Link') | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+          if (-not $root) { $root = 'C:\ai-link-ail' }
+          $copy = Join-Path $root $env:PC_REPO_NAME
           if ((Test-Path "$copy\.git") -and -not (Test-Path "$copy\.obsidian\plugins\obsidian-git\main.js")) {
             $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:PC_TOKEN"))
             Write-Output "::add-mask::$auth"
@@ -71,10 +77,10 @@ jobs:
           exit 0
 
       - name: Run
-        working-directory: ${{ inputs.workdir }}
         env:
           PC_COMMAND: ${{ inputs.command }}
           PC_SHELL: ${{ inputs.shell }}
+          PC_WORKDIR: ${{ inputs.workdir }}
           PC_RUN_ID: ${{ github.run_id }}
           # The live log: GitHub gives a job's log only at its end, so its tail goes on an issue as it runs.
           LIVE_TOKEN: ${{ github.token }}
@@ -88,7 +94,20 @@ jobs:
           # The command comes in through an env var, so quotes and $ signs in it reach the shell untouched.
           # Continue, not Stop: in PowerShell 5.1 a program's stderr would otherwise end the step.
           $ErrorActionPreference = 'Continue'
-          $log = "C:\AI-Brain-Link\_logs\pc-run-$env:PC_RUN_ID.log"
+          # The brain's folder on this PC is the one this job's runner sits in (<folder>\_runner), whatever it's
+          # called: C:\ai-link-ail as the installer makes it, C:\AI-Brain-Link on a PC set up by an earlier kit.
+          $root = $null; $d = "$env:RUNNER_WORKSPACE"
+          while ($d) { if ((Split-Path $d -Leaf) -eq '_runner') { $root = Split-Path $d -Parent; break }; $d = Split-Path $d -Parent }
+          if (-not $root) { $root = @('C:\ai-link-ail', 'C:\AI-Brain-Link') | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+          if (-not $root) { $root = 'C:\ai-link-ail' }
+          # The command can use it too, as $env:BRAIN_FOLDER (%BRAIN_FOLDER% in cmd, $BRAIN_FOLDER in bash).
+          $env:BRAIN_FOLDER = $root
+          $dir = "$env:PC_WORKDIR".Trim()
+          if (-not $dir) { $dir = $root }
+          if (-not (Test-Path -LiteralPath $dir -PathType Container)) { Write-Output "The folder to run in, $dir, isn't on this PC."; exit 1 }
+          Set-Location -LiteralPath $dir
+          New-Item -ItemType Directory -Force -Path (Join-Path $root '_logs') | Out-Null
+          $log = Join-Path $root "_logs\pc-run-$env:PC_RUN_ID.log"
           $script = Join-Path $env:RUNNER_TEMP "pc-run-$env:PC_RUN_ID"
           switch ($env:PC_SHELL) {
             'powershell' { Set-Content "$script.ps1" $env:PC_COMMAND -Encoding UTF8; $exe = 'powershell'; $argv = @('-NoProfile','-ExecutionPolicy','Bypass','-File',"$script.ps1") }

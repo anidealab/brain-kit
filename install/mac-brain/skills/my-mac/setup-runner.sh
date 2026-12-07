@@ -2,8 +2,8 @@
 # Sets up the Mac runner for this brain, or sets it up again: GitHub's Actions runner, registered with
 # this brain's repo under the label my-mac, running as a LaunchAgent under your own account, so AI agents
 # can run jobs on this Mac while it's on and you're logged in.
-#   bash skills/my-mac/setup-runner.sh [--repo owner/name] [--root ~/AI-Brain-Link]
-# It needs no password, and GitHub's command line (gh) signed in, which the installer did. Safe to run
+#   bash skills/my-mac/setup-runner.sh [--repo owner/name] [--root folder]
+# The runner goes in the brain's folder on this Mac, which this finds by itself (find_root, below). It needs no password, and GitHub's command line (gh) signed in, which the installer did. Safe to run
 # again. How agents use the runner: skills/my-mac/SKILL.md. macOS's own bash 3.2.
 # With BRAIN_KIT_CHECK set (the kit's own test on GitHub's Macs), it downloads GitHub's runner and checks
 # it, then stops before registering it.
@@ -21,9 +21,22 @@ sha256() {
   else openssl dgst -sha256 -r "$1" | cut -d' ' -f1; fi
 }
 
+# The brain's folder on this Mac. Its name isn't fixed: the installer makes ~/ai-link-ail, and a Mac set up
+# by an earlier kit has ~/AI-Brain-Link and keeps it. So it's found: the folder this copy of the brain is
+# in, when that's one the kit made; else the one in the home folder, the one with a runner in it first.
+find_root() {
+  local own n
+  own=$(cd "$1/../../.." 2>/dev/null && pwd)
+  case "$(basename "$own")" in ai-link-ail|AI-Brain-Link) printf '%s\n' "$own"; return ;; esac
+  if [ -n "$own" ] && [ -d "$own/_runner" ]; then printf '%s\n' "$own"; return; fi
+  for n in ai-link-ail AI-Brain-Link; do if [ -d "$HOME/$n/_runner" ]; then printf '%s\n' "$HOME/$n"; return; fi; done
+  for n in ai-link-ail AI-Brain-Link; do if [ -d "$HOME/$n" ]; then printf '%s\n' "$HOME/$n"; return; fi; done
+  printf '%s\n' "$HOME/ai-link-ail"
+}
+
 # All in a function, so bash has read the whole script before it runs any of it.
 main() {
-  local repo="" root="$HOME/AI-Brain-Link" check="${BRAIN_KIT_CHECK:-}"
+  local repo="" root="" check="${BRAIN_KIT_CHECK:-}"
   while [ $# -gt 0 ]; do
     case "$1" in
       --repo) repo="$2"; shift 2 ;;
@@ -33,6 +46,7 @@ main() {
   done
   local here brain url
   here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+  [ -n "$root" ] || root=$(find_root "$here")
   # The jobs get the PATH this runs with (the runner saves it in _runner/.path), so the kit's tools and
   # Homebrew's, if there is one, go on it first.
   export PATH="$root/Tools/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
@@ -114,11 +128,13 @@ main() {
   ./svc.sh install || fail "The runner is registered, but its LaunchAgent couldn't be made. Ask an agent, and say what this window showed."
   ./svc.sh start || fail "The runner's LaunchAgent didn't start. Ask an agent, and say what this window showed."
 
-  # 4. The live jobs window, as a file to double-click in ~/AI-Brain-Link. Not on the desktop: writing
-  # there makes macOS ask whether Terminal may use the Desktop folder.
-  say "Adding \"AI Brain Link - live jobs\" to $root, to watch jobs as they run..."
+  # 4. The live jobs window, as a file to double-click in the brain's folder. Not on the desktop: writing
+  # there makes macOS ask whether Terminal may use the Desktop folder. A Mac set up by an earlier kit has
+  # it as "AI Brain Link - live jobs", and keeps that one.
+  say "Adding \"AI Link - live jobs\" to $root, to watch jobs as they run..."
   cp "$here/watch-jobs.sh" "$root/Tools/watch-jobs.sh" && chmod +x "$root/Tools/watch-jobs.sh"
-  local live="$root/AI Brain Link - live jobs.command"
+  local live="$root/AI Link - live jobs.command"
+  if [ -f "$root/AI Brain Link - live jobs.command" ]; then live="$root/AI Brain Link - live jobs.command"; fi
   printf '#!/bin/bash\n# Opens the live jobs window: what agents run on this Mac, as it runs.\nexec /bin/bash "%s"\n' "$root/Tools/watch-jobs.sh" > "$live" && chmod +x "$live"
 
   # 5. No sleep on the charger, through a LaunchAgent that holds caffeinate -s, which needs no password.

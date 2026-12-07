@@ -2,12 +2,12 @@
 # sign-in, the brain's repo and its settings, the PC runner and how it starts, your copy of the brain
 # and Obsidian, and the PC's settings. It changes nothing, apart from saving its report. Each line
 # says OK, FIX (with what to do, as a command where there is one), NOTE or INFO. The report is saved
-# in C:\AI-Brain-Link (or your temp folder) and copied, so you can paste it into a Claude session on
+# in the brain's folder on this PC (or your temp folder) and copied, so you can paste it into a Claude session on
 # your brain with: Fix what this setup check found. With -Send it also saves the report in the brain's
 # repo, as knowledge/systems/setup-check.md, so an agent can read it there, even before the runner works.
 #   powershell -ExecutionPolicy Bypass -File check-setup.ps1 [-Repo owner/name] [-Vault folder] [-Send]
 # Agents can run it through the runner too (skills/my-pc/SKILL.md). Works in Windows PowerShell 5.1.
-param([string]$Repo = '', [string]$Vault = '', [string]$Root = 'C:\AI-Brain-Link', [switch]$Send)
+param([string]$Repo = '', [string]$Vault = '', [string]$Root = '', [switch]$Send)
 $ErrorActionPreference = 'Continue'
 $lines = New-Object System.Collections.Generic.List[string]
 $script:fixes = 0
@@ -55,8 +55,25 @@ function GhJson { $t = Gh @args; if ($t) { try { return ($t | ConvertFrom-Json) 
 function Origin($folder) { return "$(& $script:git -C $folder remote get-url origin 2>$null)".Trim() }
 function Same-Repo($url, $repo) { return $url -and $repo -and ($url -replace '\.git$', '') -match ('[/:]' + [regex]::Escape($repo) + '$') }
 
+# The brain's folder on this PC. Its name isn't fixed: the installer makes C:\ai-link-ail, and a PC set up
+# by an earlier kit has C:\AI-Brain-Link and keeps it. So it's found, as setup-runner.ps1 finds it: the
+# folder this copy of the brain is in, when that's one the kit made; else one the kit made on any fixed
+# drive, the one with a runner in it first. Further down, a runner that's found says for sure.
+function Find-Root {
+  $names = 'ai-link-ail', 'AI-Brain-Link'
+  $own = if ($PSScriptRoot) { Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent } else { $null }
+  if ($own -and (($names -contains (Split-Path $own -Leaf)) -or (Test-Path (Join-Path $own '_runner')))) { return $own }
+  $drives = @('C:') + @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue | ForEach-Object { $_.DeviceID } | Where-Object { $_ -ne 'C:' })
+  $found = @(foreach ($d in $drives) { foreach ($n in $names) { if (Test-Path "$d\$n") { "$d\$n" } } })
+  $withRunner = $found | Where-Object { Test-Path (Join-Path $_ '_runner\.runner') } | Select-Object -First 1
+  if ($withRunner) { return $withRunner }
+  if ($found) { return $found[0] }
+  return 'C:\ai-link-ail'
+}
+
 $me = "$(whoami)".Trim()
-$rootGiven = $PSBoundParameters.ContainsKey('Root')
+$rootGiven = [bool]$Root
+if (-not $Root) { $Root = Find-Root }
 Section 'This PC'
 Info "$env:COMPUTERNAME, checked as $me on $(Get-Date -Format 'd MMM yyyy HH:mm')"
 $nvidia = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'NVIDIA' })
@@ -168,8 +185,8 @@ if ($runnerDir) {
 }
 
 # Which repo is the brain --------------------------------------------------------------------------
-# What you gave first, then the brain this script is in (the copy in C:\AI-Brain-Link\<brain>\skills\my-pc),
-# then the runner's repo, then Obsidian's vaults, those in C:\AI-Brain-Link first. On an owner's PC (31 Oct 2026)
+# What you gave first, then the brain this script is in (the copy in the brain's folder, <brain>\skills\my-pc),
+# then the runner's repo, then Obsidian's vaults, those in the brain's folder first. On an owner's PC (31 Oct 2026)
 # an older vault came first in Obsidian's list, and the check looked at that brain instead.
 $obsVaults = @()
 $obsCfg = Join-Path $env:APPDATA 'obsidian\obsidian.json'
@@ -392,7 +409,8 @@ if ($hex.Count -ge 2) {
   else { Note "It sleeps after $([int]($ac / 60)) minutes while plugged in, and jobs wait while it's asleep" 'powercfg /change standby-timeout-ac 0' }
 }
 $desk = [Environment]::GetFolderPath('Desktop')
-if ($desk -and (Test-Path (Join-Path $desk 'AI Brain Link - live jobs.lnk'))) { Ok 'The live jobs window is on the desktop' } else { Note 'No "AI Brain Link - live jobs" shortcut on the desktop' 'setup-runner.ps1 adds it; it shows what agents run, live' }
+# "AI Link - live jobs"; "AI Brain Link - live jobs" on a PC set up by an earlier kit.
+if ($desk -and @(Get-ChildItem -LiteralPath $desk -Filter 'AI*Link - live jobs*.lnk' -ErrorAction SilentlyContinue).Count) { Ok 'The live jobs window is on the desktop' } else { Note 'No "AI Link - live jobs" shortcut on the desktop' 'setup-runner.ps1 adds it; it shows what agents run, live' }
 if ($pcText) {
   $logDir = ([regex]::Match($pcText, '([A-Za-z]:\\[^"''\s]*?\\_logs)\\')).Groups[1].Value
   if ($logDir) { if (Test-Path $logDir) { Ok "The jobs' log folder is there ($logDir)" } else { Fix "The PC workflow writes its logs to $logDir, which doesn't exist, so every job fails" "New-Item -ItemType Directory -Force '$logDir'" } }

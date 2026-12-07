@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The monthly check of the AI-Brain-Link folder (the deep audit's step 3).
+"""The monthly check of the brain's folder on a computer (the deep audit's step 3).
 
-The brain's folder on a computer grows by itself: job data, tools and installers, Python environments, logs.
+The brain's folder on a computer (ai-link-ail as the installer makes it, AI-Brain-Link on a computer set up by
+an earlier kit) grows by itself: job data, tools and installers, Python environments, logs.
 Once a month this lists what's in it by size, what's new or grown since last month and what has sat in the bin
 over a month, so the agent can bring the owner a few folders at a time, each with one of three choices:
   backup  Back it up                        (left in the backup: out of my-folders.json's skip list)
   keep    Keep it, but don't back it up     (added to that folder's skip list in my-folders.json)
-  bin     Bin it                            (moved to AI-Brain-Link/_trash/<date>/, which the owner empties)
+  bin     Bin it                            (moved to the folder's _trash/<date>/, which the owner empties)
 
 Three commands:
   scan     On the computer, through its runner, from a job's checkout of the brain. Reads only; changes nothing.
@@ -18,7 +19,7 @@ Three commands:
            to the bin, for a job on that computer.
 
 It never flags or bins the runner, the bin itself, or a copy of a repo (a folder with .git in it, a worktree's .git file too: the brain's own copy
-lives in AI-Brain-Link on a computer set up from the kit). Python 3 only, nothing to install. It never follows links
+lives in this folder on a computer set up from the kit). Python 3 only, nothing to install. It never follows links
 or junctions, and lists names and sizes, never what's inside a file.
 """
 import argparse
@@ -34,7 +35,8 @@ RECORD = os.path.join(HERE, "link-sizes.json")
 FOLDERS = os.path.join(HERE, "..", "backup", "my-folders.json")
 GB = 1024 ** 3
 DEEP_OVER = 10 * GB      # a folder this big is listed one level down too, and so on while they're this big
-MAX_DEPTH = 4            # how many levels below AI-Brain-Link the table goes at most
+MAX_DEPTH = 4            # how many levels below the brain's folder the table goes at most
+NAMES = ("ai-link-ail", "AI-Brain-Link")  # what the installer calls the folder, and what an earlier kit's did
 FOLD_UNDER = 100 * 1024 ** 2  # in a listed folder, subfolders smaller than this share one line (the record keeps each)
 FLAG_GROWTH = 1 * GB     # new or grown by this much since last month: worth asking about
 FLAG_UNDECIDED = 5 * GB  # this big and never asked about: worth asking about
@@ -52,15 +54,22 @@ def computer_name():
 
 
 def default_root():
-    """The AI-Brain-Link folder in use: on Windows the one on any drive that holds the runner (_runner), else the
-    first found; on a Mac or Linux ~/AI-Brain-Link."""
+    """The brain's folder in use, whichever of its names it has: the one this job's runner is in (a job's
+    RUNNER_WORKSPACE is under <folder>/_runner); else, on Windows, the one on any drive that holds the runner
+    (_runner), else the first found; on a Mac or Linux the one in the home folder."""
+    d = os.environ.get("RUNNER_WORKSPACE", "")
+    while d and os.path.dirname(d) != d:
+        if os.path.basename(d) == "_runner":
+            return os.path.dirname(d)
+        d = os.path.dirname(d)
     found = []
     if os.name == "nt":
         import string
-        found = [f"{d}:\\AI-Brain-Link" for d in string.ascii_uppercase if os.path.isdir(f"{d}:\\AI-Brain-Link")]
-    home = os.path.expanduser("~/AI-Brain-Link")
-    if os.path.isdir(home):
-        found.append(home)
+        found = [f"{d}:\\{n}" for d in string.ascii_uppercase for n in NAMES if os.path.isdir(f"{d}:\\{n}")]
+    for n in NAMES:
+        home = os.path.join(os.path.expanduser("~"), n)
+        if os.path.isdir(home):
+            found.append(home)
     for p in found:
         if os.path.isdir(os.path.join(p, "_runner")):
             return p
@@ -123,7 +132,7 @@ def split(rel, sub):
 
 
 def tally(path, rel, depth):
-    """Bytes, files, newest change and errors under path (at this depth below AI-Brain-Link), and rows for its
+    """Bytes, files, newest change and errors under path (at this depth below the brain's folder), and rows for its
     subfolders: each one, and theirs while a subfolder is over DEEP_OVER, down to MAX_DEPTH."""
     size = files = errors = 0
     newest = 0.0
@@ -211,11 +220,11 @@ def dump(path, data):
 
 
 def link_entry(folders, computer, root):
-    """The my-folders.json entry that backs up this computer's AI-Brain-Link folder, or None."""
+    """The my-folders.json entry that backs up the brain's folder on this computer, or None."""
     comp = folders.get("computers", {}).get(computer, {})
     for entry in comp.get("folders", []):
         src = os.path.expandvars(os.path.expanduser(entry.get("from", "")))
-        if norm(src) == norm(root) or re.split(r"[\\/]", src.rstrip("\\/"))[-1].lower() == "ai-brain-link":
+        if norm(src) == norm(root) or re.split(r"[\\/]", src.rstrip("\\/"))[-1].lower() in [n.lower() for n in NAMES]:
             return entry
     return None
 
@@ -239,7 +248,7 @@ def record_root():
 def cmd_scan(a):
     root = a.root or default_root()
     if not root or not os.path.isdir(root):
-        print("No AI-Brain-Link folder found on this computer" + (f" at {root}" if root else "") + ".")
+        print("The brain's folder wasn't found on this computer" + (f" at {root}" if root else f" ({' or '.join(NAMES)})") + ".")
         return 3
     computer = a.computer or computer_name()
     today = dt.date.today()
@@ -258,7 +267,7 @@ def cmd_scan(a):
         parts = k.split(os.sep)
         return backed_up(k, entry) or any(norm(os.path.join(root, *parts[:i])) in own for i in range(1, len(parts) + 1))
 
-    print(f"== AI-Brain-Link on {computer}: {root}, {today.isoformat()}")
+    print(f"== The brain's folder on {computer}: {root}, {today.isoformat()}")
     print(f"Last month's numbers: {last_date or 'none yet (the first check)'}")
     if entry is None:
         print("The backup doesn't take this whole folder: only folders added to it one by one (my-folders.json).")
@@ -387,7 +396,7 @@ def cmd_save(a):
     return 0
 
 
-ABOUT = ("The monthly AI-Brain-Link check's record, by link_check.py beside it: for each computer, the folder, the "
+ABOUT = ("The record of the monthly check of the brain's folder on each computer, by link_check.py beside it: for each computer, the folder, the "
          "date of the last check, each folder's size in bytes then (last month's numbers for the next check), and "
          "the owner's choice for a folder: backup (Back it up), keep (Keep it, but don't back it up) or bin (Bin it), "
          "with the date and why.")
@@ -396,7 +405,7 @@ ABOUT = ("The monthly AI-Brain-Link check's record, by link_check.py beside it: 
 # ---- choose
 
 def folder_entry(folders, computer, root, rel):
-    """The my-folders.json entry that backs up just this folder of AI-Brain-Link, or None."""
+    """The my-folders.json entry that backs up just this folder of the brain's folder, or None."""
     comp = folders.get("computers", {}).get(computer, {})
     want = norm(os.path.join(root, rel))
     for entry in comp.get("folders", []):
@@ -454,7 +463,7 @@ def cmd_choose(a):
             # No entry for the whole folder: back up just this one, beside the computer's other folders.
             comp_f = folders.setdefault("computers", {}).setdefault(a.computer, {}).setdefault("folders", [])
             comp_f.append({"from": root + "\\" + rel if "\\" in root else root + "/" + rel.replace("\\", "/"),
-                           "to": "AI-Brain-Link" + ("\\" if "\\" in root else "/") + rel})
+                           "to": (re.split(r"[\\/]", root.rstrip("\\/"))[-1] or NAMES[0]) + ("\\" if "\\" in root else "/") + rel})
             changed = True
             print(f"my-folders.json: {rel} added to {a.computer}'s backup.")
         if own is not None and a.choice in ("keep", "bin"):
@@ -482,13 +491,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd")
     s = sub.add_parser("scan", help="on the computer: list the folder by size (changes nothing)")
-    s.add_argument("--root", help="the AI-Brain-Link folder (default: D:, C:, then ~)")
+    s.add_argument("--root", help="the brain's folder on the computer (default: the runner's, else found by name)")
     s.add_argument("--computer", help="the computer's name (default: its own)")
     v = sub.add_parser("save", help="in the session: keep this month's sizes from a job log")
     v.add_argument("log")
     c = sub.add_parser("choose", help="in the session: record the owner's choice for a folder")
     c.add_argument("computer")
-    c.add_argument("folder", help="the folder inside AI-Brain-Link, as the table shows it (Tools\\venv-3d)")
+    c.add_argument("folder", help="the folder inside the brain's folder, as the table shows it (Tools\\venv-3d)")
     c.add_argument("choice", choices=list(CHOICES))
     c.add_argument("--why", help="the reason, in a few words")
     a = p.parse_args()
