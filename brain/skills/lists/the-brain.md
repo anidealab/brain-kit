@@ -6,6 +6,7 @@ The brain's own skills for running this brain: its first session, how to work wi
 - [getting-started](../getting-started/SKILL.md): the first session in a new brain: who the owner is, their first notes, testing the PC runner, and a tour.
 - [guide-mode](../guide-mode/SKILL.md): how agents work with the owner: say the ask back, size it, agree a plan, check in, explain to their level.
 - [brain-spec](../brain-spec/SKILL.md): where each kind of thing goes in the brain and what shape it takes, and how to apply a brain update from AnIdeaLab.
+- [agent-tree](../agent-tree/SKILL.md): which model does each step of a job, counted down from the chat's own, and agents under agents: coordinator, a manager for a phase of a big job, builders, a helper; what the tree can and can't do, and what a brief says about models.
 - [handoff](../handoff/SKILL.md): hand work on three ways: the job's task note, kept up to date, to a fresh chat (at the end of a stage or when the size nudge says the chat is long), a brief to an agent, a report back; the hand-offs shelf, starting from a task note, and the nudge's settings.
 - [brain-audit](../brain-audit/SKILL.md): the weekly tidy-up, and the monthly deep audit in it, when the owner says yes to them.
 - [file-intake](../file-intake/SKILL.md): bring a pile of the owner's unsorted files into the brain as notes: survey it first, pick the method by its size and kinds, an agent per subject for a big one, and a list of what every file became.

@@ -14,4 +14,5 @@ It was started on {KIT_DATE} from the AnIdeaLab brain kit: the core, both librar
 - [audit-log](audit-log.md): One entry per weekly tidy-up, newest first; the session-start reminder reads its date headings. Read before running a tidy-up, or to see what the last one found. [the-brain]
 - [deep-audit-log](deep-audit-log.md): One entry per monthly deep audit, newest first; the session-start reminder reads its date headings. Read before running a deep audit, or to see what the last one found. [the-brain]
 - [job-sizes](job-sizes.md): Jobs that turned out much bigger or smaller than the size an agent gave them, one dated line each, so sizes get truer for this owner. Read the newest lines before sizing a job in guide mode. [the-brain]
+- [tier-log](tier-log.md): What each model tier handled: one dated line per try of a piece of work on a cheaper tier than the chat's, and how it went, so plans pick tiers from what happened. Read the newest lines before giving a piece to a cheaper model (the agent-tree skill). [the-brain]
 <!-- index:end -->

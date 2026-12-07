@@ -1,0 +1,87 @@
+---
+name: agent-tree
+description: "Which model does each step of a job, and how agents sit under agents: the chat's own model coordinates, a manager agent on the same model can run one phase of a big job, cheaper models build, read and do bulk work. Tiers are counted down from the chat's model, never named. With the test for sending a piece down a tier, three shapes of job, what the tree can and can't do, starting a whole new chat (a session) instead of an agent, and what a brief says about models. Use when planning a job that hands work to agents, when writing a brief, and before starting an agent from inside an agent."
+---
+
+# The agent tree
+The most capable model is the dearest and the first to hit the owner's usage limit, and most of a job doesn't need it. But a cheap model's mistake that nobody notices costs more than it saved. So the best model does what would be costly to get quietly wrong, and everything else goes down a tier. The model a chat opens on is the most capable one the owner wants for it, so the tiers are counted down from there rather than named: the rule holds when the models change, and on any provider.
+
+## The tiers
+Count down from the model the chat opened on. That one is the **top tier**, whatever it's called. Below it: **a step down**, **two steps down**, and **the cheapest**. With fewer models, the bottom tiers fold together.
+
+On Claude's plans in December 2026, top to cheapest: Fable 5.2 (`claude-fable-5-2`), Opus 5.5 (`claude-opus-5-5`), Sonnet 5.5 (`claude-sonnet-5-5`), Haiku 5.5 (`claude-haiku-5-5`). This line is the only place the names go, and it's the owner's to change: when the models change, or their plan or provider has others, put theirs here with the date. A brief gives its agent the exact id.
+
+| Tier | What it does |
+|---|---|
+| Top (the chat's model) | Understands the ask and talks with the owner; the plan and its size; splitting the work and writing the briefs; the one check of what comes back; a build that's still being worked out as it's made |
+| A step down | A build whose shape is settled: a page from an agreed design, a script with a clear job, notes rewritten from a survey |
+| Two steps down | Reading and gathering: web research and checking sources, video frames and images, long logs, measuring |
+| The cheapest | Bulk with nothing to judge: moves, renames, reformatting, pulling fields out of files |
+
+## Would a mistake show up?
+That's the test for going down a tier, not how big the piece is.
+- Two hundred files renamed wrong fail a script at once. The cheapest model can do them.
+- One wrong fact in a research note looks exactly like a right one. That needs a model you trust, however small the job.
+- A page built from an agreed design is checked by looking at it. A step down builds it. A new look judged by eye has no design to check against, so the top tier makes it.
+
+When you can't tell, give the cheaper model one piece and look at it before sending the other eleven. In AnIdeaLab's own tries, reading video frames went well two steps down and badly on the cheapest. Then add a line to the brain's tier log (`knowledge/areas/the-brain/tier-log.md`: the job, the tier, how it went), so the next plan starts from what happened, not a guess.
+
+## Three shapes
+| The job ([guide mode's sizes](../guide-mode/SKILL.md#sizing-a-job)) | Shape |
+|---|---|
+| Quick or small | The coordinator does it. An agent costs more than the job |
+| Medium, or big in one or two pieces | The coordinator plans and briefs; builders a step down build; it checks |
+| Big, in phases | The coordinator holds the whole job and talks with the owner. A **manager** agent on the top tier holds one phase: its plan, its briefs, its checks, its part of the task note. **Builders** a step down work under the manager. A builder may start one **helper** below it, for reading or bulk |
+
+A manager is worth it when a phase has enough briefs, reports and checks to fill the coordinator's own conversation. For anything less, it's one more hand-off where detail gets lost.
+
+## What the tree can and can't do
+AnIdeaLab tried these in Claude Code's desktop app on 8 Dec 2026. Another tool, or the same one later, may differ.
+- **Three levels of agents under the chat, and no further.** The chat's agent and that agent's agent can each start one; the third has no agent tool. So coordinator, manager, builder, helper is the whole depth.
+- **An agent can start an agent on any model,** dearer ones too. An agent on the cheapest model started one on the top tier. Nothing in the tool stops it, so the brief has to (below).
+- **The search and planning agent types can't start agents;** the general ones can.
+- **Every agent costs 45k to 52k tokens before it does anything,** from the tools it loads (less with connectors switched off). A manager and three builders are near 200k of start-up. That's why the tree is for big jobs.
+- **One or two agents at once,** counted across the whole tree, more only with the owner's yes ([handing work to an agent](../brain-spec/SKILL.md#handing-work-to-an-agent)).
+
+## A session instead of an agent
+Some tools can also start a whole new chat from inside a chat: a session. Claude's desktop app can (tried 8 Dec 2026). It's a different thing from an agent:
+
+| | An agent | A session |
+|---|---|---|
+| What it is | A helper inside your turn | A chat of its own, in the owner's list of chats |
+| What comes back | Its whole report, to you | A short note (the first 400 characters of its last message), so its work must be saved and pushed, with a report on the hand-offs shelf |
+| Who can talk to it | Only whoever started it | The owner can open it, steer it and stop it |
+| Depth | Uses one of the three levels | Starts again at the top, with three levels of its own under it |
+| Start-up | 45k to 52k tokens | 53k to 75k, by what the app has switched on |
+
+Use an agent when you need the result back in this turn. Use a session for a piece that outlives your turn, that the owner may want to open and steer themselves, or that needs a tree of its own.
+
+- **An agent can start a session too,** at any level (an agent on the cheapest model and one a step down each did). So with sessions there's no bottom to the tree but usage, and nothing but the brief stops it.
+- **A session can't go up a tier:** the session tool ignores a model dearer than the one asking. The agent tool has no such stop.
+- **No brief, no session.** An agent starts a session only if its brief says it may, and how many. Each one lands in the owner's list of chats and costs a chat's start-up.
+- **An agent won't think of it, and the tool is hidden from it until asked for.** So a brief that wants a session says so and points here.
+
+**Starting one, in Claude's desktop app** (an agent a step down did it from these steps alone):
+1. Load the tool. It's `mcp__ccd_session__start_session`, listed as deferred: ask the tool search for `select:mcp__ccd_session__start_session`.
+2. Call it with all of these:
+   - `initiation`: "user_asked". The tool's text says that means the person asked; your brief saying you may start one stands in for that. Not "offer", which stops and asks.
+   - `title`: a few words. `context`: "fresh".
+   - `prompt`: the brief, or the path of one on the hand-offs shelf with a line on the job.
+   - `background`: at least 80 characters on what the job is part of.
+   - `model`: the exact id your brief gave.
+   - `use_worktree`: true if it will write files, false to share this checkout and only read. Never leave it out: the default depends on where you are.
+3. End your turn; don't wait. When the session's turn ends, a note with the first 400 characters of its last message goes to the chat at the top of the tree, not to the agent that started it. So tell the session to save and push a report before it finishes and to put the report's path first in its last message, and name the session in your own report.
+4. One that runs away is stopped with `mcp__ccd_session_mgmt__stop_session`.
+
+## In a brief
+Besides what the [handoff skill](../handoff/SKILL.md#briefs-and-reports) asks of a brief:
+- **Say which model the agent runs on,** and start it on that one.
+- **Say what it may start below it:** which tier, how many, or "start no agents"; and sessions only if named. Never a tier above its own: a cheapest-tier agent starting a top-tier one undoes the whole point.
+- **Reports go up one level.** A builder reports to its manager; the manager checks the work once, and reports the phase to the coordinator in a few lines with where everything is.
+- **The manager writes only its phase's part of the task note,** named in its brief. The coordinator holds the rest.
+
+## In the plan and the task note
+Each step says who does it, in a few words at its end: "(the coordinator)", "(a manager, top tier)", "(an agent, a step down)", "(a cheap agent)". The owner sees where their best model's usage is going before they say go, and a fresh chat carrying the job on knows how to start each step.
+
+## Where a tool can't do this
+No agents, or no choice of model: the coordinator does the steps itself, in order, reading before building. The tiers still say which steps deserve the most care.
