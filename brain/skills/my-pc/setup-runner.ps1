@@ -5,8 +5,11 @@
 #   powershell -ExecutionPolicy Bypass -File skills\my-pc\setup-runner.ps1 [-Repo owner/name]
 # It needs no password and no admin rights. Only on a PC set up before, with the runner as a Windows
 # service, it asks for admin rights once, to take that service off. Safe to run again.
+#   ... setup-runner.ps1 -StartupOnly
+# changes only how a runner that's already set up starts (the sign-in task below), and nothing else: for a
+# PC whose runner was set up by an earlier kit. It needs no GitHub sign-in.
 # How agents use the runner: skills/my-pc/SKILL.md. Works in Windows PowerShell 5.1.
-param([string]$Repo = '', [string]$Root = 'C:\AI-Brain-Link')
+param([string]$Repo = '', [string]$Root = 'C:\AI-Brain-Link', [switch]$StartupOnly)
 $ErrorActionPreference = 'Stop'
 
 function Find-First($paths) { foreach ($p in $paths) { if ($p -and (Test-Path $p)) { return $p } }; return $null }
@@ -32,36 +35,50 @@ function Add-UserPath($dir) {
 }
 function Quote($s) { "'" + "$s".Replace("'", "''") + "'" }
 
+$runner = Join-Path $Root '_runner'
+# A runner that's set up knows its own repo and name (its .runner file), which -StartupOnly goes by.
+$registered = $null
+try { if (Test-Path (Join-Path $runner '.runner')) { $registered = Get-Content -LiteralPath (Join-Path $runner '.runner') -Raw | ConvertFrom-Json } } catch { }
+if ($StartupOnly -and -not $Repo -and "$($registered.gitHubUrl)" -match 'github\.com/([^/\s]+/[^/\s]+?)/?\s*$') { $Repo = $Matches[1] }
 if (-not $Repo) {
   $brain = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
   $url = "$(Native { git -C $brain remote get-url origin 2>$null })"
   if ($url -match 'github\.com[/:]([^/\s]+/[^/\s]+?)(\.git)?\s*$') { $Repo = $Matches[1] }
 }
-if (-not $Repo) { $Repo = (Read-Host "Your brain's repo on GitHub, as owner/name").Trim() }
+if (-not $Repo -and -not $StartupOnly) { $Repo = (Read-Host "Your brain's repo on GitHub, as owner/name").Trim() }
 
 $code = 0
-$runner = Join-Path $Root '_runner'
 $account = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 # One name per runner folder, so a second runner in another folder gets its own.
 $taskName = 'AI Brain Link runner - ' + (Split-Path $Root -Leaf)
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$starter = Join-Path $runner 'start-runner.ps1'
-$launcher = Join-Path $runner 'start-runner.js'
+$listener = Join-Path $runner 'bin\Runner.Listener.exe'
+# What an earlier kit started the runner with: a script for Windows' script host that started a hidden
+# PowerShell loop. Stopped and deleted here, since the task below does the same job without them.
+$oldStarter = Join-Path $runner 'start-runner.ps1'
+$oldLauncher = Join-Path $runner 'start-runner.js'
 
 # Stops this folder's runner if it's going (from an earlier run of this setup), so it can be registered again.
 function Stop-ThisRunner {
+  # Turned off first, or its every-minute trigger could start the runner again while this works.
+  Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
   Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue | Stop-ScheduledTask -ErrorAction SilentlyContinue
+  # The old loop first, or it would start the runner again; then the runner (after it has updated itself
+  # it runs from bin.<version>, which bin points at).
   $mine = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-    ("$($_.CommandLine)" -like "*$starter*") -or ("$($_.ExecutablePath)" -like "$runner\bin\*")
-  })
+    ("$($_.CommandLine)" -like "*$oldStarter*") -or ("$($_.CommandLine)" -like "*$oldLauncher*") -or ("$($_.ExecutablePath)" -like "$runner\bin*")
+  } | Sort-Object { if ("$($_.ExecutablePath)" -like "$runner\bin*") { 1 } else { 0 } })
   foreach ($p in $mine) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
   if ($mine) { Start-Sleep -Seconds 2 }
+  Remove-Item -LiteralPath $oldStarter, $oldLauncher -Force -ErrorAction SilentlyContinue
 }
 function Old-Services { @(Get-CimInstance Win32_Service -Filter "Name LIKE 'actions.runner.%'" -ErrorAction SilentlyContinue | Where-Object { "$($_.PathName)" -like "*$runner\bin\*" }) }
 
 try {
   $gh = Find-Gh
-  if (-not $gh) { throw "GitHub's command line tool (gh) isn't installed. Run the brain's installer first, or: winget install --id GitHub.cli -e" }
+  if ($StartupOnly) {
+    if (-not $registered -or -not (Test-Path $listener)) { throw "There's no runner set up in $runner to change. To set one up, run this without -StartupOnly." }
+  } elseif (-not $gh) { throw "GitHub's command line tool (gh) isn't installed. Run the brain's installer first, or: winget install --id GitHub.cli -e" }
   foreach ($d in $Root, $runner, (Join-Path $Root '_logs'), (Join-Path $Root 'Tools')) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
 
   # A PC set up before ran the runner as a Windows service, with the owner's password. Taking the service
@@ -86,6 +103,7 @@ try {
   }
   Stop-ThisRunner
 
+  if (-not $StartupOnly) {
   # Git's installer can leave Git off the PATH (an owner's PC, 22 Oct 2026). Jobs and gh need Git, so
   # it's added to your own PATH, which the runner reads when it starts.
   $gitCmd = Join-Path $env:ProgramFiles 'Git\cmd'
@@ -120,7 +138,6 @@ try {
   }
   Set-Location $runner
   # Called directly rather than through config.cmd, so cmd.exe can't trip on anything in an argument.
-  $listener = Join-Path $runner 'bin\Runner.Listener.exe'
 
   function Remove-OldRegistration {
     if (-not (Test-Path '.runner')) { return }
@@ -145,32 +162,50 @@ try {
   }
   if (-not $ok) { throw "The runner couldn't be registered. Ask an agent, and say what the window showed." }
 
-  # The runner runs from start-runner.ps1, which starts it again a minute after it ever stops, with the
-  # PATH read fresh. A one-line script for Windows' script host starts that with no window: a PowerShell
-  # window can't be hidden from the start by PowerShell itself.
-  Copy-Item (Join-Path $PSScriptRoot 'start-runner.ps1') $starter -Force
-  $js = "new ActiveXObject('WScript.Shell').Run('powershell.exe -NoProfile -ExecutionPolicy Bypass -File " +
-    '"' + $starter.Replace('\', '\\').Replace("'", "\'") + '"' + "', 0, false);"
-  Set-Content -LiteralPath $launcher -Value $js -Encoding ASCII
-  $wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
-  $startArgs = '//B //Nologo "' + $launcher + '"'
+  } # the end of what only a full setup does
+
+  # The sign-in task starts GitHub's runner program itself. Windows' own console host, in its windowless
+  # mode, is what keeps a console program from opening a window; there's no script in between. The task
+  # has two triggers: your sign-in, and every minute, which does nothing while the runner is going
+  # (IgnoreNew) and starts it again within a minute whenever it has stopped: after the runner updates
+  # itself, or when a job ends it to have the PATH read fresh, since Windows gives each start the PATH as
+  # it is then.
+  $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+  $startArgs = '--headless "' + $listener + '" run'
 
   Write-Host 'Making it start, hidden, each time you sign in...'
   $how = 'task'
   try {
-    $action = New-ScheduledTaskAction -Execute $wscript -Argument $startArgs -WorkingDirectory $runner
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $account
+    $action = New-ScheduledTaskAction -Execute $conhost -Argument $startArgs -WorkingDirectory $runner
+    $atSignIn = New-ScheduledTaskTrigger -AtLogOn -User $account
+    $everyMinute = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes 1)
     $principal = New-ScheduledTaskPrincipal -UserId $account -LogonType Interactive -RunLevel Limited
     # On battery too, and at normal priority: a task's default, below normal, would slow every job.
     $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -Priority 4
-    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Starts the PC runner for your AI brain, hidden, when you sign in. Set up by skills\my-pc\setup-runner.ps1 in your brain.' -Force | Out-Null
+    Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $atSignIn, $everyMinute -Principal $principal -Settings $settings -Description 'Starts the PC runner for your AI brain, hidden, when you sign in, and again if it ever stops. Set up by skills\my-pc\setup-runner.ps1 in your brain.' -Force | Out-Null
     Remove-ItemProperty -Path $runKey -Name $taskName -ErrorAction SilentlyContinue
   } catch {
-    # Where Windows won't let an account make a sign-in task without admin rights, its own startup list does the same.
-    Set-ItemProperty -Path $runKey -Name $taskName -Value ('"' + $wscript + '" ' + $startArgs)
+    # Where Windows won't let an account make a sign-in task without admin rights, its own startup list
+    # starts the runner at sign-in the same way. Nothing there starts it again if it stops: signing out
+    # and in does.
+    Set-ItemProperty -Path $runKey -Name $taskName -Value ('"' + $conhost + '" ' + $startArgs)
     $how = 'startup'
   }
-  if ($how -eq 'task') { Start-ScheduledTask -TaskName $taskName } else { Start-Process $wscript -ArgumentList $startArgs }
+  if ($how -eq 'task') { Start-ScheduledTask -TaskName $taskName } else { Start-Process $conhost -ArgumentList $startArgs -WorkingDirectory $runner }
+
+  if ($StartupOnly) {
+    # No GitHub sign-in here, so "going" is the runner's own program still running after a few seconds.
+    $going = $null
+    for ($i = 0; $i -lt 12 -and -not $going; $i++) {
+      Start-Sleep -Seconds 5
+      $going = Get-CimInstance Win32_Process -Filter "Name = 'Runner.Listener.exe'" -ErrorAction SilentlyContinue | Where-Object { "$($_.ExecutablePath)" -like "$runner\bin*" }
+    }
+    if (-not $going) { throw "The runner's start-up was changed, but the runner isn't going. Sign out and in again; if jobs still wait, ask an agent, and say what this window showed." }
+    Write-Host ''
+    Write-Host "The PC runner '$($registered.agentName)' now starts the newer way, and it's going." -ForegroundColor Green
+    Write-Host "It starts by itself, hidden, whenever you sign in to Windows, as before. Nothing else changed."
+    exit 0
+  }
 
   Write-Host 'Adding the "AI Brain Link - live jobs" window to your desktop...'
   $watch = Join-Path $Root 'Tools\watch-jobs.ps1'

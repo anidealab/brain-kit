@@ -93,17 +93,25 @@ if ($gh) {
 Section 'The PC runner'
 $runnerDir = $null; $runnerRepo = $null; $runnerName = $null
 # The kit's runner starts hidden at sign-in, from a task (or, where Windows wouldn't allow that, the
-# account's startup list) running start-runner.js beside the runner. PCs set up by an earlier kit run it
-# as a Windows service instead, which still works.
+# account's startup list) that starts GitHub's runner program, bin\Runner.Listener.exe, itself. PCs set
+# up by an earlier kit start it through a script beside the runner, start-runner.js, or run it as a
+# Windows service; both still work.
+$startPattern = 'start-runner\.js|\\bin\\Runner\.Listener\.exe'
 $starts = @()
-foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { "$($_.Actions.Arguments)" -match 'start-runner\.js' })) {
+foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { "$($_.Actions.Arguments)" -match $startPattern })) {
   $starts += [pscustomobject]@{ Kind = 'task'; Name = $t.TaskName; Args = "$($t.Actions.Arguments)"; Task = $t }
 }
 $rk = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue
-if ($rk) { foreach ($pp in $rk.PSObject.Properties) { if ("$($pp.Value)" -match 'start-runner\.js') { $starts += [pscustomobject]@{ Kind = 'startup'; Name = $pp.Name; Args = "$($pp.Value)"; Task = $null } } } }
+if ($rk) { foreach ($pp in $rk.PSObject.Properties) { if ("$($pp.Value)" -match $startPattern) { $starts += [pscustomobject]@{ Kind = 'startup'; Name = $pp.Name; Args = "$($pp.Value)"; Task = $null } } } }
 foreach ($sr in $starts) {
-  $m = [regex]::Match($sr.Args, '"?([^"]+?)\\start-runner\.js')
+  $m = [regex]::Match($sr.Args, '"?([^"]+?)\\(start-runner\.js|bin\\Runner\.Listener\.exe)')
   $dir = if ($m.Success) { $m.Groups[1].Value } else { $null }
+  # The older start-up works, but it's the kind an antivirus can come to stop: a note, not a fault.
+  if ($sr.Args -match 'start-runner\.js') {
+    $move = 'powershell -ExecutionPolicy Bypass -File "' + (Join-Path $PSScriptRoot 'setup-runner.ps1') + '" -StartupOnly'
+    if ($dir) { $move += ' -Root "' + (Split-Path $dir -Parent) + '"' }
+    Note 'It starts the older way, through a script and a hidden PowerShell window' "To move it to the newer start-up, paste: $move"
+  }
   if ($sr.Kind -eq 'task') {
     Info "Sign-in task '$($sr.Name)'"
     $tt = $sr.Task
@@ -115,7 +123,7 @@ foreach ($sr in $starts) {
     Ok 'It starts the runner, hidden, when you sign in (from your startup list; Task Manager, Startup apps, must keep it on)'
   }
   if ($dir) {
-    $going = @(Get-CimInstance Win32_Process -Filter "Name = 'Runner.Listener.exe'" -ErrorAction SilentlyContinue | Where-Object { "$($_.ExecutablePath)" -like "$dir\bin\*" })
+    $going = @(Get-CimInstance Win32_Process -Filter "Name = 'Runner.Listener.exe'" -ErrorAction SilentlyContinue | Where-Object { "$($_.ExecutablePath)" -like "$dir\bin*" })
     if ($going) { Ok 'The runner is going now' }
     else { Fix "The runner isn't going now, so jobs wait in the queue" $(if ($sr.Kind -eq 'task') { "Start-ScheduledTask -TaskName '$($sr.Name)' (or sign out and in again)" } else { 'Sign out and in again' }) }
     if (-not $runnerDir) { $runnerDir = $dir }
