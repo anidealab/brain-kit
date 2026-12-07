@@ -228,13 +228,20 @@ try {
   $watch = Join-Path $Root 'Tools\watch-jobs.ps1'
   Copy-Item (Join-Path $PSScriptRoot 'watch-jobs.ps1') $watch -Force
   # A runner in another folder (a second one, or a test) gets its own shortcut, so the first one's stays.
-  # A PC set up by an earlier kit has the shortcut as "AI Brain Link - live jobs", and keeps that one.
+  # A PC set up by an earlier kit has the shortcut as "AI Brain Link - live jobs", and keeps that one,
+  # unless it opens another folder's jobs window that's still there: then that one is left as it is.
   $desk = [Environment]::GetFolderPath('Desktop')
   $leaf = Split-Path $Root -Leaf
   $tail = if ('ai-link-ail', 'AI-Brain-Link' -contains $leaf) { '' } else { " ($leaf)" }
+  $shell = New-Object -ComObject WScript.Shell
   $lnkName = "AI Link - live jobs$tail.lnk"
-  if (Test-Path -LiteralPath (Join-Path $desk "AI Brain Link - live jobs$tail.lnk")) { $lnkName = "AI Brain Link - live jobs$tail.lnk" }
-  $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk $lnkName))
+  $older = Join-Path $desk "AI Brain Link - live jobs$tail.lnk"
+  if (Test-Path -LiteralPath $older) {
+    $m = [regex]::Match("$($shell.CreateShortcut($older).Arguments)", '-File "([^"]+)"')
+    $elsewhere = $m.Success -and ($m.Groups[1].Value -ine $watch) -and (Test-Path -LiteralPath $m.Groups[1].Value)
+    if (-not $elsewhere) { $lnkName = "AI Brain Link - live jobs$tail.lnk" }
+  }
+  $lnk = $shell.CreateShortcut((Join-Path $desk $lnkName))
   $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $lnk.Arguments = '-NoExit -ExecutionPolicy Bypass -File "' + $watch + '"'
   # AnIdeaLab's mark as its icon (the profile picture's, 24 Nov 2026), not PowerShell's

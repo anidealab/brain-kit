@@ -143,7 +143,8 @@ foreach ($sr in $starts) {
     $going = @(Get-CimInstance Win32_Process -Filter "Name = 'Runner.Listener.exe'" -ErrorAction SilentlyContinue | Where-Object { "$($_.ExecutablePath)" -like "$dir\bin*" })
     if ($going) { Ok 'The runner is going now' }
     else { Fix "The runner isn't going now, so jobs wait in the queue" $(if ($sr.Kind -eq 'task') { "Start-ScheduledTask -TaskName '$($sr.Name)' (or sign out and in again)" } else { 'Sign out and in again' }) }
-    if (-not $runnerDir) { $runnerDir = $dir }
+    # With more than one runner on the PC (a second brain, or a test), the one in this brain's folder is the one checked.
+    if (-not $runnerDir -or ($dir.TrimEnd('') -ieq (Join-Path $Root '_runner'))) { $runnerDir = $dir }
   }
 }
 $services = @(Get-CimInstance Win32_Service -Filter "Name LIKE 'actions.runner.%'" -ErrorAction SilentlyContinue)
