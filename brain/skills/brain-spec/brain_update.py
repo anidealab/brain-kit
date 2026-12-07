@@ -645,7 +645,7 @@ def record(n, how):
     readme = os.path.join(ROOT, FOLDER, "README.md")
     if not os.path.isfile(readme):
         os.makedirs(os.path.dirname(readme), exist_ok=True)
-        open(readme, "w", encoding="utf-8").write(
+        open(readme, "w", encoding="utf-8", newline="\n").write(
             '---\nabout: "Brain updates from AnIdeaLab: which one this brain has, and a report of each."\n'
             f"tags: [the-brain]\nupdated: {date.today().day} {date.today():%b %Y}\n---\n# Brain updates\n")
     text = open(readme, encoding="utf-8").read()
@@ -658,7 +658,7 @@ def record(n, how):
     text = re.sub(r"(?m)^updated: .*$", f"updated: {today}", text, count=1)  # the card's date: the note changed today
     # Updates go in together, so an applied one brings every skipped one in with it: the line goes.
     text = re.sub(r"\n*\*\*Skipped:\*\* [^\n]*", "", text, count=1)
-    open(readme, "w", encoding="utf-8").write(text)
+    open(readme, "w", encoding="utf-8", newline="\n").write(text)
 
 
 SECTIONS = [  # what the agent must say in every report, and the line that stands in until it does
@@ -745,7 +745,7 @@ def start_report(n, jumped, done, on, start, before, places, left=()):
         lines += ["", f"## {title}", placeholder]
     lines.append("")
     report = f"{FOLDER}/{n:04d}-report.md"  # with / on Windows too, as the agent reads it
-    open(os.path.join(ROOT, report), "w", encoding="utf-8").write("\n".join(lines))
+    open(os.path.join(ROOT, report), "w", encoding="utf-8", newline="\n").write("\n".join(lines))
     return report
 
 
@@ -769,7 +769,7 @@ def do_finish(args):
     for title, placeholder in SECTIONS:
         if not re.search(r"(?m)^## " + re.escape(title) + r"\s*$", text):
             text += f"\n## {title}\n{placeholder}\n"
-    open(report, "w", encoding="utf-8").write(text)
+    open(report, "w", encoding="utf-8", newline="\n").write(text)
     empty = ([title for title, placeholder in SECTIONS if placeholder in text] + (["How it went"] if OLD_PLACEHOLDER.search(text) else [])
              + [f"The message's steps for update {m}" for m in STEPS_LEFT.findall(text)])
     if empty:
@@ -806,7 +806,7 @@ def do_finish(args):
         shown, compared = [], [f"Couldn't compare with the kit: {e}"]
     text += "\n## Compared with the kit\n" + "\n".join(compared) + "\n"
     text = re.sub(r"(?m)^updated: .*$", f"updated: {today}", text, count=1)
-    open(report, "w", encoding="utf-8").write(text)
+    open(report, "w", encoding="utf-8", newline="\n").write(text)
     print(f"Report finished: {rel}\n" + "\n".join(checks) + "\n\n" + "\n".join(shown) +
           f"\n\nIf a check or the comparison found a problem in the brain's files, fix it and run this again. Then commit everything as one commit, "
           f"\"Brain update {n} from AnIdeaLab: <what>\", and push: that sends the report.")
@@ -1330,7 +1330,7 @@ def do_notice(_args):
     if changed:
         try:
             os.makedirs(os.path.dirname(NOTICE), exist_ok=True)
-            with open(NOTICE, "w", encoding="utf-8") as fh:
+            with open(NOTICE, "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(seen, fh, indent=1)
         except OSError:
             pass

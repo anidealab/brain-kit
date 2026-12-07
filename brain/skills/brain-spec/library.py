@@ -302,7 +302,7 @@ def build(lib, quiet=False):
         _, tail = rest.split(END, 1)
         new = head + START + "\n" + index_for(lib, shelf) + "\n" + END + tail
         if new != text:
-            with open(readme, "w", encoding="utf-8") as fh:
+            with open(readme, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(new)
             changed.append(lib.rel(readme))
     if not quiet:
