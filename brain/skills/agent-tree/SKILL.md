@@ -73,6 +73,31 @@ Use an agent when you need the result back in this turn. Use a session for a pie
 3. End your turn; don't wait. When the session's turn ends, a note with the first 400 characters of its last message goes to the chat at the top of the tree, not to the agent that started it. So tell the session to save and push a report before it finishes and to put the report's path first in its last message, and name the session in your own report.
 4. One that runs away is stopped with `mcp__ccd_session_mgmt__stop_session`.
 
+### A card the owner clicks, instead of starting it yourself
+The same tool can put a card in the chat that starts nothing until the owner clicks it. One click, and a new chat opens from your prompt, with nothing to copy or paste. Agents don't know they can, so it's written here. Two times to put one up:
+- **This chat has reached its hand-off size** (the nudge), or has to stop with work left: the card carries the same job on in a new chat. It takes the place of the path they'd paste ([the handoff skill](../handoff/SKILL.md#telling-the-owner)).
+- **A job is finished and there's a next one:** a task on the shelf that follows from it, or one you'd suggest. The card starts that task in a new chat.
+
+Not at every stage or check-in, the same as the pasted line.
+
+How, in Claude's desktop app:
+1. Bring the task note up to date and push it first. The new chat starts from the note, and the card only points at it. A suggested task with no note yet gets one (check the board first).
+2. Load the tool as above: ask the tool search for `select:mcp__ccd_session__start_session`.
+3. Call it with all of these:
+   - `initiation`: "own_initiative". That's what makes it a card. "user_asked" would start it at once; "offer" stops and waits.
+   - `title`: the job's name, under 60 characters. It's what the owner reads on the card.
+   - `context`: "fresh".
+   - `prompt`: the task note's path, then "continue", then a line or two on the next step and what done looks like. For example: "`knowledge/tasks/shop-website.md` continue. Next is step 3, the pricing page; done is the page live and the task note updated."
+   - `background`: at least 80 characters on what the job is part of, for a chat that hasn't seen this one.
+   - Leave `model` out, so the new chat opens on the owner's own model; leave `use_worktree` out, so it gets a worktree of its own, which a chat that writes needs (the "never leave it out" above is for a session you start yourself); and leave `wake_when_done` out (the tool refuses it on a card).
+4. **Rename this chat at the same time.** The app named it from its first message, before anyone knew what it would do; by now you know, and a true name is what the owner looks for in their list of chats later. Load `mcp__ccd_session_mgmt__set_session_title` with the tool search (it's hidden like the card's tool) and call it with `session_id` "self" and the new `title`: the project or area, a colon, then what the chat did, in plain words under about 50 characters ("Brain: weekly tidy-up and two fixes", "Shop: pricing page live"). Skip it if the name already says that, or the owner named the chat themselves. An agent can't rename the chat it runs in.
+5. Tell the owner in a line that the card's there and what it starts ("The card above starts the pricing page in a new chat"). Nothing runs until they click. It lapses after a week, and the task note is still there if it does.
+6. The result gives a `task_id`. If they say "start it" in words, call the tool again with only `proposal_id` set to that id. If the work gets done here after all, take the card down with `mcp__ccd_session__dismiss_task`.
+
+An agent under the chat can put one up too, and it lands in the chat at the top (an agent a step down did it from these steps alone).
+
+At most three cards in one turn, and never two for the same job. A tool with no card: give the pasted line, as the handoff skill says.
+
 ## In a brief
 Besides what the [handoff skill](../handoff/SKILL.md#briefs-and-reports) asks of a brief:
 - **Say which model the agent runs on,** and start it on that one.

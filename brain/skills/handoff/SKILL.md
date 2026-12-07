@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "How any agent in this brain hands work on. To a fresh chat: the job's task note, kept up to date as the work goes (it took the place of the session hand-off at brain update 6), brought up to date at the end of a stage or at the hand-off nudge, and its path given to the owner to paste only when a new chat is due (the nudge, a chat stopping, or they ask), not at every stage. To an agent: a brief, and a report back (at the end of its work, or at its own nudge), on the hand-offs shelf. Saving what's lasting first, what to do at the nudge, and how to start from a task note or an old hand-off. Use whenever you hand a job on, brief an agent, report back, get the nudge, or are given a task's or hand-off's path."
+description: "How any agent in this brain hands work on. To a fresh chat: the job's task note, kept up to date as the work goes (it took the place of the session hand-off at brain update 6), brought up to date at the end of a stage or at the hand-off nudge, and the next chat offered only when one is due (the nudge, a chat stopping, or they ask), not at every stage: as a card to click where the tool has one, else its path to paste. To an agent: a brief, and a report back (at the end of its work, or at its own nudge), on the hand-offs shelf. Saving what's lasting first, what to do at the nudge, and how to start from a task note or an old hand-off. Use whenever you hand a job on, brief an agent, report back, get the nudge, or are given a task's or hand-off's path."
 ---
 
 # Hand-offs
@@ -66,7 +66,7 @@ In Claude Code, a hook tells you when the conversation has grown long enough to 
 1. **Finish what you're doing.** It's a nudge, not a hard stop. Bring the step you're on to a safe point (a change that works, a message sent, an answer the owner is waiting for), but don't start a new piece. When it's urgent, stop at the first safe point.
 2. **Save what's lasting,** and **bring the task note up to date,** with the last messages word for word. If the job has no task note yet, make one now. If the conversation covers more than one job, update each one's note.
 3. **Commit and push** it.
-4. **Tell the owner,** in a few plain lines: where things stand, why a fresh chat helps (it goes further on their plan and keeps the detail), and the task note's path to paste into a new chat with "continue" or whatever they want to say. Give it ready to paste, the way "Telling the owner" below says:
+4. **Tell the owner,** in a few plain lines: where things stand, why a fresh chat helps (it goes further on their plan and keeps the detail), and how to carry on in a new chat. Where the tool can show a card they click to start that chat (Claude's desktop app can), put up the card, the way "Telling the owner" below says. Where it can't, give the task note's path to paste into a new chat with "continue" or whatever they want to say, ready to paste:
    ```
    knowledge/tasks/shop-website.md continue
    ```
@@ -75,9 +75,11 @@ In Claude Code, a hook tells you when the conversation has grown long enough to 
 ### Telling the owner
 **When to give it:** only when a new chat is actually due: at the nudge, when a chat has to stop with work left (the owner leaving, a usage limit coming), when a job ends with something left for a later chat, when it's a brief they'll run themselves, or when they ask. Not at every check-in or the end of every stage: the task note is still brought up to date there, quietly, and the line waits until it's needed, so the owner isn't asked to start a new chat over and over.
 
-Whenever you do tell the owner a fresh chat can carry on from a file, give the line as a code block on its own, like the one above: the file's path from the brain's top folder as plain text, then "continue". The chat app puts a copy button on a code block, so it pastes straight into a new chat. Never a link, a clickable file reference or a path inside a sentence: a link only opens the file, which doesn't start anything.
+**A card first, where the tool has one.** In Claude's desktop app an agent can put a card in the chat that starts a new chat from the task note when the owner clicks it, so there's nothing to copy: one click is easier than a copy and a paste. The steps are in the agent-tree skill, [a card the owner clicks](../agent-tree/SKILL.md#a-card-the-owner-clicks-instead-of-starting-it-yourself); read them, since the tool is hidden until asked for and you won't find it otherwise. The card's prompt is the same line, the task note's path then "continue", with the next step after it. Rename this chat to what it really did when you put the card up (the same steps, step 4). Put one up at the same times as the line (above), and also when a job finishes and a next task follows from it: that task's note goes on the card. The card takes the line's place; don't give both. If the call fails, or the tool has no card, give the line.
 
-The agent never moves the owner to a new chat by itself, and nothing starts up on its own: the owner pastes the path. The pasted path says exactly which job, even with several chats going.
+Whenever you tell the owner by the line that a fresh chat can carry on from a file, give it as a code block on its own, like the one above: the file's path from the brain's top folder as plain text, then "continue". The chat app puts a copy button on a code block, so it pastes straight into a new chat. Never a link, a clickable file reference or a path inside a sentence: a link only opens the file, which doesn't start anything.
+
+The agent never moves the owner to a new chat by itself, and nothing starts up on its own: the owner pastes the path or clicks the card. Either says exactly which job, even with several chats going.
 
 ## Starting from a task note
 When someone gives you a task's path, the owner pasting it or a coordinator in a brief:
