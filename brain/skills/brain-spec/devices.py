@@ -358,13 +358,36 @@ INSTALLER_COMMITS = ("runner is set up", "Added the Mac parts", "Setup report fo
 
 
 def installer_commits():
-    """True if git log has a commit an installer makes when it sets up a computer (or git can't say)."""
+    """True if git log has a commit an installer makes when it sets up a computer (or git can't say:
+    it failed, or this is a shallow clone, as a cloud session's is, whose log stops short of them)."""
     try:
         out = subprocess.run(["git", "log", "--oneline", "-500"] + [f"--grep={g}" for g in INSTALLER_COMMITS],
                              capture_output=True, text=True, timeout=10, cwd=str(ROOT))
+        if out.returncode != 0 or out.stdout.strip():
+            return True
+        shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"],
+                                 capture_output=True, text=True, timeout=10, cwd=str(ROOT))
     except (OSError, subprocess.SubprocessError):
         return True
-    return out.returncode != 0 or bool(out.stdout.strip())
+    return shallow.returncode != 0 or shallow.stdout.strip() == "true"
+
+
+COMPUTER_NOTES = ("knowledge/systems/my-pc.md", "knowledge/systems/my-mac.md")
+NOT_CHECKED = "*Not checked yet"  # a computer's note says so under "What's on the PC" until a first job fills it in
+
+
+def note_filled():
+    """True if a computer's note has its facts: a first job ran on it, so a runner was set up, even one set
+    up by hand (setup-runner.ps1 run alone makes no commit, and the devices table may have no row for it)."""
+    for rel in COMPUTER_NOTES:
+        try:
+            with open(os.path.join(ROOT, *rel.split("/")), encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        if "## What's on the " in text and NOT_CHECKED not in text:
+            return True
+    return False
 
 
 def status(wait=60, ref="main", ping=False):
@@ -394,11 +417,13 @@ def status(wait=60, ref="main", ping=False):
         print(f"No runner is set up for this brain: GitHub lists none for {repo}, and {NOTE_REL} has no computer "
               f"with one. So none of the owner's computers is connected yet. A cloud session is always on.")
         return 0
-    if not listed and not known and not ping and not os.environ.get("GITHUB_ACTIONS") and not installer_commits():
+    if (not listed and not known and not ping and not os.environ.get("GITHUB_ACTIONS")
+            and not installer_commits() and not note_filled()):
         # A cloud session can't list runners (its proxy refuses), so without this a brand-new brain waits
         # a minute on pings nobody can answer. The installers commit when they set a computer up.
-        print(f"No computer is set up for this brain yet: {NOTE_REL} has none with a runner, and git log has no "
-              f"installer's commit ({', '.join(INSTALLER_COMMITS)}). Tell the owner now; a cloud session is always on. "
+        print(f"No computer is set up for this brain yet: {NOTE_REL} has none with a runner, git log has no "
+              f"installer's commit ({', '.join(INSTALLER_COMMITS)}), and no computer's note has its facts filled in. "
+              f"Tell the owner now; a cloud session is always on. "
               f"If they say they've run the install command, check again with: devices.py status --ping (up to a minute).")
         return 0
     busy = jobs_now(gh) if targets else {}
@@ -520,6 +545,11 @@ def main(argv):
         try:
             return status(wait, ref, ping="--ping" in args)
         except RuntimeError as e:
+            if "dispatches" in str(e) and "404" in str(e):
+                # GitHub starts a workflow only once its file is on the repo's default branch
+                print(f"GitHub has no {WORKFLOW} to start yet (404): it's new in this brain and isn't on main. "
+                      f"Push to main, then run this check again.")
+                return 1
             print(f"The check couldn't talk to GitHub: {e}\nInstead, start the workflow \"Which devices are on\" "
                   f"({WORKFLOW}) on main with the label left empty, and read its log.")
             return 1

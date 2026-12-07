@@ -367,6 +367,9 @@ def update_source(src, today, dry_run):
             n = brainify(rel, raw(new[rel]), name) if rel in new else None
             mine_path = os.path.join(SKILLS, name, rel)
             b = open(mine_path, "rb").read() if os.path.isfile(mine_path) else None
+            crlf, lf = bytes([13, 10]), bytes([10])
+            if b is not None and crlf in b and crlf not in (o or b"") + (n or b""):
+                b = b.replace(crlf, lf)  # a Windows checkout (core.autocrlf): else every file reads as changed
             if n is None:  # deleted upstream
                 if b is not None and b != o:
                     clashes.append(f"{rel} (deleted upstream, changed in the brain)")

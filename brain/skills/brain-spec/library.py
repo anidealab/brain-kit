@@ -211,6 +211,8 @@ def index_for(lib, shelf):
     subs = []
     for sub in lib.subshelves(shelf):
         readme = os.path.join(sub, "README.md")
+        if not os.path.isfile(readme):
+            continue  # a folder of files inside a shelf: no page to link (check says "no README.md" for it)
         subs.append(line_for(lib, shelf, readme, read_card(readme) or {}, is_shelf=True))
     notes = [(n, read_card(n) or {}) for n in lib.notes_in(shelf)]
     live = [(n, c) for n, c in notes if c.get("status") not in FINISHED]

@@ -1077,8 +1077,12 @@ def compare(n=None):
             where.append(f"skills/{skill}: a line in {len(lists)} topic lists ({', '.join(sorted(lists))}); one is enough")
     for skill in sorted(kit_copied & set(skills_here) - copied):
         shape.append(f"skills/{skill}: a copied skill from the kit with no line in skills/lists/sources.md, so the scripts take it for the brain's own")
+    folders_with_notes = {os.path.dirname(p) for p in mine if p.endswith(".md") and os.path.basename(p) != "README.md"}
+    folders_with_shelves = {os.path.dirname(os.path.dirname(p)) for p in mine if os.path.basename(p) == "README.md"}
     for p in mine:
         if p.startswith("knowledge/") and os.path.basename(p) == "README.md":
+            if os.path.dirname(p) not in folders_with_notes | folders_with_shelves:
+                continue  # a folder of files (PDFs, drawings, sheets): nothing for an index to list
             text = mine_text(p)
             if not all(m in text for m in INDEX_MARKS):
                 (shape if p in kit else shape_owner).append(f"{p}: no index markers, so library.py build can't fill its index")

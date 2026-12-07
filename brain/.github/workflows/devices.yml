@@ -31,8 +31,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # CLAUDE.md and routines.md: where the check reads the owner's time zone
           sparse-checkout: |
+            CLAUDE.md
             knowledge/systems/devices.md
+            knowledge/systems/routines.md
             skills/brain-spec/devices.py
           sparse-checkout-cone-mode: false
       - name: Ping every computer
