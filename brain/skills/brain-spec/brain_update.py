@@ -396,7 +396,8 @@ def do_apply(args):
     path, target, day = found[n]
     start = kit_start()
     changes = git("diff", "--name-status", "--no-renames", base, target, "--", "brain/").splitlines()
-    done = {"added": [], "merged": [], "clashed": [], "kept": [], "replaced": [], "restored": [], "deleted": [], "same": []}
+    done = {"added": [], "merged": [], "clashed": [], "kept": [], "replaced": [], "restored": [], "deleted": [], "same": [],
+            "own": []}  # own: the merged files this brain had changed itself, for the report's heading
     no_sign_off = []  # files where the owner's "No sign-off" line was put back
     places = []  # (file, how, [(brain's lines, update's lines)])
 
@@ -448,6 +449,8 @@ def do_apply(args):
                 done["same"].append(rel)
                 continue
             done[("kept" if setting else "clashed") if hunks else "merged"].append(rel)
+            if not hunks and changed_here(mine, old):
+                done["own"].append(rel)
             if hunks:
                 places.append((rel, "ours" if setting else "theirs", hunks))
         new, signed = keep_no_sign_off(rel, mine, new)
@@ -576,6 +579,8 @@ def mac_parts(base, target, start, done, places):
                 done["same"].append(rel)
                 continue
             done["clashed" if hunks else "merged"].append(rel)
+            if not hunks and changed_here(mine, old):
+                done.setdefault("own", []).append(rel)
             if hunks:
                 places.append((rel, "theirs", hunks))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -672,6 +677,11 @@ STEPS = '*Each step in update {}\'s "What to do beyond the files", and what you 
 STEPS_LEFT = re.compile(r"^\*Each step in update (\d+)'s \"What to do beyond the files\", and what you did for it\.\*$", re.M)
 
 
+def changed_here(mine, old):
+    """Whether this brain had changed a file from the kit's earlier copy, whatever its line endings."""
+    return old is not None and mine.replace(b"\r\n", b"\n") != old.replace(b"\r\n", b"\n")
+
+
 def start_report(n, jumped, done, on, start, before, places, left=()):
     """The report of one go: n is the newest update, jumped is (number, message's path, day sent) for each update it brought in."""
     today = f"{date.today().day} {date.today():%b %Y}"
@@ -694,7 +704,7 @@ def start_report(n, jumped, done, on, start, before, places, left=()):
              f"# Brain update {n}: how it went", "",
              what + f"This brain was started from the kit of {start.day} {start:%b %Y}, and was at commit `{before}` before the update.", "",
              "## What the script did",
-             f"{sum(len(v) for k, v in done.items() if k != 'same')} files changed: " + ", ".join(
+             f"{sum(len(v) for k, v in done.items() if k not in ('same', 'own'))} files changed: " + ", ".join(
                  f"{len(done[k])} {label}" for k, label in (("added", "added"), ("merged", "merged"), ("clashed", "with the update's lines over this brain's"),
                                                            ("kept", "Obsidian settings kept as the owner had them"),
                                                            ("replaced", "copied-skill files replaced whole"), ("restored", "brought back"), ("deleted", "deleted"))
@@ -705,8 +715,15 @@ def start_report(n, jumped, done, on, start, before, places, left=()):
              "replaced": "Copied skills' files replaced whole with the update's copies (never merged line by line)",
              "restored": "Brought back (the update changed them, and this brain had deleted them)", "deleted": "Deleted"}
     for key, label in names.items():
-        if done[key]:
-            lines.append(f"- **{label}:** " + ", ".join(f"`{p}`" for p in done[key]))
+        files = done[key]
+        if key == "merged":  # only the ones this brain had changed itself go under "its own changes"
+            own = set(done.get("own", ()))
+            plain = [p for p in files if p not in own]
+            if plain:
+                lines.append("- **Brought up to date (this brain hadn't changed them):** " + ", ".join(f"`{p}`" for p in plain))
+            files = [p for p in files if p in own]
+        if files:
+            lines.append(f"- **{label}:** " + ", ".join(f"`{p}`" for p in files))
     if not any(done[k] for k in names):
         lines.append("- Nothing: every file was already the same.")
     if left:
@@ -727,7 +744,7 @@ def start_report(n, jumped, done, on, start, before, places, left=()):
             continue
         lines += ["", f"## {title}", placeholder]
     lines.append("")
-    report = os.path.join(FOLDER, f"{n:04d}-report.md")
+    report = f"{FOLDER}/{n:04d}-report.md"  # with / on Windows too, as the agent reads it
     open(os.path.join(ROOT, report), "w", encoding="utf-8").write("\n".join(lines))
     return report
 
@@ -741,7 +758,7 @@ def do_finish(args):
         if not (m and m.group(1)[:1].isdigit()):
             sys.exit("brain_update: this brain has no update applied yet, so there's no report to finish. Apply first: brain_update.py apply.")
         n = int(m.group(1).split()[0])
-    rel = os.path.join(FOLDER, f"{n:04d}-report.md")
+    rel = f"{FOLDER}/{n:04d}-report.md"  # with / on Windows too
     report = os.path.join(ROOT, rel)
     if not os.path.isfile(report):
         sys.exit(f"brain_update: there's no {rel}. Apply the updates first: brain_update.py apply.")
