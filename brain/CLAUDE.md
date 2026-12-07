@@ -25,7 +25,7 @@ It's on. Before anything bigger than a quick answer, open the [guide-mode skill]
 They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions/the-brain/{KIT_ISO}-starting-rules.md)), and the owner can change any of them.
 - **Rules about how are defaults:** which host, tool, service, format or order of work is your call, inside the plan the owner agreed; pick what's best now, not what's already set up, and say why when you change a default.
 - **Reuse before you build:** use code someone has already written, and tell the owner what you used and what it means.
-- **PC work goes to the owner's PC,** through the `my-pc` runner, so needing their PC or a GPU never rules a route out; not set up yet? offer it, never a local session (how: the [my-pc skill](skills/my-pc/SKILL.md)).
+- **PC work goes to the owner's PC:** a folder of theirs connected to this chat when there is one and they're around, else the `my-pc` runner, so needing their PC or a GPU never rules a route out; not set up yet? offer the runner (how: the [my-pc skill](skills/my-pc/SKILL.md)).
 - **Give the owner a command:** when something has to happen on their PC, run it through the runner if you can; if they have to do it, give one command to paste into PowerShell where there's one, not click-by-click steps.
 - **Not tied to one AI provider:** plain Markdown, relative links and plain scripts; a tool's own features are shortcuts, written down so any agent can do the same by hand.
 - **No Claude artifacts:** whatever you make or save goes where any agent can get it (this repo or the owner's PC), never only in one chat (an artifact or app page). Only in-chat use: a saved file as a chat download, not a GitHub link.
