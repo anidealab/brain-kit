@@ -387,31 +387,8 @@ if mode == "new":
     # The core: its first session. It stays under the kit's 6 KB.
     edit("CLAUDE.md", "**A new brain.**", " and follow it, with [my-mac](skills/my-mac/SKILL.md) for its PC steps.", how="swap", old=" and follow it.")
 
-    # The two defaults about the owner's computer, in the core and the starting rules. From brain update 14 brain/
-    # says them for either computer ("Computer work goes to the owner's computer") and they're left as they are.
-    # A brain/ from before it says them for a PC, so they're said for a Mac here: once update 14 is sent, main's
-    # brain/ never says them for a PC again, and says_pc and its four edits can go.
-    def says_pc(rel):
-        try:
-            with open(os.path.join(work, fill(rel)), encoding="utf-8") as f:
-                return "- **PC work goes to the owner's PC:**" in f.read()
-        except OSError:
-            return False
-
-    rules = "knowledge/decisions/the-brain/{KIT_ISO}-starting-rules.md"
-    core_pc, rules_pc = says_pc("CLAUDE.md"), says_pc(rules)
-    if core_pc:
-      edit("CLAUDE.md", "- **PC work goes to the owner's PC:**",
-         "- **Mac work goes to the owner's Mac:** a folder of theirs connected to this chat when there is one and they're around, else the `my-mac` runner, so needing it never rules a route out; not set up yet? offer the runner (how: the [my-mac skill](skills/my-mac/SKILL.md)).")
-    if core_pc:
-      edit("CLAUDE.md", "- **Give the owner a command:**",
-         "- **Give the owner a command:** Mac jobs go through the runner if they can; otherwise one command to paste into Terminal, not click-by-click steps.")
-    if rules_pc:
-      edit(rules, "- **PC work goes to the owner's PC:**",
-         "- **Mac work goes to the owner's Mac:** a job that needs their Mac or their apps never rules a route out. The way in is picked by the job. When the owner is in the chat and a folder on their Mac is connected to it, the agent asks to use it and works there, since back-and-forth work is much quicker without each job's round trip. Otherwise, and whenever nobody's around, the job goes through a GitHub Actions runner there, which the set-up installs and which always works: a job sent while the Mac is off waits until it's on. How: the [my-mac skill](../../../skills/my-mac/SKILL.md).")
-    if rules_pc:
-      edit(rules, "- **Give the owner a command:**",
-         "- **Give the owner a command:** a task on the owner's computer runs through the runner if it can. If the owner has to do it, they get one command to paste into Terminal, not click-by-click steps, which are slower and easy to get wrong.")
+    # The two defaults about the owner's computer, in the core and the starting rules, are said for either computer
+    # in brain/ since update 13, so they're left as they are.
     # The front door, in the owner's words.
     edit("README.md", "- **Obsidian,** if I've added it: this repo is a vault on my PC",
          "- **Obsidian,** if I've added it: this repo is a vault on my Mac, in the brain's folder there (`~/ai-link-ail` as the installer makes it; a Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it; [the Mac's note](knowledge/systems/my-mac.md) says which), and its graph draws every link between notes ([setup and how to read it](knowledge/systems/obsidian-setup.md)).")
