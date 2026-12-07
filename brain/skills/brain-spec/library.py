@@ -60,6 +60,9 @@ MACHINERY = {"brain-spec", "brain-audit", "getting-started", "guide-mode", "hand
 TASK_GROUPS = [("Waiting on the owner", None), ("Doing", "doing"), ("Waiting", "waiting"), ("Open", "open")]
 MAX_ABOUT = 250
 OLD_OWNER_TASK = 30   # days untouched before an owner's task is listed by name only on the board
+BOARD_ABOUT = 140   # characters of a card's about shown on the tasks and hand-offs boards; the card keeps the whole line
+BOARD_READ = 130    # its closing "Read before ..." sentence is kept after the cut, up to this long: it says when to open the note
+READ_WHEN = (" Read before ", " Read when ", " Read to ", " Read first")
 MAX_INDEX = 60   # entries in an index
 MAX_CORE = 8 * 1024  # CLAUDE.md, which every agent reads first: 8 KB since 31 Oct 2026, and the kit's own stays under 6 KB, leaving owners 2 KB
 MAX_SKILLS_LIST = 8 * 1024  # skills/README.md, which agents read next: 8 KB since brain update 13, and the kit's own stays under 6 KB, leaving owners 2 KB; past it, move skills into topic lists
@@ -188,11 +191,31 @@ class Library:
 
 # build ------------------------------------------------------------------------
 
+def board_about(about):
+    """A card's about cut down for a board: its opening, to BOARD_ABOUT, then its closing "Read before ..." sentence."""
+    about = about.strip()
+    if len(about) <= BOARD_ABOUT:
+        return about
+    i = max(about.rfind(w) for w in READ_WHEN)
+    when = about[i + 1:] if i > 0 and len(about) - i <= BOARD_READ else ""
+    head = about[:i].rstrip() if when else about
+    if len(head) > BOARD_ABOUT:
+        cut = head[:BOARD_ABOUT]
+        end = max(cut.rfind(". "), cut.rfind("; "))
+        if end >= BOARD_ABOUT // 2:      # a sentence ends in the second half: stop there
+            head = cut[:end] + "."
+        else:
+            head = cut[:cut.rfind(" ")].rstrip(",;:(") + "..."
+    return (head + " " + when).strip()
+
+
 def line_for(lib, shelf, path, card, is_shelf=False):
     name = os.path.basename(os.path.dirname(path)) + "/" if is_shelf else os.path.basename(path)[:-3]
     link = os.path.relpath(path, shelf).replace(os.sep, "/")
     about = card.get("about") or "*(no card yet)*"
     extra = ""
+    if lib.top(path) in ("tasks", "handoffs") and not is_shelf:
+        about = board_about(about)  # the board stays short; the card keeps the whole line
     status = card.get("status", "")
     if lib.top(path) == "tasks" and not is_shelf:
         if card.get("due"):
@@ -243,7 +266,10 @@ def index_for(lib, shelf):
         for title, status in groups:
             group = [(n, c) for n, c in live if c.get("status") == status or (status is None and c.get("status") not in named)]
             group.sort(key=lambda nc: os.path.basename(nc[0]), reverse=True)
-            if group:
+            if group and status is None:
+                lines += ["", f"### {title}", "Names only: a status the shelf doesn't use, for the weekly tidy-up to sort out."]
+                lines += [f"- [{os.path.basename(n)[:-3]}]({os.path.relpath(n, shelf).replace(os.sep, '/')})" for n, c in group]
+            elif group:
                 lines += ["", f"### {title}"] + [line_for(lib, shelf, n, c) for n, c in group]
         if not live and not subs:
             lines.append("*No open hand-offs.*")
@@ -362,6 +388,10 @@ def check(lib):
         for t in tags_of(card):
             if t not in tags:
                 problems.append(f'{rel}: the tag "{t}" isn\'t the name of a venture, area or subject')
+        if (top == "tasks" and not readme and "history" not in rel.split("/")[:-1] and st not in FINISHED
+                and os.path.getsize(path) > BIG_TASK):
+            problems.append(f"{rel}: the note is {os.path.getsize(path) / 1024:.1f} KB, over {BIG_TASK // 1024} KB; "
+                            "move its old Progress and settled detail to history (the tasks shelf says how)")
         if top == "tasks" and not readme:
             h = card.get("holder", "")
             if not (h in ("owner", "open") or re.match(r"^https?://\S+$", str(h))):

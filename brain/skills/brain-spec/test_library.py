@@ -202,7 +202,8 @@ class LibraryTest(unittest.TestCase):
         self.assertIn("### Open\n- [2026-11-01-third](2026-11-01-third.md): The third session. *(session)*\n"
                       "- [2026-11-01-brief](2026-11-01-brief.md): A brief. *(brief)*", board, "open ones first, newest first")
         self.assertIn("### Picked up\n- [2026-10-31-second](2026-10-31-second.md): The second session. *(session)* [bakery]", board)
-        self.assertIn("### Other\n- [2026-11-01-odd]", board, "a hand-off with no status still shows")
+        self.assertIn("- [2026-11-01-odd](2026-11-01-odd.md)\n", board, "a hand-off with no status still shows, by name only")
+        self.assertNotIn("An odd one.", board)
         self.assertNotIn("2026-11-01-report", board)
         self.assertIn("Finished, and not listed: 1.", board)
         self.assertIn("- [history/](history/README.md): Old hand-offs.", board)
@@ -224,6 +225,21 @@ class LibraryTest(unittest.TestCase):
         self.assertIn("- [old-ask](old-ask.md)\n", tasks, "an old owner's task is listed by name only")
         self.assertNotIn("The owner picks a colour.", tasks)
         self.assertIn("[send-pack](send-pack.md): The owner sends the pack.", tasks, "one with a date coming stays in full")
+
+    def test_board_lines_are_cut(self):
+        long = ("The shop's redesign, every page in the new design with card-to-page moves, live since 22 Nov; "
+                "the phone look is done and the answers are in, with four new questions and a lot more besides that. "
+                "Read before design work on the shop's pages.")
+        short = library.board_about(long)
+        self.assertLess(len(short), len(long))
+        self.assertTrue(short.endswith("Read before design work on the shop's pages."), "the closing Read before stays")
+        self.assertTrue(short.startswith("The shop's redesign, every page"))
+        self.assertEqual(library.board_about("A short one. Read first."), "A short one. Read first.")
+        with open(os.path.join(self.tmp.name, "knowledge/tasks/long-one.md"), "w", encoding="utf-8") as fh:
+            fh.write(note(long, status="open", holder="open") + "x" * (library.BIG_TASK + 1))
+        library.build(self.lib, quiet=True)
+        self.assertIn(f"- [long-one](long-one.md): {short}", self.read("knowledge/tasks/README.md"))
+        self.assertIn("knowledge/tasks/long-one.md: the note is", "\n".join(library.check(self.lib)))
 
     def test_slipped(self):
         def write(rel, text):
