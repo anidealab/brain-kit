@@ -1,6 +1,6 @@
 ---
 name: brain-spec
-description: "How to add to or change this second brain so it stays cohesive and cheap for agents to read: the core, the skills library and the knowledge library's shelves; whether something is a skill or knowledge; cards and tags; the indexes and scripts; tasks and hand-offs; what to save and where, with what goes wrong otherwise; the owner's answers and decisions; a project's own repo; writing notes; skills, lessons and routines; and checks before you push. Use before making or moving any note, task, decision, idea, skill or routine, or when unsure where something goes."
+description: "How to add to or change this second brain so it stays cohesive and cheap for agents to read: the core, the skills library and the knowledge library's shelves; whether something is a skill or knowledge; cards and tags; the indexes and scripts; tasks and hand-offs; what to save and where, with what goes wrong otherwise; the owner's answers and decisions; a project's own repo; reaching a service (its API first, connectors off); writing notes; skills, lessons and routines; and checks before you push. Use before making or moving any note, task, decision, idea, skill or routine, or when unsure where something goes."
 ---
 
 # The brain spec
@@ -177,6 +177,14 @@ A website, an app, a game, scripts that run the business, a data pipeline: once 
   Lessons from using this skill in the brain: [LESSONS.md](LESSONS.md).
   ```
 - **The weekly tidy-up** ([brain-audit](../brain-audit/SKILL.md)) folds every skill's lessons into its steps, the kit's own and copied ones too.
+
+## Reaching a service
+To work with a service (a shop's platform, a mailing tool, a booking system, a bank's feed), an agent goes in this order:
+1. **Its API,** from a script or a GitHub Action, with the key in this repo's secrets ([add-a-key](../add-a-key/SKILL.md)). Plain code in the repo that any agent, on any provider, can read and run again, with nothing to click.
+2. **No API: ask the service for one,** in a short email to its support, and don't wait on the reply.
+3. **Meanwhile, computer use or the browser tools on the owner's computer,** with the owner logged in to the service there. Both are off by default in Claude's desktop app, so ask the owner to switch one on in the app's settings for that job, and say which.
+
+Never offer a connector (an app's built-in link to a service) in place of these. **Connectors are off in this brain's sessions:** `.claude/settings.json` has `"disableClaudeAiConnectors": true`, so the connectors on the owner's Claude account aren't loaded in a session started in this brain. Why: every connector's listing is read at the start of every session and every agent, used or not, which is a good share of what a session costs before it reads anything, and an API from a script does the same jobs in a way any agent can follow. An owner who wants their connectors back in this brain's sessions sets that line to `false`: their call, saved in a decision note like any default they change. Computer use and the browser tools are switched in the app's own settings, not in this file.
 
 ## Devices
 Every computer a session can run on or send work to has a row in the [devices](../../knowledge/systems/devices.md) table, so any agent can tell where it is, what it can reach, and which computers are on. A computer is added when it's first used: its runner set up (the kit's installer adds the row itself), a local session started on it, or a folder on it connected to the AI app. When `devices.py here` says a computer isn't in the table, or `devices.py status` finds a runner with no row, add it then. Never tell the owner a computer can't be reached from this table alone: run `status` first.
