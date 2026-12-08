@@ -384,7 +384,7 @@ def edit(rel, start, new, how="line", old=None, done=None):
 
 
 if mode == "new":
-    # The core: its first session. It stays under the kit's 6 KB.
+    # The core: its first session. It stays under the core's 8 KB.
     edit("CLAUDE.md", "**A new brain.**", " and follow it, with [my-mac](skills/my-mac/SKILL.md) for its PC steps.", how="swap", old=" and follow it.")
 
     # The two defaults about the owner's computer, in the core and the starting rules, are said for either computer
