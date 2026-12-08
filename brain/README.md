@@ -16,7 +16,7 @@ The **[tasks index](knowledge/tasks/README.md)** is the "now" page: everything i
 
 ## Working with it
 - **Start a session** at [claude.ai/code](https://claude.ai/code) with this repo selected, one session per job. Agents check a plan with me before bigger jobs (guide mode).
-- **My PC,** if I've added its runner: agents run jobs on it through a GitHub Actions runner whenever it's on ([the PC](knowledge/systems/my-pc.md)). The "AI Link - live jobs" window on my desktop shows what's running ("AI Brain Link - live jobs" on a PC set up before brain update 13).
+- **My PC,** if I've added its runner: agents run jobs on it through a GitHub Actions runner whenever it's on ([the PC](knowledge/systems/my-pc.md)). "AnIdeaLab job window", found by searching the Start menu, shows what's running.
 - **Giving it files:** in a chat, I attach them, or tell the agent where they are on my PC.
 - **Brain updates:** AnIdeaLab sends fixes and new parts. The weekly tidy-up tells me what each one does, and applies it only if I say go ([brain updates](knowledge/systems/brain-updates/README.md)).
 - **Keys** for services go in this repo's Actions secrets, never in a chat: the agent gives me one command to paste, which opens the page that makes the key and saves it there ([keys and accounts](knowledge/systems/keys-and-accounts.md)).

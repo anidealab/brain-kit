@@ -14,7 +14,7 @@ A PC set up before brain update 13 has `C:\AI-Brain-Link` and keeps it, and then
 C:\ai-link-ail\
   _runner\        the Actions runner (its checkouts go in _runner\_work\)
   _logs\          pc-run output, one UTF-16 log per run
-  Tools\          shared tools, and watch-jobs.ps1 (the live jobs window)
+  Tools\          shared tools, and watch-jobs.ps1 (the job window)
   <repo name>\    the owner's copy of this brain, opened in Obsidian if they have it
   Repos\<name>\  the owner's code repos, each cloned when first needed
   <Project>\<Stage>\<job>\   a job's data, made when a job first needs it

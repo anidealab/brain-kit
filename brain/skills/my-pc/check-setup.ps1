@@ -409,9 +409,11 @@ if ($hex.Count -ge 2) {
   if ($ac -eq 0) { Ok "It doesn't sleep while plugged in, so jobs can run any time it's on" }
   else { Note "It sleeps after $([int]($ac / 60)) minutes while plugged in, and jobs wait while it's asleep" 'powercfg /change standby-timeout-ac 0' }
 }
+$progs = [Environment]::GetFolderPath('Programs')
 $desk = [Environment]::GetFolderPath('Desktop')
-# "AI Link - live jobs"; "AI Brain Link - live jobs" on a PC set up by an earlier kit.
-if ($desk -and @(Get-ChildItem -LiteralPath $desk -Filter 'AI*Link - live jobs*.lnk' -ErrorAction SilentlyContinue).Count) { Ok 'The live jobs window is on the desktop' } else { Note 'No "AI Link - live jobs" shortcut on the desktop' 'setup-runner.ps1 adds it; it shows what agents run, live' }
+# "AnIdeaLab job window" in the Start menu; an earlier kit put "AI Link - live jobs" or "AI Brain Link - live jobs" on the desktop.
+if ($progs -and @(Get-ChildItem -LiteralPath $progs -Filter 'AnIdeaLab job window*.lnk' -ErrorAction SilentlyContinue).Count) { Ok 'The job window is in the Start menu ("AnIdeaLab job window")' } else { Note 'No "AnIdeaLab job window" in the Start menu' 'setup-runner.ps1 adds it; it shows what agents run, live' }
+if ($desk -and @(Get-ChildItem -LiteralPath $desk -Filter 'AI*Link - live jobs*.lnk' -ErrorAction SilentlyContinue).Count) { Note 'An old "live jobs" shortcut is still on the desktop' 'setup-runner.ps1 moves it to the Start menu as "AnIdeaLab job window"' }
 if ($pcText) {
   $logDir = ([regex]::Match($pcText, '([A-Za-z]:\\[^"''\s]*?\\_logs)\\')).Groups[1].Value
   if ($logDir) { if (Test-Path $logDir) { Ok "The jobs' log folder is there ($logDir)" } else { Fix "The PC workflow writes its logs to $logDir, which doesn't exist, so every job fails" "New-Item -ItemType Directory -Force '$logDir'" } }

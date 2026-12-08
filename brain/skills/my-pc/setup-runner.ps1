@@ -224,24 +224,25 @@ try {
     exit 0
   }
 
-  Write-Host 'Adding the "AI Link - live jobs" window to your desktop...'
+  Write-Host 'Adding "AnIdeaLab job window" to your Start menu (search for it to watch jobs as they run)...'
   $watch = Join-Path $Root 'Tools\watch-jobs.ps1'
   Copy-Item (Join-Path $PSScriptRoot 'watch-jobs.ps1') $watch -Force
-  # A runner in another folder (a second one, or a test) gets its own shortcut, so the first one's stays.
-  # A PC set up by an earlier kit has the shortcut as "AI Brain Link - live jobs", and keeps that one,
-  # unless it opens another folder's jobs window that's still there: then that one is left as it is.
+  # In the Start menu, found by searching, not on the desktop (since brain update 14).
+  # A runner in another folder (a second one, or a test) gets its own, so the first one's stays.
   $desk = [Environment]::GetFolderPath('Desktop')
   $leaf = Split-Path $Root -Leaf
   $tail = if ('ai-link-ail', 'AI-Brain-Link' -contains $leaf) { '' } else { " ($leaf)" }
   $shell = New-Object -ComObject WScript.Shell
-  $lnkName = "AI Link - live jobs$tail.lnk"
-  $older = Join-Path $desk "AI Brain Link - live jobs$tail.lnk"
-  if (Test-Path -LiteralPath $older) {
-    $m = [regex]::Match("$($shell.CreateShortcut($older).Arguments)", '-File "([^"]+)"')
+  # An earlier kit's desktop shortcut to this window goes: "AI Link - live jobs", or "AI Brain Link -
+  # live jobs" before update 13. One opening another folder's window that's still there stays.
+  foreach ($old in "AI Link - live jobs$tail.lnk", "AI Brain Link - live jobs$tail.lnk") {
+    $p = Join-Path $desk $old
+    if (-not (Test-Path -LiteralPath $p)) { continue }
+    $m = [regex]::Match("$($shell.CreateShortcut($p).Arguments)", '-File "([^"]+)"')
     $elsewhere = $m.Success -and ($m.Groups[1].Value -ine $watch) -and (Test-Path -LiteralPath $m.Groups[1].Value)
-    if (-not $elsewhere) { $lnkName = "AI Brain Link - live jobs$tail.lnk" }
+    if (-not $elsewhere) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
   }
-  $lnk = $shell.CreateShortcut((Join-Path $desk $lnkName))
+  $lnk = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) "AnIdeaLab job window$tail.lnk"))
   $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $lnk.Arguments = '-NoExit -ExecutionPolicy Bypass -File "' + $watch + '"'
   # AnIdeaLab's mark as its icon (the profile picture's, 24 Nov 2026), not PowerShell's
