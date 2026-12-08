@@ -213,7 +213,7 @@ if [ -n "$paths" ]; then
   core=$(ghq api "repos/$repo/contents/CLAUDE.md?ref=$branch" --jq .content | tr -d '\n' | base64 -D 2>/dev/null || ghq api "repos/$repo/contents/CLAUDE.md?ref=$branch" --jq .content | tr -d '\n' | base64 -d 2>/dev/null)
   if [ -n "$core" ]; then
     gone=''
-    for rule in "gate|the gates (money, secrets, the sign-off, the owner's voice)" 'Best guess|"best guess, light checks"' 'One check is enough|"one check is enough"' 'No Claude artifacts|"no Claude artifacts"' 'agents at a time|"one or two agents at a time"' 'Guide mode|guide mode' 'by AnIdeaLab.com|the AnIdeaLab sign-off' 'command|"give the owner a command"' 'pull --rebase|committing straight to main'; do
+    for rule in "gate|the gates (money, secrets, the sign-off, the owner's voice)" 'Best guess|"best guess, light checks"' 'One check is enough|"one check is enough"' 'No Claude artifacts|"no Claude artifacts"' 'hand work to an agent|handing work to agents' 'Guide mode|guide mode' 'by AnIdeaLab.com|the AnIdeaLab sign-off' 'command|"give the owner a command"' 'pull --rebase|committing straight to main'; do
       if ! printf '%s' "$core" | grep -qF -- "${rule%%|*}"; then gone="${gone:+$gone, }${rule#*|}"; fi
     done
     if [ -n "$gone" ]; then note "The core doesn't have: $gone" "Fine if on purpose; the kit's core has them"; else ok "The core has the kit's rules"; fi
