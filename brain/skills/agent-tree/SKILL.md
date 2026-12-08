@@ -155,6 +155,7 @@ Besides what the [handoff skill](../handoff/SKILL.md#briefs-and-reports) asks of
 - **Say what it may start below it:** which tier, how many, or "start no agents"; and sessions only if named. Never a tier above its own: a cheapest-tier agent starting a top-tier one undoes the whole point.
 - **Reports go up one level.** A builder reports to its manager; the manager checks the work once, and reports the phase to the coordinator in a few lines with where everything is.
 - **The manager writes only its phase's part of the task note,** named in its brief. The coordinator holds the rest.
+- **Size a piece to the room an agent has.** Agents that designed a thing and then built it, or read long logs and re-planned several times, ran out of context before the build; others spent their whole budget on a script before its first run. Split a big piece in two from the start (the plumbing, then the look), keep long logs out of context (`| tail`), and make the first real run, or push, the agent's first job.
 
 ## In the plan and the task note
 Each step says who does it, in a few words at its end: "(the coordinator)", "(a manager, top tier)", "(an agent, a step down)", "(a cheap agent)". The owner sees where their best model's usage is going before they say go, and a fresh chat carrying the job on knows how to start each step.
