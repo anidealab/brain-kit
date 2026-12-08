@@ -4,7 +4,7 @@ How to learn a reference film's shot types and camera moves properly: what each 
 
 **Why this way:** a contact sheet at one frame every 2 s shows what's in a shot but not how the camera moves; that takes a frame every quarter second, and closer where the move is quick or subtle. And one agent looking at a whole film misses too much. So one small agent looks at each shot and writes the same fixed stats, and the stats are added up: counts and averages, not impressions.
 
-**What it costs:** one small agent a shot. A first study, of one film, used about 150, each taking about 20 s and 70,000 tokens on a mid-size model. So it's a big job: tell the owner how many shots there are and agree it first, and that many agents needs their yes anyway (the core's "One or two agents at a time"). A study of a few picked shots is the small version. Look for a study already in the knowledge library before making a new one.
+**What it costs:** one small agent a shot. A first study, of one film, used about 150, each taking about 20 s and 70,000 tokens on a mid-size model. So it's a big job: tell the owner how many shots there are and agree it first, since it's a lot of their plan; their go on the plan covers that many agents ([how many at once](../agent-tree/SKILL.md#how-many-at-once)). A study of a few picked shots is the small version. Look for a study already in the knowledge library before making a new one.
 
 ## The steps
 1. **Get the film** as a file where the work will run: the owner's computer, through the runner ([my-pc](../my-pc/SKILL.md), or the my-mac skill on a Mac). For a film on a video site that's a downloader such as yt-dlp there; a cloud session usually can't download from one.

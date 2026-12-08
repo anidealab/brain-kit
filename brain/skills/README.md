@@ -29,4 +29,4 @@ How to do things. Every skill, the brain's own and copied, has a line in a list 
 A Claude session also has Anthropic's own skills for Word, PDF, Excel and PowerPoint files, deep research and a few more, without copies here.
 
 ## Copied skills
-Kept as they came. Where one asks for more reviewers, tests, checks or agents at once than the core does, the core wins, and a message one drafts for someone outside the brain follows the core's rule on the sign-off. How they're kept, and what to do where one names a tool only Claude's apps have (artifacts, connectors, subagents, scheduled tasks, Claude's memory or browser): [copied skills](find-skills/copied-skills.md).
+Kept as they came. Where one asks for more reviewers, tests or checks than the core does, the core wins, agents go by the agent-tree skill, and a message one drafts for someone outside the brain follows the core's rule on the sign-off. How they're kept, and what to do where one names a tool only Claude's apps have (artifacts, connectors, subagents, scheduled tasks, Claude's memory or browser): [copied skills](find-skills/copied-skills.md).

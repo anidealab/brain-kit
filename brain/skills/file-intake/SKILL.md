@@ -11,9 +11,9 @@ A few files need little of this: the "Small" row below is all it takes.
 ## The steps
 1. **Look first,** before reading anything: run the survey over the pile, then turn its documents into text ([below](#the-look-first-step)). It costs almost none of the owner's plan, and tells you how many files there are, what kinds, which folders hold what, which are copies, and how much reading there is.
 2. **Pick the method** from [the table](#picking-the-method), by the survey's numbers and what's in the pile.
-3. **Give the owner the plan** (guide mode): what's there in a few lines, the subjects you'd split it into, the method and how many agents, what will only be listed (photos, video), and the questions only they can answer: are the subjects right, what matters most, is there anything to leave out. Wait for their go. More than two agents at once needs their yes, so ask here, once.
+3. **Give the owner the plan** (guide mode): what's there in a few lines, the subjects you'd split it into, the method and how many agents, what will only be listed (photos, video), and the questions only they can answer: are the subjects right, what matters most, is there anything to leave out. Wait for their go: it covers however many agents the plan names.
 4. **Split the pile** into subjects in `split.txt` and run `split` ([below](#splitting)). Cut any subject the script flags as too big for one agent.
-5. **Brief one agent per subject** ([the brief](#a-subject-agents-brief)), one or two at a time. Each reads its subject's files, writes that subject's notes, records what every file became, and reports back.
+5. **Brief one agent per subject** ([the brief](#a-subject-agents-brief)), side by side. Each reads its subject's files, writes that subject's notes, records what every file became, and reports back.
 6. **Check each report once** as it lands: read it, open two or three of its notes against the text they came from, and fix or send back what's wrong.
 7. **The links agent,** when there were two or more subjects: it reads the reports, not the files, and reports what crosses between subjects ([its brief](#the-links-agents-brief)). It doesn't edit.
 8. **The coordinator writes what crosses:** the links, the people's notes, tasks for dates and deadlines, and the questions for the owner, from the reports. Only the coordinator writes outside a subject's own folder, so agents side by side never clash.
@@ -27,7 +27,7 @@ By size, from the survey's last lines. The numbers are starting points: a pile o
 |---|---|---|
 | **Small** | Up to 30 documents, 100,000 tokens of text | The coordinator sorts it alone: reads each file and writes its note, with the file next to it as its raw original if it belongs in the brain (the brain spec's rule on big files). No agents; the survey is optional |
 | **Medium** | Up to 150 documents, 300,000 tokens, one or two subjects | The survey, then one or two subject agents. A links agent only if there are two |
-| **Big** | Up to about 1,500 documents, 2 million tokens, several subjects | Every step above: an agent per subject, one or two at a time, then the links agent |
+| **Big** | Up to about 1,500 documents, 2 million tokens, several subjects | Every step above: an agent per subject, side by side, then the links agent |
 | **Huge** | More than that | Too big for one chat. Ask the owner what matters first, and bring it in a few subjects at a time, with the job's task note brought up to date after each round ([handoff](../handoff/SKILL.md)); the file list carries over, so each chat starts from what's left |
 
 - **One agent reads about 150,000 tokens of text** (the script's `split` says when a subject is over). Past that, cut the subject by year, by sub-folder or by kind into pieces of that size, each with its own agent under the same coordinator, and let the links agent join them. Don't add a second coordinator between: every layer of reports loses detail.

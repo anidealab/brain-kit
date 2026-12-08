@@ -308,7 +308,7 @@ if ($tree) {
   $core = GhJson api "repos/$Repo/contents/CLAUDE.md"
   if ($core) {
     $text = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($core.content -replace '\s', '')))
-    $rules = [ordered]@{ 'gate' = 'the gates (money, secrets, the sign-off, the owner''s voice)'; 'Best guess' = '"best guess, light checks"'; 'One check is enough' = '"one check is enough"'; 'No Claude artifacts' = '"no Claude artifacts"'; 'agents at a time' = '"one or two agents at a time"'; 'Guide mode' = 'guide mode'; 'by AnIdeaLab.com' = 'the AnIdeaLab sign-off'; 'command' = '"give the owner a command"'; 'pull --rebase' = 'committing straight to main' }
+    $rules = [ordered]@{ 'gate' = 'the gates (money, secrets, the sign-off, the owner''s voice)'; 'Best guess' = '"best guess, light checks"'; 'One check is enough' = '"one check is enough"'; 'No Claude artifacts' = '"no Claude artifacts"'; 'hand work to an agent' = 'handing work to agents'; 'Guide mode' = 'guide mode'; 'by AnIdeaLab.com' = 'the AnIdeaLab sign-off'; 'command' = '"give the owner a command"'; 'pull --rebase' = 'committing straight to main' }
     $gone = @($rules.Keys | Where-Object { $text -notmatch [regex]::Escape($_) })
     if ($gone.Count) { Note "The core doesn't have: $(($gone | ForEach-Object { $rules[$_] }) -join ', ')" "Fine if on purpose; the kit's core has them" } else { Ok "The core has the kit's rules" }
     if ($text.Length -gt 8192) { Note "The core is $([int]($text.Length / 1024)) KB; a core stays under 8 KB, because every agent reads it first" }

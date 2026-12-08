@@ -17,9 +17,9 @@ Most weeks the agent does the whole tidy-up alone, as below. But a project that 
 |---|---|
 | **Quiet:** no project with more than about ten notes, tasks and hand-offs moved | The agent alone. No other agents |
 | **One busy project** | One agent for that project; the agent does the rest |
-| **Two or more busy projects** | An agent each, one or two at a time, then a links agent |
+| **Two or more busy projects** | An agent each, side by side, then a links agent |
 
-It uses more of the owner's plan than a quiet week's tidy-up, so say which projects are getting an agent, and why, before starting them. More than two at once needs the owner's yes.
+It uses more of the owner's plan than a quiet week's tidy-up, so say which projects are getting an agent, and why, before starting them. How many run at once is the coordinator's call ([how many at once](../agent-tree/SKILL.md#how-many-at-once)).
 
 - **A project's agent** gets a brief ([handoff](../handoff/SKILL.md#briefs-and-reports)) for that project alone, and does this skill's steps for it in place of the coordinator: steps 3 to 7 and 13 of the clean-up for the project's own notes, tasks and hand-offs, the links between its own notes, and its "Where it stands" (Part 4, step 1). It edits only notes in the project's folder or tagged with its name, commits only those paths, and reports back: what it changed, what it folded in from which hand-offs, what crosses into other projects (a person, a date, money, a dependency), and what to ask the owner ("keep or drop?" among them).
 - **The links agent** reads those reports, and the "Where it stands" of the projects that had no agent. It reports what crosses between projects and where each link belongs, line by line, and edits nothing ([file-intake](../file-intake/SKILL.md#the-links-agents-brief) has its brief's shape).
