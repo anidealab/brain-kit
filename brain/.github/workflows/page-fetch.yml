@@ -1,0 +1,77 @@
+# Fetches public web pages through the real Chrome (or Edge) on the owner's PC, for sessions whose
+# requests a site blocks (a 403, a bot check). How to use it: skills/page-fetch/SKILL.md.
+# The results go to the branch transfer/fetch-<run id> (and the run's artifact, kept 3 days).
+# Safety: workflow_dispatch only, like every PC workflow. Public pages only: it never signs in.
+name: Page fetch on my PC
+run-name: "Page fetch: ${{ inputs.urls }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "The web addresses to fetch, separated by spaces or new lines"
+        required: true
+      files:
+        description: "Extensions of linked files to download too (comma-separated; empty for none)"
+        default: "pdf,csv,xlsx,xls,xlsm,ods,zip,json,xml,txt,docx,doc,pptx,glb,gltf,obj,fbx,stl,usdz,mp3,wav,mp4"
+      wait:
+        description: "Extra seconds after each page loads, for bot checks and late scripts"
+        default: "6"
+
+permissions:
+  contents: write   # to push the results to transfer/fetch-<run id>
+
+jobs:
+  fetch:
+    runs-on: [self-hosted, my-pc]
+    timeout-minutes: 60
+    steps:
+      - name: Check out the brain
+        uses: actions/checkout@v4
+
+      - name: Fetch
+        shell: powershell
+        env:
+          URLS: ${{ inputs.urls }}
+          FILES: ${{ inputs.files }}
+          WAIT: ${{ inputs.wait }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          # Playwright drives the installed Chrome or Edge, so it needs no browser download; install it once if missing.
+          python -c "import playwright" 2>$null
+          if ($LASTEXITCODE -ne 0) { python -m pip install --user --quiet playwright }
+          $out = Join-Path $env:RUNNER_TEMP "fetch-$env:RUN_ID"
+          $list = Join-Path $env:RUNNER_TEMP "fetch-$env:RUN_ID.txt"
+          [IO.File]::WriteAllText($list, ($env:URLS -split '\s+' | Where-Object { $_ }) -join "`n")
+          # Its own browser profile, kept between runs (cookies from passed bot checks), never the owner's everyday one.
+          $profile = Join-Path $env:LOCALAPPDATA 'page-fetch-profile'
+          python skills\page-fetch\page_fetch.py --out $out --list $list --files "$env:FILES" --wait $env:WAIT --profile $profile
+          if (-not (Test-Path (Join-Path $out 'index.md'))) { throw 'page_fetch.py wrote no index' }
+
+      - name: Push the results to transfer/fetch-${{ github.run_id }}
+        shell: powershell
+        env:
+          RUN_ID: ${{ github.run_id }}
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Set-Location (Join-Path $env:RUNNER_TEMP "fetch-$env:RUN_ID")
+          git init -q -b fetch
+          git config core.autocrlf false
+          git -c user.name=page-fetch -c user.email=page-fetch@users.noreply.github.com add -A
+          git -c user.name=page-fetch -c user.email=page-fetch@users.noreply.github.com commit -q -m "Page fetch, run $env:RUN_ID"
+          git push -q "https://x-access-token:$env:TOKEN@github.com/$env:REPO.git" "HEAD:refs/heads/transfer/fetch-$env:RUN_ID"
+          if ($LASTEXITCODE -ne 0) { throw 'push failed' }
+          Get-Content index.md
+          "Read it from a session: git fetch origin transfer/fetch-$env:RUN_ID; git archive FETCH_HEAD | tar -x -C <folder>"
+
+      - name: Attach the results to the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fetch-${{ github.run_id }}
+          path: ${{ runner.temp }}/fetch-${{ github.run_id }}
+          retention-days: 3
+          if-no-files-found: ignore
