@@ -70,6 +70,7 @@ In Claude Code, a hook tells you when the conversation has grown long enough to 
    ```
    knowledge/tasks/shop-website.md continue
    ```
+   A working chat under a project chat reports up instead: one message to the chat above, which starts the next one ([the agent tree](../agent-tree/SKILL.md#a-project-chat-over-working-chats)).
 5. **Then it's their call:** start the new chat, or carry on here. If you carry on, keep the task note up to date as usual, and push it at the next nudge and before the chat ends.
 
 ### Telling the owner

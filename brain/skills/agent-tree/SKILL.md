@@ -1,6 +1,6 @@
 ---
 name: agent-tree
-description: "Which model does each step of a job, and how agents sit under agents: the chat's own model coordinates, a manager agent on the same model can run one phase of a big job, cheaper models build, read and do bulk work. Tiers are counted down from the chat's model, never named. With the test for sending a piece down a tier, three shapes of job, what the tree can and can't do, starting a whole new chat (a session) instead of an agent, and what a brief says about models. Use when planning a job that hands work to agents, when writing a brief, and before starting an agent from inside an agent."
+description: "Which model does each step of a job, and how agents sit under agents: the chat's own model coordinates, a manager agent on the same model can run one phase of a big job, cheaper models build, read and do bulk work; for a big job in phases, a project chat on top with a working chat per phase that reports up once. Tiers are counted down from the chat's model, never named. With the test for sending a piece down a tier, three shapes of job, what the tree can and can't do, starting a whole new chat (a session) instead of an agent, and what a brief says about models. Use when planning a job that hands work to agents, when writing a brief, and before starting an agent from inside an agent."
 ---
 
 # The agent tree
@@ -34,6 +34,8 @@ When you can't tell, give the cheaper model one piece and look at it before send
 | Big, in phases | The coordinator holds the whole job and talks with the owner. A **manager** agent on the top tier holds one phase: its plan, its briefs, its checks, its part of the task note. **Builders** a step down work under the manager. A builder may start one **helper** below it, for reading or bulk |
 
 **A chat that picks a job up from its task note is the coordinator of what's left,** the same as the chat that started the job. One that does the work in its own conversation instead fills up fast, and the owner has to move to a new chat again soon. It reads the tiers off the note's Next and hands the building and the reading down ([starting from a task note](../handoff/SKILL.md#starting-from-a-task-note), step 5).
+
+A fourth shape, for a big job in phases that the owner wants to talk through phase by phase: [a project chat over working chats](#a-project-chat-over-working-chats), where each phase's manager is a chat of its own, not an agent.
 
 A manager is worth it when a phase has enough briefs, reports and checks to fill the coordinator's own conversation. For anything less, it's one more hand-off where detail gets lost.
 
@@ -99,6 +101,38 @@ How, in Claude's desktop app:
 An agent under the chat can put one up too, and it lands in the chat at the top (an agent a step down did it from these steps alone).
 
 At most three cards in one turn, and never two for the same job. A tool with no card: give the pasted line, as the handoff skill says.
+
+## A project chat over working chats
+High-level planning at the top, each phase planned in a chat of its own below it, and the building done by agents under that: so the owner has fewer new chats to start themselves as each one fills. AnIdeaLab tried it on 8 Dec 2026 with one throwaway chat; it hasn't run a real job yet.
+
+Three layers, and no chats under the working chats:
+
+| Layer | What it is | What it does |
+|---|---|---|
+| The project chat | The chat the owner opened for the job | The whole job's plan and its task note or project page; each phase's brief; starting each working chat; one check of what comes back. It doesn't build, read big files or hold a phase's talk |
+| A working chat, one per phase | A session the project chat starts, on the chat's own model | Where the owner talks the phase through. It's the phase's coordinator: it holds the phase's task note and hands the building down |
+| Builders and helpers | Agents under the working chat | As in the tiers above |
+
+**When:** a big job in phases that will outlive several chats, or the owner opens a chat with "coordinate this". Anything smaller stays one chat, which coordinates its own job. A working chat fills as fast as any chat the owner talks in; what this saves is the project chat, which stays small enough to hold the whole job.
+
+**The project chat starts a working chat** with the steps in [a session instead of an agent](#a-session-instead-of-an-agent), with these differences: leave `model` out, so it opens on the chat's own model, since the owner talks in it; `use_worktree` true; and the `prompt` is the phase's task note path, then "continue", then the phase's next step, what done looks like, and "you're a working chat under a project chat: report up as the agent-tree skill says". The phase gets a task note of its own, which the working chat holds ([two chats, one note](../handoff/SKILL.md#two-chats-one-note)). Then tell the owner in a line, with a link to the chat. One or two working chats at once, like agents.
+
+**A working chat reports up once,** at the phase's end, at its nudge, or when it's stopped by something only the project chat can settle. Never step by step, or the project chat fills with every step of every phase:
+1. Bring the phase's task note up to date and push it. The note is the report; the message only points at it.
+2. Send one message up. Load `mcp__ccd_session_mgmt__send_message` with the tool search and call it with `session_id` "parent" and a `message` under about 300 characters: done, at the nudge or stopped; the task note's path; one line on what's next. It starts a turn in the project chat, waiting its turn if that chat is busy, and it works after a turn the owner drove in the working chat (both tried, 8 Dec 2026).
+3. Tell the owner in a line that the project chat has it. At the nudge, this takes the place of the card or the pasted line: the project chat starts the next working chat.
+
+After a turn the project chat itself began (the working chat's first, or one a message from above started), the app sends the first 400 characters of the working chat's last message up by itself. Then skip step 2 and start the last message with the path: doing both wakes the project chat twice with the same news.
+
+**When a report lands, the project chat** pulls, reads the phase's task note (not the working chat's conversation), checks the work once, and brings the job's own status up to date. If the plan's next step is already agreed, it starts the next working chat and tells the owner in a line. If the next step is the owner's choice, it asks them. They can also just come back to the project chat and say "next".
+
+**The owner's words go where the work is.** If they talk a phase's detail in the project chat, pass their words to the working chat word for word (`SendMessage`, `to` its session id), or point them to it. Don't answer for the working chat, and don't let the phase's talk fill the project chat.
+
+**Looking down without being told:** `mcp__ccd_session_mgmt__get_usage` with the working chat's id gives its size, and `list_events` its last messages. For a working chat that's gone quiet, not as routine reading.
+
+**What it costs:** a working chat is a chat's start-up (54k tokens for the test chat). In the project chat, a phase costs the report message, a couple of hundred tokens, plus the note it reads and the brief it writes.
+
+Where the tool has no sessions at all, the task note and the card or pasted line do the same job, with the owner as the one who starts each chat.
 
 ## In a brief
 Besides what the [handoff skill](../handoff/SKILL.md#briefs-and-reports) asks of a brief:
