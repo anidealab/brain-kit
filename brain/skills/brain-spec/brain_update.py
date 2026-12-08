@@ -317,13 +317,8 @@ def blob(commit, path):
 def merge3(mine, base, theirs, keep="theirs"):
     """Three-way merge with git merge-file. Where both changed the same lines, the update's lines win
     (or this brain's, with keep="ours"). Returns the merged file and each clash as (brain's lines, update's lines)."""
-    if b"
-" in mine and b"
-" not in base and b"
-" not in theirs:
-        mine = mine.replace(b"
-", b"
-")  # a Windows checkout with autocrlf has CRLF the kit's files don't: without this every line differs and the update's whole file wins
+    if mine and b"\r\n" in mine and b"\r\n" not in base and b"\r\n" not in theirs:
+        mine = mine.replace(b"\r\n", b"\n")  # a Windows checkout with autocrlf has CRLF the kit's files don't: without this every line differs and the update's whole file wins
     with tempfile.TemporaryDirectory() as tmp:
         paths = []
         for name, data in (("mine", mine), ("base", base), ("theirs", theirs)):
