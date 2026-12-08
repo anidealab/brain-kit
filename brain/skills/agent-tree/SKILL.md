@@ -105,6 +105,8 @@ At most three cards in one turn, and never two for the same job. A tool with no 
 ## A project chat over working chats
 High-level planning at the top, each phase planned in a chat of its own below it, and the building done by agents under that: so the owner has fewer new chats to start themselves as each one fills. AnIdeaLab tried it on 8 Dec 2026 with one throwaway chat; it hasn't run a real job yet.
 
+**This is the exception.** Most jobs stay one chat that coordinates its own job and hands off with the card or the pasted line; a list of nested chats is one more thing for the owner to find their way around. Reach for this for a big build in phases.
+
 Three layers, and no chats under the working chats:
 
 | Layer | What it is | What it does |
@@ -115,7 +117,7 @@ Three layers, and no chats under the working chats:
 
 **When:** a big job in phases that will outlive several chats, or the owner opens a chat with "coordinate this". Anything smaller stays one chat, which coordinates its own job. A working chat fills as fast as any chat the owner talks in; what this saves is the project chat, which stays small enough to hold the whole job.
 
-**The project chat starts a working chat** with the steps in [a session instead of an agent](#a-session-instead-of-an-agent), with these differences: leave `model` out, so it opens on the chat's own model, since the owner talks in it; `use_worktree` true; and the `prompt` is the phase's task note path, then "continue", then the phase's next step, what done looks like, and "you're a working chat under a project chat: report up as the agent-tree skill says". The phase gets a task note of its own, which the working chat holds ([two chats, one note](../handoff/SKILL.md#two-chats-one-note)). Then tell the owner in a line, with a link to the chat. One or two working chats at once, like agents.
+**The project chat starts a working chat** with the steps in [a session instead of an agent](#a-session-instead-of-an-agent), with these differences: leave `model` out, so it opens on the chat's own model, since the owner talks in it; `use_worktree` true; and the `prompt` is the phase's task note path, then "continue", then the phase's next step, what done looks like, and "you're a working chat under a project chat: report up as the agent-tree skill says". Its `title` is the job, then the step's number and its name, "Shop website: step 2 of 5, the pricing page", so the chats listed under the project chat read as where the job is, like a printout of steps 1, 2, 3. The phase gets a task note of its own, which the working chat holds ([two chats, one note](../handoff/SKILL.md#two-chats-one-note)). Then tell the owner in a line, with a link to the chat. One or two working chats at once, like agents.
 
 **A working chat reports up once,** at the phase's end, at its nudge, or when it's stopped by something only the project chat can settle. Never step by step, or the project chat fills with every step of every phase:
 1. Bring the phase's task note up to date and push it. The note is the report; the message only points at it.
@@ -125,6 +127,10 @@ Three layers, and no chats under the working chats:
 After a turn the project chat itself began (the working chat's first, or one a message from above started), the app sends the first 400 characters of the working chat's last message up by itself. Then skip step 2 and start the last message with the path: doing both wakes the project chat twice with the same news.
 
 **When a report lands, the project chat** pulls, reads the phase's task note (not the working chat's conversation), checks the work once, and brings the job's own status up to date. If the plan's next step is already agreed, it starts the next working chat and tells the owner in a line. If the next step is the owner's choice, it asks them. They can also just come back to the project chat and say "next".
+
+**When the job is done,** the step chats are its record, all in one place under the project chat. They stay listed while the job runs; at the end the project chat offers to archive them all, and does it at the owner's word (`mcp__ccd_session_mgmt__archive_session` with each chat's id). Archive, never delete: an archived chat can be brought back.
+
+**The project chat's own hand-off has no rule of its own**, and no token count of its own to watch. It gets the same nudge as any chat and hands off the same way, with the card or the pasted line, and the next project chat carries on from the job's task note, which names each step's chat and note. Hand off between steps where you can: a working chat's report goes to the chat that started it, so one still out when you hand off reports to the old chat, and the new one reads that step's task note instead.
 
 **The owner's words go where the work is.** If they talk a phase's detail in the project chat, pass their words to the working chat word for word (`SendMessage`, `to` its session id), or point them to it. Don't answer for the working chat, and don't let the phase's talk fill the project chat.
 
