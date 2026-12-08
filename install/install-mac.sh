@@ -393,7 +393,7 @@ if mode == "new":
     edit("README.md", "- **Obsidian,** if I've added it: this repo is a vault on my PC",
          "- **Obsidian,** if I've added it: this repo is a vault on my Mac, in the brain's folder there (`~/ai-link-ail` as the installer makes it; a Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it; [the Mac's note](knowledge/systems/my-mac.md) says which), and its graph draws every link between notes ([setup and how to read it](knowledge/systems/obsidian-setup.md)).")
     edit("README.md", "- **My PC,**",
-         "- **My Mac,** if I've added its runner: agents run jobs on it through a GitHub Actions runner while it's on and I'm logged in ([the Mac](knowledge/systems/my-mac.md)). \"AI Link - live jobs\", in the brain's folder on my Mac, shows what's running (\"AI Brain Link - live jobs\" on a Mac set up before brain update 13).")
+         "- **My Mac,** if I've added its runner: agents run jobs on it through a GitHub Actions runner while it's on and I'm logged in ([the Mac](knowledge/systems/my-mac.md)). \"AnIdeaLab job window\", found by searching Spotlight, shows what's running.")
     edit("README.md", "- **Giving it files:**",
          "- **Giving it files:** in a chat, I attach them, or tell the agent where they are on my Mac.")
     edit("README.md", "- **Extras:**",
