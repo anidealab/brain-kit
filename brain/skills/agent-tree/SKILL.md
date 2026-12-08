@@ -97,35 +97,18 @@ Use an agent when you need the result back in this turn. Use a session for a pie
 3. End your turn; don't wait. When the session's turn ends, a note with the first 400 characters of its last message goes to the chat at the top of the tree, not to the agent that started it. So tell the session to save and push a report before it finishes and to put the report's path first in its last message, and name the session in your own report.
 4. One that runs away is stopped with `mcp__ccd_session_mgmt__stop_session`.
 
-### A card the owner clicks, instead of starting it yourself
-The same tool can put a card in the chat that starts nothing until the owner clicks it. One click, and a new chat opens from your prompt, with nothing to copy or paste. Agents don't know they can, so it's written here. Two times to put one up:
-- **This chat has reached its hand-off size** (the nudge), or has to stop with work left: the card carries the same job on in a new chat. It takes the place of the path they'd paste ([the handoff skill](../handoff/SKILL.md#telling-the-owner)).
-- **A job is finished and there's a next one:** a task on the shelf that follows from it, or one you'd suggest. The card starts that task in a new chat.
+### Not a card, for a hand-off
+The same tool can put a card in the chat that starts a new chat when the owner clicks it (`initiation` "own_initiative"). Don't use it to hand a job on. AnIdeaLab tried it for a day, 8 Dec 2026, as the hand-off in the desktop app, and took it out on 9 Dec:
+- A chat started from a card nests under the chat that put the card up, and it's archived when that chat is.
+- The old, full chat is told each time the new one's turn ends.
+- An agent can't move it to the top level: the app's `mcp__ccd_session_mgmt__detach_session` refuses a chat the owner started from a card, so only the owner can, with "Detach to top level" in the sidebar. Hand-offs by card would also chain, each new chat one level under the last.
 
-Not at every stage or check-in, the same as the pasted line.
-
-How, in Claude's desktop app:
-1. Bring the task note up to date and push it first. The new chat starts from the note, and the card only points at it. A suggested task with no note yet gets one (check the board first).
-2. Load the tool as above: ask the tool search for `select:mcp__ccd_session__start_session`.
-3. Call it with all of these:
-   - `initiation`: "own_initiative". That's what makes it a card. "user_asked" would start it at once; "offer" stops and waits.
-   - `title`: the job's name, under 60 characters. It's what the owner reads on the card.
-   - `context`: "fresh".
-   - `prompt`: the task note's path, then "continue", then a line or two on the next step and what done looks like. For example: "`knowledge/tasks/shop-website.md` continue. Next is step 3, the pricing page; done is the page live and the task note updated. You're the job's coordinator: the build goes to an agent a step down, as Next says."
-   - `background`: at least 80 characters on what the job is part of, for a chat that hasn't seen this one.
-   - Leave `model` out, so the new chat opens on the owner's own model; leave `use_worktree` out, so it gets a worktree of its own, which a chat that writes needs (the "never leave it out" above is for a session you start yourself); and leave `wake_when_done` out (the tool refuses it on a card).
-4. **Rename this chat at the same time.** The app named it from its first message, before anyone knew what it would do; by now you know, and a true name is what the owner looks for in their list of chats later. Load `mcp__ccd_session_mgmt__set_session_title` with the tool search (it's hidden like the card's tool) and call it with `session_id` "self" and the new `title`: the project or area, a colon, then what the chat did, in plain words under about 50 characters ("Brain: weekly tidy-up and two fixes", "Shop: pricing page live"). Skip it if the name already says that, or the owner named the chat themselves. An agent can't rename the chat it runs in.
-5. Tell the owner in a line that the card's there and what it starts ("The card above starts the pricing page in a new chat"). Nothing runs until they click. It lapses after a week, and the task note is still there if it does.
-6. The result gives a `task_id`. If they say "start it" in words, call the tool again with only `proposal_id` set to that id. If the work gets done here after all, take the card down with `mcp__ccd_session__dismiss_task`.
-
-An agent under the chat can put one up too, and it lands in the chat at the top (an agent a step down did it from these steps alone).
-
-At most three cards in one turn, and never two for the same job. A tool with no card: give the pasted line, as the handoff skill says.
+So a hand-off, and a next task suggested at a job's end, is the pasted line ([the handoff skill](../handoff/SKILL.md#telling-the-owner)), which gives a chat of its own in any tool. Starting a chat from a chat is for the shape below, where nesting is the point.
 
 ## A project chat over working chats
 High-level planning at the top, each phase planned in a chat of its own below it, and the building done by agents under that: so the owner has fewer new chats to start themselves as each one fills. AnIdeaLab tried it on 8 Dec 2026 with one throwaway chat; it hasn't run a real job yet.
 
-**This is the exception.** Most jobs stay one chat that coordinates its own job and hands off with the card or the pasted line; a list of nested chats is one more thing for the owner to find their way around. Reach for this for a big build in phases.
+**This is the exception.** Most jobs stay one chat that coordinates its own job and hands off with the pasted line; a list of nested chats is one more thing for the owner to find their way around. Reach for this for a big build in phases.
 
 Three layers, and no chats under the working chats:
 
@@ -142,7 +125,7 @@ Three layers, and no chats under the working chats:
 **A working chat reports up once,** at the phase's end, at its nudge, or when it's stopped by something only the project chat can settle. Never step by step, or the project chat fills with every step of every phase:
 1. Bring the phase's task note up to date and push it. The note is the report; the message only points at it.
 2. Send one message up. Load `mcp__ccd_session_mgmt__send_message` with the tool search and call it with `session_id` "parent" and a `message` under about 300 characters: done, at the nudge or stopped; the task note's path; one line on what's next. It starts a turn in the project chat, waiting its turn if that chat is busy, and it works after a turn the owner drove in the working chat (both tried, 8 Dec 2026).
-3. Tell the owner in a line that the project chat has it. At the nudge, this takes the place of the card or the pasted line: the project chat starts the next working chat.
+3. Tell the owner in a line that the project chat has it. At the nudge, this takes the place of the pasted line: the project chat starts the next working chat.
 
 After a turn the project chat itself began (the working chat's first, or one a message from above started), the app sends the first 400 characters of the working chat's last message up by itself. Then skip step 2 and start the last message with the path: doing both wakes the project chat twice with the same news.
 
@@ -150,7 +133,7 @@ After a turn the project chat itself began (the working chat's first, or one a m
 
 **When the job is done,** the step chats are its record, all in one place under the project chat. They stay listed while the job runs; at the end the project chat offers to archive them all, and does it at the owner's word (`mcp__ccd_session_mgmt__archive_session` with each chat's id). Archive, never delete: an archived chat can be brought back.
 
-**The project chat's own hand-off has no rule of its own**, and no token count of its own to watch. It gets the same nudge as any chat and hands off the same way, with the card or the pasted line, and the next project chat carries on from the job's task note, which names each step's chat and note. Hand off between steps where you can: a working chat's report goes to the chat that started it, so one still out when you hand off reports to the old chat, and the new one reads that step's task note instead.
+**The project chat's own hand-off has no rule of its own**, and no token count of its own to watch. It gets the same nudge as any chat and hands off the same way, with the pasted line, and the next project chat carries on from the job's task note, which names each step's chat and note. Hand off between steps where you can: a working chat's report goes to the chat that started it, so one still out when you hand off reports to the old chat, and the new one reads that step's task note instead.
 
 **The owner's words go where the work is.** If they talk a phase's detail in the project chat, pass their words to the working chat word for word (`SendMessage`, `to` its session id), or point them to it. Don't answer for the working chat, and don't let the phase's talk fill the project chat.
 
@@ -167,7 +150,7 @@ After a turn the project chat itself began (the working chat's first, or one a m
 
 So working chats under a project chat are local chats in the desktop app for now.
 
-Where the tool has no sessions at all, the task note and the card or pasted line do the same job, with the owner as the one who starts each chat.
+Where the tool has no sessions at all, the task note and the pasted line do the same job, with the owner as the one who starts each chat.
 
 ## Handing a piece over
 Two kinds of hand-off:

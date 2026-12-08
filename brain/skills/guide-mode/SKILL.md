@@ -53,7 +53,7 @@ Ways to keep a job smaller, worth telling the owner when they fit:
 - Don't add things they didn't ask for. Suggest them at the end instead.
 - **Start from what they already approved.** Asked for something new in a style or setup they've signed off, start from the closest thing they passed and change only what was asked. Copy its conditions too, not just its numbers (the same settings on a different background or angle can look worse): list what it sat in and check each.
 - **Build a choice they may change as a setting,** keeping the last one, so when they change their mind on seeing it (they often do), the change takes minutes, not a rebuild.
-- When the hand-off nudge comes, finish the step you're on and hand off the way the [handoff skill](../handoff/SKILL.md) says: save what's lasting, bring the job's task note up to date, and offer the owner a fresh chat for the next stage: a card they click, where the tool can show one (Claude's desktop app can; you won't find the tool unless you look, so the steps are in the agent-tree skill: [a card the owner clicks](../agent-tree/SKILL.md#a-card-the-owner-clicks-instead-of-starting-it-yourself)), or else the task note's path as a code block to copy (the path, then "continue"), never a link.
+- When the hand-off nudge comes, finish the step you're on and hand off the way the [handoff skill](../handoff/SKILL.md) says: save what's lasting, bring the job's task note up to date, and give the owner its path to paste into a fresh chat for the next stage, as a code block to copy (the path, then "continue"), never a link, and never a card that starts the chat: a chat started from a card nests under this one ([why](../agent-tree/SKILL.md#not-a-card-for-a-hand-off)).
 
 ## Explaining
 - As much as their level says (above): at 1, plain words and every technical term explained; at 4, none.
@@ -62,7 +62,7 @@ Ways to keep a job smaller, worth telling the owner when they fit:
 - When they want to learn how to do something themselves, teach it ([mattpocock-teach](../mattpocock-teach/SKILL.md), [learn](../learn/SKILL.md)). For steps only they can do, like signing in to a website, walk them through one at a time ([mattpocock-wizard](../mattpocock-wizard/SKILL.md)). [academy-guide](../academy-guide/SKILL.md) points them to a free Anthropic course on using Claude.
 
 ## After a job
-When the job is finished and a next one follows from it (a task on the shelf, or one you'd suggest), offer it as a card that starts it in a new chat from its task note, where the tool can show one ([a card the owner clicks](../agent-tree/SKILL.md#a-card-the-owner-clicks-instead-of-starting-it-yourself)). One card for the best next job, not a menu. When you put a card up, here or at a hand-off, rename this chat to what it really did, as that section's step 4 says.
+When the job is finished and a next one follows from it (a task on the shelf, or one you'd suggest), say so in a line and give that task's path as the line to paste into a new chat, the same as at a hand-off. The best next job, not a menu. When you give the line, here or at a hand-off, rename this chat to what it really did ([how](../handoff/SKILL.md#telling-the-owner)).
 
 If it turned out much bigger or smaller than you said, add a dated line to [job sizes](../../knowledge/areas/the-brain/job-sizes.md): the job, the size you gave, what it really was, and why. Read its newest lines before sizing a job, so the sizes get closer to the truth for this owner.
 
