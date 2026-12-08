@@ -132,6 +132,15 @@ After a turn the project chat itself began (the working chat's first, or one a m
 
 **What it costs:** a working chat is a chat's start-up (54k tokens for the test chat). In the project chat, a phase costs the report message, a couple of hundred tokens, plus the note it reads and the brief it writes.
 
+**In a cloud chat it's different, and mostly untried** (AnIdeaLab tried one throwaway cloud chat, started from the desktop app, 8 Dec 2026):
+- **A card works.** `mcp__ccd_session__start_session` is there and put one up. It and the other app tools join a cloud chat a few seconds after it starts, so a "not found" in its first moments isn't a real no: look again.
+- **The app's message, rename and size tools aren't there** (`mcp__ccd_session_mgmt__send_message`, `set_session_title`, `get_usage`), nor the task list and next-step box. The cloud has its own set under other names, loaded from the start: `mcp__claude-code-remote__create_session` (starts a chat outright), `send_message`, `set_session_title`, `list_sessions`, `list_events`. None has been called yet, so that they exist is all that's known.
+- **It stops for a yes.** A cloud chat has no bypass mode, so its first call to a session tool waits for the owner to open the chat and allow it; the test chat sat 17 minutes on that. A brief for a cloud chat that uses one says so, and tells the owner to expect the prompt.
+- **Nothing comes back** to the chat that started it when it ends, so its report goes on the shelf and the starter watches `main` for it.
+- **Not tried:** a chat started in a plain browser tab, with the desktop app closed. The `mcp__ccd_*` tools may come from the app being connected.
+
+So working chats under a project chat are local chats in the desktop app for now.
+
 Where the tool has no sessions at all, the task note and the card or pasted line do the same job, with the owner as the one who starts each chat.
 
 ## In a brief
