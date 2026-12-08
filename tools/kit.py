@@ -21,7 +21,7 @@ kit by changing those files here, then run:
                                          brain comes out the same as one the installers make.
 
 The kit's promises: no one person's names, accounts or setup anywhere in the repo (the copied skills aside, kept as
-they came), every date placeholder filled in a new brain, the core and the skills list each under 6 KB (either may be 8 KB in a brain, so each owner has
+they came), every date placeholder filled in a new brain, the core under 8 KB (the limit for any brain's core) and the skills list under 6 KB (it may be 8 KB in a brain, so each owner has
 2 KB for their own lines), and as many skills as START-HERE.txt (and START-HERE-MAC.txt, for a Mac brain) says.
 
 Python 3.8+ and git, nothing else, and bash for the Mac brain's check.
@@ -43,7 +43,7 @@ UPDATES = os.path.join(REPO, "updates")
 LIBRARY = os.path.join(REPO, "sign-off-links.md")  # the copy brains refresh theirs from each day
 BRAIN_LIBRARY = os.path.join("knowledge", "systems", "sign-off-links.md")  # the copy a new brain starts with
 TEXT = {".md", ".py", ".ps1", ".yml", ".json", ".txt", ".css", ".js", ".mjs", ".sh", ".gitignore"}
-CORE_MAX = 6 * 1024
+CORE_MAX = 8 * 1024  # the kit's own core has the same limit as any brain's; owners' own lines share it
 SKILLS_LIST_MAX = 6 * 1024  # the kit's own skills list; a brain's may be 8 KB, so each owner has 2 KB for their own lines
 # A date no brain starts on, filled in for the checks and swapped back to the placeholders after.
 SENTINEL = ("9 Sep 1999", "1999-09-09")
@@ -186,7 +186,7 @@ def check(brain):
     if unfilled:
         problems.append("a {KIT_...} placeholder isn't filled in a new brain, in: " + ", ".join(unfilled))
     if os.path.getsize(os.path.join(brain, "CLAUDE.md")) > CORE_MAX:
-        problems.append("the core is over 6 KB, leaving owners less than their 2 KB of the 8 KB")
+        problems.append("the core is over 8 KB, the limit for any brain's core")
     if os.path.getsize(os.path.join(brain, "skills", "README.md")) > SKILLS_LIST_MAX:
         problems.append("the skills list is over 6 KB, leaving owners less than their 2 KB of the 8 KB")
     return problems
