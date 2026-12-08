@@ -32,7 +32,7 @@ They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions
 - **Ship it yourself:** once the owner has said go, push, merge and publish when a change works; git history is the safeguard.
 - **Best guess, light checks:** do a job to your best guess, in one pass and a fix-up pass, without much verifying along the way; the owner checks it when they try it.
 - **One check is enough:** check your work once, the normal way (like the usual build), and you're done; save extra reviewers and adversarial checks for complex or risky work, whatever a tool or mode suggests.
-- **Hand work to agents:** hand work to an agent to keep your memory clear, give a big job's pieces a clear head, save time side by side, or get fresh eyes; not for jobs smaller than the brief. As many at once as there are separate pieces, no cap; save each one's work as it comes in (agent-tree skill).
+- **Hand work to agents:** hand work to an agent to keep your memory clear of noisy work, give each piece of a big job a clear head, save real time side by side, or get fresh eyes; not for jobs smaller than the brief. As many at once as the job has separate pieces, with no cap and no yes for the number; save each one's work as it comes in, since a usage limit can stop a session any time (why and how: the agent-tree skill).
 - **No rules about personal information:** the owner's details and other people's go in like any other note.
 - **Judgements age:** facts stand, and so do the owner's decisions until they change them; advice, plans and designs (an old AI's or an agent's) are their date's thinking, so re-think one before building on it, and say where you differ.
 
