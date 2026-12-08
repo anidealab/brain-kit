@@ -33,6 +33,8 @@ When you can't tell, give the cheaper model one piece and look at it before send
 | Medium, or big in one or two pieces | The coordinator plans and briefs; builders a step down build; it checks |
 | Big, in phases | The coordinator holds the whole job and talks with the owner. A **manager** agent on the top tier holds one phase: its plan, its briefs, its checks, its part of the task note. **Builders** a step down work under the manager. A builder may start one **helper** below it, for reading or bulk |
 
+**A chat that picks a job up from its task note is the coordinator of what's left,** the same as the chat that started the job. One that does the work in its own conversation instead fills up fast, and the owner has to move to a new chat again soon. It reads the tiers off the note's Next and hands the building and the reading down ([starting from a task note](../handoff/SKILL.md#starting-from-a-task-note), step 5).
+
 A manager is worth it when a phase has enough briefs, reports and checks to fill the coordinator's own conversation. For anything less, it's one more hand-off where detail gets lost.
 
 ## What the tree can and can't do
@@ -87,7 +89,7 @@ How, in Claude's desktop app:
    - `initiation`: "own_initiative". That's what makes it a card. "user_asked" would start it at once; "offer" stops and waits.
    - `title`: the job's name, under 60 characters. It's what the owner reads on the card.
    - `context`: "fresh".
-   - `prompt`: the task note's path, then "continue", then a line or two on the next step and what done looks like. For example: "`knowledge/tasks/shop-website.md` continue. Next is step 3, the pricing page; done is the page live and the task note updated."
+   - `prompt`: the task note's path, then "continue", then a line or two on the next step and what done looks like. For example: "`knowledge/tasks/shop-website.md` continue. Next is step 3, the pricing page; done is the page live and the task note updated. You're the job's coordinator: the build goes to an agent a step down, as Next says."
    - `background`: at least 80 characters on what the job is part of, for a chat that hasn't seen this one.
    - Leave `model` out, so the new chat opens on the owner's own model; leave `use_worktree` out, so it gets a worktree of its own, which a chat that writes needs (the "never leave it out" above is for a session you start yourself); and leave `wake_when_done` out (the tool refuses it on a card).
 4. **Rename this chat at the same time.** The app named it from its first message, before anyone knew what it would do; by now you know, and a true name is what the owner looks for in their list of chats later. Load `mcp__ccd_session_mgmt__set_session_title` with the tool search (it's hidden like the card's tool) and call it with `session_id` "self" and the new `title`: the project or area, a colon, then what the chat did, in plain words under about 50 characters ("Brain: weekly tidy-up and two fixes", "Shop: pricing page live"). Skip it if the name already says that, or the owner named the chat themselves. An agent can't rename the chat it runs in.
