@@ -128,14 +128,14 @@ main() {
   ./svc.sh install || fail "The runner is registered, but its LaunchAgent couldn't be made. Ask an agent, and say what this window showed."
   ./svc.sh start || fail "The runner's LaunchAgent didn't start. Ask an agent, and say what this window showed."
 
-  # 4. The live jobs window, as a file to double-click in the brain's folder. Not on the desktop: writing
-  # there makes macOS ask whether Terminal may use the Desktop folder. A Mac set up by an earlier kit has
-  # it as "AI Brain Link - live jobs", and keeps that one.
-  say "Adding \"AI Link - live jobs\" to $root, to watch jobs as they run..."
+  # 4. The job window, as a file in the brain's folder that Spotlight finds by its name. Not on the desktop:
+  # writing there makes macOS ask whether Terminal may use the Desktop folder. An earlier kit's file for it
+  # ("AI Link - live jobs", or "AI Brain Link - live jobs" before update 13) goes.
+  say "Adding \"AnIdeaLab job window\" to $root (search for it to watch jobs as they run)..."
   cp "$here/watch-jobs.sh" "$root/Tools/watch-jobs.sh" && chmod +x "$root/Tools/watch-jobs.sh"
-  local live="$root/AI Link - live jobs.command"
-  if [ -f "$root/AI Brain Link - live jobs.command" ]; then live="$root/AI Brain Link - live jobs.command"; fi
-  printf '#!/bin/bash\n# Opens the live jobs window: what agents run on this Mac, as it runs.\nexec /bin/bash "%s"\n' "$root/Tools/watch-jobs.sh" > "$live" && chmod +x "$live"
+  rm -f "$root/AI Link - live jobs.command" "$root/AI Brain Link - live jobs.command"
+  local live="$root/AnIdeaLab job window.command"
+  printf '#!/bin/bash\n# Opens the job window: what agents run on this Mac, as it runs.\nexec /bin/bash "%s"\n' "$root/Tools/watch-jobs.sh" > "$live" && chmod +x "$live"
 
   # 5. No sleep on the charger, through a LaunchAgent that holds caffeinate -s, which needs no password.
   if yes_to "Keep this Mac awake while it's on the charger, so Claude can do what you ask when you're away from it? The screen still turns off as usual, and closing the lid still puts it to sleep."; then

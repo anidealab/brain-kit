@@ -9,7 +9,7 @@ The Mac is a GitHub Actions self-hosted runner for this brain's repo, labelled `
 
 ## Folder layout
 **The brain's folder on this Mac:** `~/ai-link-ail`
-A Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it, and then this line and the layout below say that instead (its live jobs file is then "AI Brain Link - live jobs.command").
+A Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it, and then this line and the layout below say that instead.
 ```
 ~/ai-link-ail/
   _runner/        the Actions runner (its checkouts go in _runner/_work/)
@@ -17,7 +17,7 @@ A Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it, and then
   Tools/          GitHub's command line (Tools/bin), watch-jobs.sh and other shared tools
   <repo name>/    the owner's copy of this brain, opened in Obsidian if they have it
   <Project>/<Stage>/<job>/   a job's data, made when a job first needs it
-  AI Link - live jobs.command   opens Terminal on the jobs as they run
+  AnIdeaLab job window.command  opens Terminal on the jobs as they run (Spotlight finds it)
 ```
 
 ## What's on the Mac

@@ -112,7 +112,7 @@ jobs:
           dir="${MAC_WORKDIR/#\~/$HOME}"
           [ -n "$dir" ] || dir="$root"
           mkdir -p "$dir" && cd "$dir" || exit 1
-          # The command goes in the log too, so the live jobs window on the Mac (skills/my-mac/watch-jobs.sh) shows what's running.
+          # The command goes in the log too, so the job window on the Mac (skills/my-mac/watch-jobs.sh) shows what's running.
           { echo "== $(date -u '+%Y-%m-%d %H:%M:%SZ') | $MAC_SHELL | $PWD"; printf -- '-- command:\n%s\n-- output:\n' "$MAC_COMMAND"; } | tee "$log"
           # The live log: the log's last 80 lines on the issue "Mac job live log" every 30 s (and once at the end),
           # for an agent to follow a long job. Made on the first job; skipped on a public repo; never stops the job.

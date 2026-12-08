@@ -308,8 +308,10 @@ section 'Mac settings'
 if launchctl list 2>/dev/null | grep -q 'com.anidealab.brain-keep-awake'; then ok "It doesn't sleep while it's on the charger and you're logged in (the keep-awake helper is on)"
 elif pmset -g custom 2>/dev/null | awk '/^AC Power/ {ac = 1} /^Battery Power/ {ac = 0} ac && $1 == "sleep" {print $2}' | grep -qx 0; then ok "It doesn't sleep while it's on the charger"
 else note "It sleeps while on the charger, and jobs wait while it's asleep" "bash \"$here/setup-runner.sh\"   (it asks to keep the Mac awake on the charger)"; fi
-# "AI Link - live jobs"; "AI Brain Link - live jobs" on a Mac set up by an earlier kit.
-if [ -f "$root/AI Link - live jobs.command" ] || [ -f "$root/AI Brain Link - live jobs.command" ]; then ok "The live jobs window's file is in $root"; else note "No \"AI Link - live jobs\" in $root" 'setup-runner.sh adds it; it shows what agents run, live'; fi
+# "AnIdeaLab job window"; an earlier kit named it "AI Link - live jobs" or "AI Brain Link - live jobs".
+if [ -f "$root/AnIdeaLab job window.command" ]; then ok "The job window's file is in $root (\"AnIdeaLab job window\")"
+elif [ -f "$root/AI Link - live jobs.command" ] || [ -f "$root/AI Brain Link - live jobs.command" ]; then note "The job window's file in $root has its old name" "bash \"$here/setup-runner.sh\"   (it renames it \"AnIdeaLab job window\")"
+else note "No \"AnIdeaLab job window\" in $root" 'setup-runner.sh adds it; it shows what agents run, live'; fi
 if [ -d "$root/_logs" ]; then ok "The jobs' log folder is there ($root/_logs)"; else fix "There's no $root/_logs, where the Mac workflow writes its logs" "mkdir -p \"$root/_logs\""; fi
 info "Disk: $(df -H / | awk 'NR == 2 {print $4 " free of " $2}')"
 
