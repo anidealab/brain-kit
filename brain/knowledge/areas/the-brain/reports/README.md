@@ -11,4 +11,5 @@ One report a week for the owner, written at the end of the weekly tidy-up: what 
 - A report says what was true that week. Do not update an old one; the next report says what changed.
 
 <!-- index:start -->
+*Nothing here yet.*
 <!-- index:end -->

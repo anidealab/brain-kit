@@ -13,6 +13,8 @@ The weekly tidy-up writes a short report for the owner each time, in [reports](r
 It was started on {KIT_DATE} from the AnIdeaLab brain kit: the core, both libraries, the cards and indexes, the scripts, the Obsidian settings and the brain graph, and a GitHub Actions runner on the owner's PC, with empty shelves, the kit's skills, and guide mode on, because the owner's plan's usage runs out. Which rules it started with, and why: [the starting rules](../../decisions/the-brain/{KIT_ISO}-starting-rules.md).
 
 <!-- index:start -->
+- [reports/](reports/README.md): The weekly reports for the owner, one per weekly tidy-up. Read for what happened in a past week, or before writing the next report. [the-brain]
+
 - [audit-log](audit-log.md): One entry per weekly tidy-up, newest first; the session-start reminder reads its date headings. Read before running a tidy-up, or to see what the last one found. [the-brain]
 - [deep-audit-log](deep-audit-log.md): One entry per monthly deep audit, newest first; the session-start reminder reads its date headings. Read before running a deep audit, or to see what the last one found. [the-brain]
 - [job-sizes](job-sizes.md): Jobs that turned out much bigger or smaller than the size an agent gave them, one dated line each, so sizes get truer for this owner. Read the newest lines before sizing a job in guide mode. [the-brain]
