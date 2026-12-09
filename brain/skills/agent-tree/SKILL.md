@@ -141,14 +141,14 @@ After a turn the project chat itself began (the working chat's first, or one a m
 
 **What it costs:** a working chat is a chat's start-up (54k tokens for the test chat). In the project chat, a phase costs the report message, a couple of hundred tokens, plus the note it reads and the brief it writes.
 
-**In a cloud chat it's different, and mostly untried** (AnIdeaLab tried one throwaway cloud chat, started from the desktop app, 8 Dec 2026):
-- **A card works.** `mcp__ccd_session__start_session` is there and put one up. It and the other app tools join a cloud chat a few seconds after it starts, so a "not found" in its first moments isn't a real no: look again.
-- **The app's message, rename and size tools aren't there** (`mcp__ccd_session_mgmt__send_message`, `set_session_title`, `get_usage`), nor the task list and next-step box. The cloud has its own set under other names, loaded from the start: `mcp__claude-code-remote__create_session` (starts a chat outright), `send_message`, `set_session_title`, `list_sessions`, `list_events`. None has been called yet, so that they exist is all that's known.
-- **It stops for a yes.** A cloud chat has no bypass mode, so its first call to a session tool waits for the owner to open the chat and allow it; the test chat sat 17 minutes on that. A brief for a cloud chat that uses one says so, and tells the owner to expect the prompt.
-- **Nothing comes back** to the chat that started it when it ends, so its report goes on the shelf and the starter watches `main` for it.
-- **Not tried:** a chat started in a plain browser tab, with the desktop app closed. The `mcp__ccd_*` tools may come from the app being connected.
+**In a cloud chat it's different** (AnIdeaLab tried two throwaway chats: one started from the desktop app, 8 Dec 2026, and one in a browser tab with the app closed, 9 Dec):
+- **Which tools it has depends on whether the desktop app is connected.** Started from the app, a cloud chat gets a few of the app's tools a few seconds after it starts (`mcp__ccd_session__start_session`, which put up a card, and `list_sessions` and `get_session`), so a "not found" in its first moments isn't a real no: look again. In a browser tab with the app closed it has none of the `mcp__ccd_*` tools: no card, no task list, no next-step box.
+- **Either way it has the cloud's own set,** `mcp__claude-code-remote__*`, loaded from the start. `create_session` starts a chat outright, with no approval asked and on a model you choose (an Opus chat started a Haiku one). `get_session` and `list_events` read a chat you started, and `get_session` with no id reads yourself, the context's size included. `send_message`, `set_session_title`, `list_sessions` and `archive_session` are there too.
+- **Hearing back isn't free.** Nothing comes to the starter when a cloud chat's turn ends. A child's `SendMessage` to "parent" fails, since cloud chats aren't found by name. The cloud's `send_message` needs the parent's session id, which the child only has if its prompt gives it, and in the child the call stopped for the person's approval. With the id given and the approval answered, it hasn't been tried.
+- **It can stop for a yes.** A cloud chat has no bypass mode. The app-started one waited 17 minutes for the owner to allow its first session tool; the browser one, in auto mode, started its child without asking, and the child's message was what waited. A brief for a cloud chat that uses a session tool says so, and tells the owner to expect the prompt.
+- **So a cloud project chat pulls, it doesn't wait:** when the owner says "next", it reads the working chat's task note from git, or looks at the chat with `list_events`.
 
-So working chats under a project chat are local chats in the desktop app for now.
+So the shape as written here, with reports that come up by themselves, is for local chats in the desktop app. In the cloud it works with the project chat pulling.
 
 Where the tool has no sessions at all, the task note and the pasted line do the same job, with the owner as the one who starts each chat.
 
