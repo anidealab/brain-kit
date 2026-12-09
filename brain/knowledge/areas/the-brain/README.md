@@ -7,6 +7,8 @@ updated: {KIT_DATE}
 
 The owner's second brain: AI agents working on their projects, and everything they know. Its rules are the core, [CLAUDE.md](../../../CLAUDE.md). It's a core, a skills library and a knowledge library.
 
+The weekly tidy-up writes a short report for the owner each time, in [reports](reports/README.md).
+
 ## Where it came from
 It was started on {KIT_DATE} from the AnIdeaLab brain kit: the core, both libraries, the cards and indexes, the scripts, the Obsidian settings and the brain graph, and a GitHub Actions runner on the owner's PC, with empty shelves, the kit's skills, and guide mode on, because the owner's plan's usage runs out. Which rules it started with, and why: [the starting rules](../../decisions/the-brain/{KIT_ISO}-starting-rules.md).
 
