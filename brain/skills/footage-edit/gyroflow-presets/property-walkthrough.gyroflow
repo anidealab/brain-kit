@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "stabilization": {
+    "method": "Default",
+    "smoothing_params": [
+      {
+        "name": "smoothness",
+        "value": 0.8
+      },
+      {
+        "name": "per_axis",
+        "value": 0.0
+      },
+      {
+        "name": "max_smoothness",
+        "value": 2.0
+      },
+      {
+        "name": "alpha_0_1s",
+        "value": 0.2
+      }
+    ],
+    "horizon_lock_amount": 100.0,
+    "horizon_lock_roll": 0.0,
+    "fov": 1.0,
+    "adaptive_zoom_window": 8.0,
+    "adaptive_zoom_method": 1,
+    "max_zoom": 130.0,
+    "lens_correction_amount": 1.0
+  }
+}
