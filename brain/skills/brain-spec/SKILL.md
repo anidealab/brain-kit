@@ -74,7 +74,7 @@ All in this folder, plain Python 3 with nothing to install:
 - **`devices.py`**: `here` says which computer this is, from the [devices](../../knowledge/systems/devices.md) table's "Spot it" column (the session-start script prints it); `status` says which of the brain's computers are on now, through the "Which devices are on" workflow, in about a minute; `list` shows the table as it reads it. Below, "Devices".
 - **`skill_updates.py`** checks copied skills against their sources ([find-skills](../find-skills/SKILL.md)).
 - **`brain_update.py`** applies brain updates from AnIdeaLab and sends their reports ([below](#brain-updates)).
-- `test_library.py` tests `library.py`.
+- `test_library.py` tests `library.py`; `test_skill_updates.py` tests `skill_updates.py`'s handling of skills gone at their source.
 
 ## Tasks and hand-offs
 - **A task note** is for work that will outlive the session, waits on someone, or is handed on. A job finished in one go needs none: git has the change, and anything learned goes to the library.

@@ -25,7 +25,23 @@ changed skill from a source is in, it moves the source's commit on in sources.md
 <date>". Read the result with git diff before committing.
 
 `map` writes skills/sources/upstream.json, so `check` needn't redo the matching; run it
-again after copying in or updating a set (and after editing a commit in sources.md). `check`
+again after copying in or updating a set (and after editing a commit in sources.md).
+
+A copied skill its source no longer has (deleted, renamed, or folded into another skill) is
+listed apart, as "gone at the source", with what the source's history says cheaply: likely
+moved, likely folded in, or likely dropped, and the commit that removed it. Each is a question
+for the owner (the weekly tidy-up asks it): keep it frozen as it is, replace it with what the
+source has now, or delete it. A skill they keep is marked in its line in sources.md, the one
+place the mark lives, so `map` rewriting upstream.json never loses it:
+
+    - [name](../name/SKILL.md): frozen at `abc1234`, 9 Dec 2026, at the owner's word
+
+    python3 skills/brain-spec/skill_updates.py freeze NAME [--commit abc1234]   # writes that mark
+    python3 skills/brain-spec/skill_updates.py unfreeze NAME                    # takes it off
+    python3 skills/brain-spec/skill_updates.py check --offline   # only what upstream.json knows, no network
+
+A frozen skill is left out of `map`, `check` and `update`, and `check` names them in one line.
+`check` exits 1 while any skill gone at its source is unanswered. `check`
 also compares the Anthropic skills copied on 18 Oct 2026, which have no commit, with
 Anthropic's current copies when the machine has them (/mnt/skills/ and
 ~/.claude/skills/synced/ in a claude.ai/code session).
@@ -54,6 +70,8 @@ LOCAL_ANTHROPIC = ["/mnt/skills/public", "/mnt/skills/examples", os.path.expandu
 FROM = re.compile(r"From \[[^\]]+\]\(https://github\.com/([\w.-]+/[\w.-]+?)/?\), commit `([0-9a-f]{7,40})`, copied ([^.,;]+)")
 ITEM = re.compile(r"^- \[([a-z0-9][a-z0-9-]*)\]\((?:\.\./)?\1/SKILL\.md\)")
 HEADING = re.compile(r"^#{1,6} ")
+# The owner's word on a skill its source no longer has: keep it as it is. It goes at the end of the skill's line.
+FROZEN = re.compile(r"[:;,]? ?\b[Ff]rozen at `([0-9a-f]{7,40})`(?:,? (?:on )?(\d{1,2} [A-Z][a-z]{2} \d{4}))?(?:,? at the owner's word)?\.?")
 
 
 def git(repo, *args, stdin=None, check=True):
@@ -145,6 +163,20 @@ def read_sections():
     return sections
 
 
+def frozen():
+    """{copied skill: (the commit it's frozen at, the date)} for each one the owner chose to keep as it is."""
+    out = {}
+    if os.path.isfile(SOURCES):
+        with open(SOURCES, encoding="utf-8") as f:
+            lines = f.readlines()
+        for line in lines:
+            im = ITEM.match(line)
+            fm = FROZEN.search(line[im.end():]) if im else None
+            if fm:
+                out[im.group(1)] = (fm.group(1), fm.group(2) or "")
+    return out
+
+
 def match(brain_names, upstream, texts):
     """Pair each brain skill with its upstream folder: same description first, then the name."""
     info = {d: frontmatter(texts.get(oid, "")) for d, oid in upstream.items()}
@@ -176,13 +208,13 @@ def match(brain_names, upstream, texts):
 
 
 def do_map(args):
-    sources = {}
+    sources, ice = {}, frozen()
     for s in read_sections():
         key = f"{s['repo']}@{s['commit']}"
         src = sources.setdefault(key, {"repo": s["repo"], "commit": s["commit"], "copied": s["copied"], "lists": [], "names": []})
         if s["list"] not in src["lists"]:
             src["lists"].append(s["list"])
-        src["names"] += [n for n in s["skills"] if n not in src["names"]]
+        src["names"] += [n for n in s["skills"] if n not in src["names"] and n not in ice]  # a frozen one isn't looked for
     out, problems = [], 0
     for key, src in sorted(sources.items()):
         if args.source and src["repo"] != args.source:
@@ -214,9 +246,15 @@ def do_map(args):
 
 
 def load():
+    """upstream.json's sources, without the skills the owner froze (sources.md says which, whenever the map was made)."""
     if not os.path.isfile(MANIFEST):
         sys.exit("No skills/sources/upstream.json yet: run `python3 skills/brain-spec/skill_updates.py map` first.")
-    return json.load(open(MANIFEST, encoding="utf-8"))["sources"]
+    ice = frozen()
+    sources = json.load(open(MANIFEST, encoding="utf-8"))["sources"]
+    for s in sources:
+        s["skills"] = {n: d for n, d in s["skills"].items() if n not in ice}
+        s["not_found"] = [n for n in s.get("not_found", []) if n not in ice]
+    return sources
 
 
 def check_source(src):
@@ -230,8 +268,8 @@ def check_source(src):
     now = skill_dirs(path, head)
     changed, gone = {}, {}
     for name, d in src["skills"].items():
-        if d not in now:  # say which commit took it away, whose message usually says where it went
-            gone[name] = git(path, "log", "-1", "--format=%h %s", f"{src['commit']}..{head}", "--", d).strip()
+        if d not in now:  # gone since the copy: where_gone() says where it likely went
+            gone[name] = d
             continue
         files = [f for f in changed_files if f.startswith(d + "/")]
         if files:
@@ -239,6 +277,50 @@ def check_source(src):
     then = skill_dirs(path, src["commit"])
     new = sorted(d for d in now if d not in then)
     return head, behind, changed, gone, new
+
+
+def where_gone(path, head, gone):
+    """For each copied skill a source no longer has ({name: its folder upstream, or None where map never found it}),
+    what its history says cheaply: (likely moved / folded in / dropped, the commit that removed it, the commit before)."""
+    now = skill_dirs(path, head)
+    files = git(path, "ls-tree", "-r", "--name-only", head).splitlines()
+    texts = None
+    out = {}
+    for name, old in sorted(gone.items()):
+        bases = [os.path.basename(old)] if old else []
+        bases += [b for b in (name, name.split("-", 1)[-1]) if b and b not in bases]
+        specs = ([old + "/SKILL.md"] if old else []) + [f":(glob)**/{b}/SKILL.md" for b in bases]
+        log = git(path, "log", "-1", "--no-renames", "--diff-filter=D", "--format=%h|%p|%cs|%s", head, "--", *specs,
+                  check=False).strip()
+        removed = log.split("|", 3) if log else None
+        moved = [d for d in now if os.path.basename(d) in bases]
+        def owner(f):  # the skill folder a file is in
+            ds = [d for d in now if f.startswith(d + "/")]
+            return max(ds, key=len) if ds else os.path.dirname(f)
+        folded = [f for f in files if any(re.search(r"(^|/)" + re.escape(b) + r"(\.md$|/)", f) for b in bases)
+                  and not any(f.startswith(d + "/") for d in moved)]
+        if moved:
+            what = "likely moved or renamed: " + ", ".join(moved[:3])
+        elif folded:
+            what = f"likely folded into {owner(folded[0])} ({folded[0]})"
+        else:
+            if texts is None:
+                texts = read_blobs(path, now.values())
+            said = [d for d, oid in now.items()
+                    if any(len(b) > 5 and re.search(r"\b" + re.escape(b) + r"\b", texts.get(oid, "")) for b in bases)]
+            what = f"likely folded into {said[0]} (its SKILL.md names it)" if said else "likely dropped"
+        out[name] = (what, removed)
+    return out
+
+
+def check_offline():
+    """What upstream.json alone knows, with no network: the skills not found at their source's commit and not frozen."""
+    gone = 0
+    for src in load():
+        for name in src["not_found"]:
+            print(f"  gone     {name}  ({src['repo']}: not found at `{src['commit'][:7]}`, the commit sources.md records)")
+            gone += 1
+    return gone
 
 
 def check_local():
@@ -281,28 +363,48 @@ def check_local():
 
 def do_check(args):
     sources = [s for s in load() if not args.source or s["repo"] == args.source]
-    stale = 0
+    ice = frozen()
+    if args.offline:
+        gone = check_offline()
+        print(f"\n{gone} copied skills are gone at their source, each a question for the owner (`check` online says more)."
+              if gone else "\nNo copied skill is missing at its source, as far as skills/sources/upstream.json knows.")
+        if ice:
+            print(f"{len(ice)} frozen at the owner's word: {', '.join(sorted(ice))}.")
+        return 1 if gone else 0
+    stale, asks = 0, []
     for src in sources:
         try:
             head, behind, changed, gone, new = check_source(src)
+            gone = {**{n: None for n in src["not_found"]}, **gone}
+            if gone:
+                path, head = clone(src["repo"])
+                for name, (what, removed) in where_gone(path, head, gone).items():
+                    asks.append((src["repo"], name, gone[name], what, removed))
         except RuntimeError as e:
             print(f"? {src['repo']}: couldn't check ({e})")
             continue
         label = f"{src['repo']} (copied {src['copied']}, in {', '.join(src['lists'])})"
-        if not (changed or gone):
+        if not changed:
             extra = f"; {behind} newer commits, none in the copied skills" if behind else ""
             extra += f"; new upstream since: {', '.join(new)}" if new and args.verbose else ""
             if args.verbose or new:
                 print(f"ok {label}{extra}" + (f"; {len(new)} new skills upstream" if new and not args.verbose else ""))
             continue
-        stale += len(changed) + len(gone)
+        stale += len(changed)
         print(f"\n{label}: {behind} newer commits, now {head[:7]}")
         for name, files in sorted(changed.items()):
             print(f"  changed  {name}  ({len(files)} files: {', '.join(files[:4])}{' ...' if len(files) > 4 else ''})")
-        for name, why in sorted(gone.items()):
-            print(f"  removed  {name}  (its folder {src['skills'][name]} is gone upstream, in {why or 'a newer commit'})")
         if new:
             print(f"  new upstream since the copy: {', '.join(new)}")
+    if asks:
+        print("\nGone at the source: a question for the owner each (the weekly tidy-up asks it): keep it frozen as it is, "
+              "replace it with what the source has now, or delete it. Nothing changes before they say which.")
+        for repo, name, folder, what, removed in asks:
+            where = f"its folder {folder}" if folder else "not found at the commit sources.md records"
+            when = f"; removed in {removed[0]} on {removed[2]} ({removed[3][:80]})" if removed else ""
+            print(f"  gone     {name}  ({repo}, {where}): {what}{when}")
+            keep = f" --commit {removed[1].split()[0]}" if removed and removed[1] else ""
+            print(f"           to keep it: skill_updates.py freeze {name}{keep}")
     if not args.source:
         local = check_local()
         if local:
@@ -314,8 +416,45 @@ def do_check(args):
                 stale += sum(1 for _, w in report if w.startswith("differs"))
             else:
                 print(f"\nAnthropic's 18 Oct copies match this machine's ({', '.join(dirs)}).")
-    print(f"\n{stale} copied skills differ from their source." if stale else "\nEvery copied skill matches its source.")
-    return 0
+    print(f"\n{stale} copied skills differ from their source." if stale else "\nEvery copied skill still at its source matches it.")
+    if asks:
+        print(f"{len(asks)} copied skills are gone at their source, each a question for the owner.")
+    if ice:
+        print(f"{len(ice)} frozen at the owner's word: {', '.join(sorted(ice))}.")
+    return 1 if asks else 0
+
+
+def do_freeze(args):
+    """Mark a copied skill frozen in sources.md (the owner's word: keep it as it is), or take the mark off."""
+    with open(SOURCES, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    commit = args.commit if getattr(args, "commit", None) else None
+    current = None
+    for i, line in enumerate(lines):
+        fm = FROM.search(line)
+        if HEADING.match(line):
+            current = None
+        if fm:
+            current = fm.group(2)
+        im = ITEM.match(line)
+        if not im or im.group(1) != args.name:
+            continue
+        rest = FROZEN.sub("", line[im.end():]).rstrip()
+        if args.cmd == "unfreeze":
+            lines[i] = line[:im.end()] + rest
+            print(f"{args.name} isn't frozen now. Run `skill_updates.py map`, then `check` says how it stands.")
+        else:
+            if not (commit or current):
+                sys.exit(f"{args.name}'s source has no commit in sources.md: say which with --commit.")
+            d = date.today()
+            mark = f"frozen at `{(commit or current)[:7]}`, {d.day} {d:%b %Y}, at the owner's word"
+            lines[i] = line[:im.end()] + (rest + "; " if rest.strip(" :") else ": ") + mark
+            print(f"{args.name} is frozen at {(commit or current)[:7]}: map, check and update leave it alone. "
+                  f"`skill_updates.py unfreeze {args.name}` takes the mark off.")
+        with open(SOURCES, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(lines))
+        return 0
+    sys.exit(f"{args.name} has no line under a source in {os.path.relpath(SOURCES, ROOT)}.")
 
 
 def tree(path, commit, d):
@@ -435,7 +574,8 @@ def do_update(args):
         for name, clashes in by_hand:
             print(f"  by hand  {name}: {'; '.join(clashes)}. See `skill_updates.py diff {name}`.")
         for name, why in sorted(gone.items()):
-            print(f"  removed upstream  {name}  ({why}): decide whether to delete it or follow it to its new home.")
+            print(f"  gone at the source  {name}  (its folder {why}): left as it is; `check` says where it likely went, "
+                  "and the owner says whether to keep it frozen, replace it or delete it.")
         if updated and not by_hand and not args.dry_run:
             moved.append(src["repo"])
     for repo in moved:  # match the skills again at the new commit
@@ -463,13 +603,20 @@ def main():
         p = sub.add_parser(cmd)
         p.add_argument("--source", help="only this owner/repo")
         p.add_argument("-v", "--verbose", action="store_true", help="also list sources that are up to date")
+        if cmd == "check":
+            p.add_argument("--offline", action="store_true", help="only what upstream.json knows: skills gone at their source")
+    p = sub.add_parser("freeze")
+    p.add_argument("name", help="a copied skill's folder name")
+    p.add_argument("--commit", help="the source commit its copy is from (default: its source's commit in sources.md)")
+    sub.add_parser("unfreeze").add_argument("name", help="a copied skill's folder name")
     sub.add_parser("diff").add_argument("name", help="a copied skill's folder name")
     p = sub.add_parser("update")
     p.add_argument("--source", help="only this owner/repo")
     p.add_argument("--all", action="store_true", help="every source")
     p.add_argument("--dry-run", action="store_true", help="say what would change, write nothing")
     args = ap.parse_args()
-    return {"map": do_map, "check": do_check, "diff": do_diff, "update": do_update}[args.cmd](args)
+    return {"map": do_map, "check": do_check, "diff": do_diff, "update": do_update,
+            "freeze": do_freeze, "unfreeze": do_freeze}[args.cmd](args)
 
 
 if __name__ == "__main__":
