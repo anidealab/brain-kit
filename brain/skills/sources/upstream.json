@@ -1,13 +1,25 @@
 {
- "made": "2026-10-31",
+ "made": "2026-12-09",
  "how": "python3 skills/brain-spec/skill_updates.py map",
  "sources": [
   {
-   "repo": "addyosmani/agent-skills",
-   "commit": "8bfcc1f9916f2eea55494d8c1fa7f4bde867dd9e",
+   "repo": "Leonxlnx/taste-skill",
+   "commit": "12af471f627f866411b4bd785b19646d3672784c",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
+   ],
+   "skills": {
+    "taste-skill": "skills/taste-skill"
+   },
+   "not_found": []
+  },
+  {
+   "repo": "addyosmani/agent-skills",
+   "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+   "copied": "19 Oct 2026",
+   "lists": [
+    "skills\\lists\\sources.md"
    ],
    "skills": {
     "addyosmani-code-review-and-quality": "skills/code-review-and-quality",
@@ -90,18 +102,6 @@
     "obsidian-defuddle": "skills/defuddle",
     "obsidian-json-canvas": "skills/json-canvas",
     "obsidian-markdown": "skills/obsidian-markdown"
-   },
-   "not_found": []
-  },
-  {
-   "repo": "Leonxlnx/taste-skill",
-   "commit": "12af471f627f866411b4bd785b19646d3672784c",
-   "copied": "19 Oct 2026",
-   "lists": [
-    "skills/lists/sources.md"
-   ],
-   "skills": {
-    "taste-skill": "skills/taste-skill"
    },
    "not_found": []
   },

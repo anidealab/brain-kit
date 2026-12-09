@@ -8,7 +8,7 @@ This is the record of which skills are copied: a skill with a line here is kept 
 - [sources/](../sources/): each other source's README and licence.
 
 ## addyosmani/agent-skills
-From [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), commit `8bfcc1f`, copied 19 Oct 2026. Licence: MIT.
+From [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), commit `57d90c8`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [addyosmani-code-review-and-quality](../addyosmani-code-review-and-quality/SKILL.md)
 - [addyosmani-context-engineering](../addyosmani-context-engineering/SKILL.md)
