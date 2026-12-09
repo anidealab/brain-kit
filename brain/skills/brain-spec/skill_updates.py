@@ -136,7 +136,7 @@ def read_sections():
             m = FROM.search(line)
             if m:
                 current = {"repo": m.group(1), "commit": m.group(2), "copied": m.group(3).strip(),
-                           "list": os.path.relpath(f, ROOT), "skills": []}
+                           "list": os.path.relpath(f, ROOT).replace(os.sep, "/"), "skills": []}
                 sections.append(current)
                 continue
             im = ITEM.match(line)

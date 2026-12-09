@@ -19,7 +19,7 @@
    "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
    "copied": "19 Oct 2026",
    "lists": [
-    "skills\\lists\\sources.md"
+    "skills/lists/sources.md"
    ],
    "skills": {
     "addyosmani-code-review-and-quality": "skills/code-review-and-quality",
@@ -46,7 +46,7 @@
   },
   {
    "repo": "anthropics/knowledge-work-plugins",
-   "commit": "33d3dea41a341b341d4f5da2e8801ae0c89be2b8",
+   "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -65,7 +65,7 @@
    "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
    "copied": "19 Oct 2026",
    "lists": [
-    "skills\\lists\\sources.md"
+    "skills/lists/sources.md"
    ],
    "skills": {
     "academy-guide": "skills/academy-guide",
@@ -79,7 +79,7 @@
    "commit": "31d0c089eb4b2ebe81f10bb006aa13fcb3a6009d",
    "copied": "19 Oct 2026",
    "lists": [
-    "skills\\lists\\sources.md"
+    "skills/lists/sources.md"
    ],
    "skills": {
     "marketingskills-copywriting": "skills/copywriting",
