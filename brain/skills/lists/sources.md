@@ -72,7 +72,7 @@ From [obra/superpowers](https://github.com/obra/superpowers), commit `22f0b46`, 
 - [superpowers-writing-plans](../superpowers-writing-plans/SKILL.md)
 
 ## pbakaus/impeccable
-From [pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit `4f95649`, copied 19 Oct 2026. Licence: Apache 2.0.
+From [pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit `c5e50da`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: Apache 2.0.
 
 - [impeccable](../impeccable/SKILL.md)
 
