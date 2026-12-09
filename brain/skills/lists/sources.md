@@ -48,6 +48,19 @@ From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketings
 - [marketingskills-marketing-ideas](../marketingskills-marketing-ideas/SKILL.md)
 - [marketingskills-pricing](../marketingskills-pricing/SKILL.md)
 
+## heygen-com/hyperframes
+From [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes), commit `55aaaf2`, copied 9 Dec 2026. Licence: Apache 2.0. Every skill the repo publishes in its `skills/` folder; its own maintenance skills (`.claude/skills/`) and its registry blocks (which hyperframes-registry installs into a project) aren't copied.
+
+- [hyperframes](../hyperframes/SKILL.md)
+- [hyperframes-cli](../hyperframes-cli/SKILL.md)
+- [hyperframes-figma](../hyperframes-figma/SKILL.md)
+- [hyperframes-media-use](../hyperframes-media-use/SKILL.md)
+- [hyperframes-registry](../hyperframes-registry/SKILL.md)
+- [hyperframes-remotion-to-hyperframes](../hyperframes-remotion-to-hyperframes/SKILL.md)
+- [hyperframes-reverse-any-video](../hyperframes-reverse-any-video/SKILL.md)
+- [hyperframes-slideshow](../hyperframes-slideshow/SKILL.md)
+- [hyperframes-style-sampling](../hyperframes-style-sampling/SKILL.md)
+
 ## Leonxlnx/taste-skill
 From [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), commit `952435f`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 

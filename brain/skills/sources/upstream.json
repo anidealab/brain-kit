@@ -91,6 +91,26 @@
    "not_found": []
   },
   {
+   "repo": "heygen-com/hyperframes",
+   "commit": "55aaaf237bf8a57efadd7b56dea463fe4dc67b93",
+   "copied": "9 Dec 2026",
+   "lists": [
+    "skills/lists/sources.md"
+   ],
+   "skills": {
+    "hyperframes": "skills/hyperframes",
+    "hyperframes-cli": "skills/hyperframes-cli",
+    "hyperframes-figma": "skills/figma",
+    "hyperframes-media-use": "skills/media-use",
+    "hyperframes-registry": "skills/hyperframes-registry",
+    "hyperframes-remotion-to-hyperframes": "skills/remotion-to-hyperframes",
+    "hyperframes-reverse-any-video": "skills/reverse-any-video",
+    "hyperframes-slideshow": "skills/slideshow",
+    "hyperframes-style-sampling": "skills/style-sampling"
+   },
+   "not_found": []
+  },
+  {
    "repo": "kepano/obsidian-skills",
    "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
    "copied": "19 Oct 2026",
