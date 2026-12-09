@@ -6,7 +6,7 @@
 # Only -Secret is needed. -Prefix takes how keys start, comma-separated for more than one. -Check is a URL
 # that answers 401 to a bad key, sent the key as "Authorization: Bearer <key>", or in the header -Header names.
 # The brain's repo is the one that copy syncs with (or -Repo owner/name). Safe to run again: a key already
-# there is replaced. Plain ASCII, for Windows PowerShell 5.1 (the windows-powershell skill).
+# there is replaced; exits 1 if the key didn't land. Plain ASCII, for Windows PowerShell 5.1 (the windows-powershell skill).
 param(
     [string]$Secret = '', [string]$Page = '', [string]$Tell = '', [string]$Prefix = '',
     [string]$Check = '', [string]$Header = 'Authorization', [string]$Repo = ''
@@ -41,6 +41,10 @@ function Main {
         gh auth switch --user $owner 2>&1 | Out-Null
         $login = (gh api user --jq .login 2>$null)
     }
+    # the repo's name now, as GitHub has it: a clone's link can hold an old name, which GitHub still forwards,
+    # but the messages should say the real one
+    $full = "$(gh api "repos/$repo" --jq .full_name 2>$null)".Trim()
+    if ($full) { $repo = $full; $owner = $repo.Split('/')[0] }
     $admin = "$(gh api "repos/$repo" --jq .permissions.admin 2>$null)".Trim()
     if ($admin -ne 'true') { Write-Host "GitHub is signed in as $login, which can't change $repo's secrets. Run gh auth login and pick $owner, then run this again."; return }
 
@@ -51,6 +55,7 @@ function Main {
     $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr).Trim()
     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
     if (-not $key) { Write-Host 'Nothing was pasted. Run this again and paste the key.'; return }
+    if ($key -match '\s') { Write-Host 'That has a space in it, so it is more than the key. Run this again and paste only the key.'; return }
     $starts = @($Prefix -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     if ($starts.Count -gt 0 -and @($starts | Where-Object { $key.StartsWith($_) }).Count -eq 0) {
         Write-Host "That doesn't look like the right key (it should start with $($starts -join ' or ')). Run this again and paste it fresh."; return
@@ -74,6 +79,11 @@ function Main {
     $key = $null
     if ($failed) { Write-Host "GitHub would not take the key. Run this again."; return }
     Write-Host "Success: $name is in $repo's secrets."
+    $script:ok = $true
 }
 
+# Exits 1 unless the key landed, so a command adding two keys can run the second only after the first:
+#   powershell ... -Secret A ...; if ($LASTEXITCODE -eq 0) { powershell ... -Secret B ... }
+$script:ok = $false
 Main
+if (-not $script:ok) { exit 1 }
