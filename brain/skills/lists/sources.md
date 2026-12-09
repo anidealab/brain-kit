@@ -24,7 +24,7 @@ From [anthropics/claude-plugins-official](https://github.com/anthropics/claude-p
 - [claude-md-management-claude-md-improver](../claude-md-management-claude-md-improver/SKILL.md)
 
 ## anthropics/knowledge-work-plugins
-From [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), commit `33d3dea`, copied 19 Oct 2026. Licence: Apache 2.0.
+From [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), commit `ac1fedc`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: Apache 2.0.
 
 - [data-analyze](../data-analyze/SKILL.md)
 - [product-management-write-spec](../product-management-write-spec/SKILL.md)
