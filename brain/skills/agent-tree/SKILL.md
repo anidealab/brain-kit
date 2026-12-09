@@ -150,6 +150,8 @@ After a turn the project chat itself began (the working chat's first, or one a m
 
 So the shape as written here, with reports that come up by themselves, is for local chats in the desktop app. In the cloud it works with the project chat pulling. Each job's tool in each, side by side: [which tool, by job](#which-tool-by-job).
 
+**To find out what another kind of session has** (a browser tab, the phone, a terminal), the owner pastes [the session probe](session-probe.md)'s path into a chat there: it lists that session's chat tools, tries the safe ones once and saves a report on the hand-offs shelf.
+
 Where the tool has no sessions at all, the task note and the pasted line do the same job, with the owner as the one who starts each chat.
 
 ## Which tool, by job
@@ -169,7 +171,7 @@ Which chat tools a session has doesn't follow from its kind: a cloud chat starte
 - **A first "not found" in a cloud chat isn't a real no:** the app's tools join a few seconds after it starts. Look once more before moving along the row.
 - **A tool that's there can still stop for a yes.** A cloud chat has no bypass mode, so a brief that leans on a session tool there tells the owner to expect the prompt.
 - **The last column always works,** in any tool from any provider, because it's only git and the owner. So nothing above it is ever needed to finish a job: the tools save the owner a paste.
-- **A new kind of session** (the phone, a terminal, another provider's tool): list its chat tools once there (ask the tool search for "session"), try the safe ones, and add what you find as a column or a line here.
+- **A new kind of session** (the phone, a terminal, another provider's tool): run [the session probe](session-probe.md) there once, and add what it finds as a column or a line here.
 
 AnIdeaLab tried the app's column in local chats on 8 Dec 2026, and the cloud's on 8 and 9 Dec, in the two tries in [the cloud block above](#a-project-chat-over-working-chats). A provider's tools move: when one in the table isn't there any more, take the next column, and change the table.
 
