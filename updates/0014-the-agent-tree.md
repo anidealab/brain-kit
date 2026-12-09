@@ -113,4 +113,4 @@ $sh = New-Object -ComObject WScript.Shell; $progs = [Environment]::GetFolderPath
 ```
 On a Mac, `mac-run` with `checkout` on and `cd "<brain's folder>" && for f in "AI Link - live jobs.command" "AI Brain Link - live jobs.command"; do [ -f "$f" ] && mv "$f" "AnIdeaLab job window.command" && echo "Renamed $f"; done; cp "$GITHUB_WORKSPACE/skills/my-mac/watch-jobs.sh" Tools/watch-jobs.sh`, the folder from the Mac's note. A log that moved or renamed nothing means there was nothing to move. Then tell the owner in a line: to watch jobs as they run, they search for "AnIdeaLab job window".
 
-The exemplar, the kit's brain at this update: <the link, added after the send>. `compare` prints it too.
+The exemplar, the kit's brain at this update: https://github.com/AnIdeaLab/brain-kit/tree/fa5b41c95acd4b836ab1ff4ba042a83b6aa17729/brain. `compare` prints it too.
