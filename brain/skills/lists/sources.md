@@ -49,7 +49,7 @@ From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketings
 - [marketingskills-pricing](../marketingskills-pricing/SKILL.md)
 
 ## Leonxlnx/taste-skill
-From [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), commit `12af471`, copied 19 Oct 2026. Licence: MIT.
+From [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), commit `952435f`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [taste-skill](../taste-skill/SKILL.md)
 
