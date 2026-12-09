@@ -419,6 +419,8 @@ def do_check(args):
     print(f"\n{stale} copied skills differ from their source." if stale else "\nEvery copied skill still at its source matches it.")
     if asks:
         print(f"{len(asks)} copied skills are gone at their source, each a question for the owner.")
+        print("\"Likely\" above is a guess from file names and has been wrong: read the commit named as removing a skill "
+              "(its message, the files it touched) before asking.")
     if ice:
         print(f"{len(ice)} frozen at the owner's word: {', '.join(sorted(ice))}.")
     return 1 if asks else 0
