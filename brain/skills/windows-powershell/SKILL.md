@@ -29,6 +29,8 @@ So `gh api user/repository_invitations --jq '.[] | "\(.id) \(.repository.full_na
 
 **An empty string isn't passed at all:** `git config x ''` gives git one argument too few. Avoid needing one; `git -c credential.helper= ...` (an `=` with nothing after it) works.
 
+**A `.cmd` program runs through cmd.exe,** so `^ & | < > %` in an argument to `npx.cmd`, `npm.cmd`, `vercel.cmd` or any `.cmd` are changed or cut on the way, with no error: a password set in Vercel through `npx.cmd vercel env add ... --value $pass` arrived wrong. Never put a key, or anything a person typed, on such a command line: pass it in an environment variable to a node script that runs the tool's own JavaScript.
+
 ## Strings and variables
 - **`"$name: text"` fails the whole script before it starts:** PowerShell reads `$name:` as a drive-qualified variable, like `$env:Path`. Write `"${name}: text"` or `"$name, text"`.
 - **Variable names ignore case:** `$t` and `$T` are the same variable, and so are a script's parameter and its own variable: a `-Cards` parameter and a later `$cards` are one, and the second quietly replaces the first, with no error and exit 0. Give a script's own variables names that differ from its parameters by more than their capitals.
@@ -42,7 +44,7 @@ So `gh api user/repository_invitations --jq '.[] | "\(.id) \(.repository.full_na
 - **With `'Continue'`, a failed step doesn't stop the script:** a `Move-Item` on a file open in a player fails and the next line runs anyway. Check the result (`if (-not (Test-Path $dest)) { exit 1 }`) before anything writes over the source, and say done only once the thing works.
 
 ## Files and encodings
-- **Keep a `.ps1` plain ASCII.** 5.1 reads a script without a byte-order mark as Windows-1252, so a curly quote, a long dash or an ellipsis turns into junk, sometimes into a parse error.
+- **Keep a `.ps1` plain ASCII.** 5.1 reads a script without a byte-order mark as Windows-1252, so a curly quote, a long dash or an ellipsis turns into junk, sometimes into a parse error. So file names in Chinese or another non-Latin script never go in the script: pass a list of them as a UTF-8 file, or as gzip and base64 text the script decodes, and write lists back as UTF-8 files, not to the log.
 - **`Out-File`, `Tee-Object` and `>` write UTF-16,** so the runner's logs are UTF-16.
 - **`Set-Content -Encoding UTF8` adds a byte-order mark,** which Python's `json` and Obsidian refuse. Write JSON and anything another program reads with `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))`.
 - **Piping to a program is unreliable:** a string piped in gains a new line at the end, so a token piped to `gh secret set` would carry one (pass it with `--body`); a file piped in (`Get-Content $f -Raw | gh secret set ...`) can arrive as only a byte-order mark while gh says it worked (hand it over through cmd: `cmd /c "gh secret set NAME --repo owner/repo < "$f""`); and a pipe into a function that wraps a program (`function g { git @args }`) never reaches the program, which waits on the keyboard, so the script hangs (call the program once an item in a loop, or use `$input | git ...` inside the function).
@@ -64,4 +66,5 @@ So `gh api user/repository_invitations --jq '.[] | "\(.id) \(.repository.full_na
 - **The runner sees the PATH from when it started,** so a program winget installed since isn't found: start the job with the PATH reload above, or restart the runner (the my-pc skill).
 - **Writing the job from a cloud session:** a bash heredoc without quotes (`<<EOF`) swallows every `$name` and runs backticks there and then. Use `<<'EOF'`, or a file. If you need bash to fill something in (a commit hash, say), use `<<EOF` and escape every PowerShell `$` as `\$`, then read the start of the generated script before starting the job. Even a quoted heredoc (`python3 - <<'EOF'`) can halve backslashes in Windows paths and cut a long patch short, so write the script to a file with your file-writing tool and run that, and build a backslash in Python with `chr(92)`.
 - **The PC's checkouts have Windows line endings,** so an exact-text edit written with `\n` misses there: read the file's own line ending and match it. When waiting on a log, wait for a line only your own script writes, not a word like "finished" the program itself prints.
+- **The PC has `python` and `py`, not `python3`:** commands written for Linux, like the core's `reminders.py` line, start with `python` there. In a chained `python3 edit.py && git commit && git push` the edit never runs and the commit goes through without it.
 - More on jobs (the queue, logs, no admin rights, files the older service made belonging to Administrators): the [my-pc skill](../my-pc/SKILL.md).
