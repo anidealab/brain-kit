@@ -107,7 +107,7 @@
   },
   {
    "repo": "mattpocock/skills",
-   "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+   "commit": "9169c92c5e536f285f006f878095963b4afc675e",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -123,7 +123,7 @@
   },
   {
    "repo": "obra/superpowers",
-   "commit": "2ce8aa15d05bd57213e6f746f953aafb7ded7a8b",
+   "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -151,7 +151,7 @@
   },
   {
    "repo": "vercel-labs/agent-skills",
-   "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+   "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"

@@ -54,7 +54,7 @@ From [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), commit `12
 - [taste-skill](../taste-skill/SKILL.md)
 
 ## mattpocock/skills
-From [mattpocock/skills](https://github.com/mattpocock/skills), commit `4ae2317`, copied 19 Oct 2026. Licence: MIT.
+From [mattpocock/skills](https://github.com/mattpocock/skills), commit `9169c92`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [mattpocock-grilling](../mattpocock-grilling/SKILL.md)
 - [mattpocock-prototype](../mattpocock-prototype/SKILL.md)
@@ -63,7 +63,7 @@ From [mattpocock/skills](https://github.com/mattpocock/skills), commit `4ae2317`
 - [mattpocock-writing-for-agents](../mattpocock-writing-for-agents/SKILL.md)
 
 ## obra/superpowers
-From [obra/superpowers](https://github.com/obra/superpowers), commit `2ce8aa1`, copied 19 Oct 2026. Licence: MIT.
+From [obra/superpowers](https://github.com/obra/superpowers), commit `22f0b46`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [superpowers-brainstorming](../superpowers-brainstorming/SKILL.md)
 - [superpowers-systematic-debugging](../superpowers-systematic-debugging/SKILL.md)
@@ -77,7 +77,7 @@ From [pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit `4f9564
 - [impeccable](../impeccable/SKILL.md)
 
 ## vercel-labs/agent-skills
-From [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), commit `1a2c79d`, copied 19 Oct 2026. Licence: MIT.
+From [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), commit `5a37a63`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [vercel-deploy-to-vercel](../vercel-deploy-to-vercel/SKILL.md)
 - [vercel-web-design-guidelines](../vercel-web-design-guidelines/SKILL.md)
