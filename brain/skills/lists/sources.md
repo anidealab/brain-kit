@@ -33,7 +33,7 @@ From [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge
 - [small-business-proposal-builder](../small-business-proposal-builder/SKILL.md)
 
 ## anthropics/skills
-From [anthropics/skills](https://github.com/anthropics/skills), commit `dbd4588`, copied 19 Oct 2026. Licence: Apache 2.0.
+From [anthropics/skills](https://github.com/anthropics/skills), commit `c82f95b`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: Apache 2.0.
 
 - [academy-guide](../academy-guide/SKILL.md)
 - [claude-api](../claude-api/SKILL.md)
