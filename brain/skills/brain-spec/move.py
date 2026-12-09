@@ -32,6 +32,14 @@ import subprocess
 import sys
 from urllib.parse import quote, unquote
 
+# A Windows console's code page may not print a note's name; printing one must not crash a run
+# after the moves and before the links are fixed.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 while not os.path.exists(os.path.join(ROOT, ".git")) and os.path.dirname(ROOT) != ROOT:
     ROOT = os.path.dirname(ROOT)
@@ -103,7 +111,9 @@ def relink(note, new_note, text, new_path):
             return m.group(0)
         raw, hash_, section = target.partition("#")
         path = unquote(raw)
-        old_target = os.path.normpath(os.path.join(old_dir, path))
+        # git's paths use /, on Windows too: with \ no link from another note matched the map,
+        # so only the moved notes' own links were fixed.
+        old_target = os.path.normpath(os.path.join(old_dir, path)).replace(os.sep, "/")
         if old_target.startswith(".."):
             return m.group(0)
         full = os.path.join(ROOT, old_target)
@@ -191,7 +201,7 @@ def main(argv):
     for note in all_files:
         if not note.endswith(".md"):
             continue
-        with open(os.path.join(ROOT, note), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, note), encoding="utf-8", newline="") as fh:
             text = fh.read()
         new_text, changed = relink(note, new_path(note), text, new_path)
         if changed:
@@ -207,7 +217,7 @@ def main(argv):
             print(f"  ... and {len(moves) - 40} more moves")
     else:
         for note, new_text, _ in edits:
-            with open(os.path.join(ROOT, note), "w", encoding="utf-8") as fh:
+            with open(os.path.join(ROOT, note), "w", encoding="utf-8", newline="") as fh:
                 fh.write(new_text)
         for p, q in moves:
             os.makedirs(os.path.join(ROOT, os.path.dirname(q)), exist_ok=True)
