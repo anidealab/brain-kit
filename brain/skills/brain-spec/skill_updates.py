@@ -136,7 +136,7 @@ def read_sections():
             m = FROM.search(line)
             if m:
                 current = {"repo": m.group(1), "commit": m.group(2), "copied": m.group(3).strip(),
-                           "list": os.path.relpath(f, ROOT), "skills": []}
+                           "list": os.path.relpath(f, ROOT).replace(os.sep, "/"), "skills": []}
                 sections.append(current)
                 continue
             im = ITEM.match(line)
@@ -207,8 +207,8 @@ def do_map(args):
         out = [s for s in old if s["repo"] != args.source] + out
         out.sort(key=lambda s: s["repo"])
     json.dump({"made": date.today().isoformat(), "how": "python3 skills/brain-spec/skill_updates.py map",
-               "sources": out}, open(MANIFEST, "w", encoding="utf-8"), indent=1)
-    open(MANIFEST, "a").write("\n")
+               "sources": out}, open(MANIFEST, "w", encoding="utf-8", newline="\n"), indent=1)
+    open(MANIFEST, "a", newline="\n").write("\n")
     print(f"Wrote {os.path.relpath(MANIFEST, ROOT)}: {sum(len(s['skills']) for s in out)} skills from {len(out)} sources.")
     return 1 if problems else 0
 
@@ -409,7 +409,7 @@ def update_source(src, today, dry_run):
             pat = re.compile(r"(From \[[^\]]+\]\(https://github\.com/" + re.escape(src["repo"]) + r"/?\), commit `)"
                              + src["commit"][:7] + r"[0-9a-f]*(`, copied [^.,;]+?)(, updated [^.,;]+)?(?=[.,;])")
             text = pat.sub(lambda m: m.group(1) + head[:7] + m.group(2) + f", updated {today}", text)
-            open(p, "w", encoding="utf-8").write(text)
+            open(p, "w", encoding="utf-8", newline="\n").write(text)
     return head, updated, by_hand, gone
 
 

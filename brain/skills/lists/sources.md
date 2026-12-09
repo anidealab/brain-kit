@@ -8,7 +8,7 @@ This is the record of which skills are copied: a skill with a line here is kept 
 - [sources/](../sources/): each other source's README and licence.
 
 ## addyosmani/agent-skills
-From [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), commit `8bfcc1f`, copied 19 Oct 2026. Licence: MIT.
+From [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), commit `57d90c8`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [addyosmani-code-review-and-quality](../addyosmani-code-review-and-quality/SKILL.md)
 - [addyosmani-context-engineering](../addyosmani-context-engineering/SKILL.md)
@@ -24,7 +24,7 @@ From [anthropics/claude-plugins-official](https://github.com/anthropics/claude-p
 - [claude-md-management-claude-md-improver](../claude-md-management-claude-md-improver/SKILL.md)
 
 ## anthropics/knowledge-work-plugins
-From [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), commit `33d3dea`, copied 19 Oct 2026. Licence: Apache 2.0.
+From [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), commit `ac1fedc`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: Apache 2.0.
 
 - [data-analyze](../data-analyze/SKILL.md)
 - [product-management-write-spec](../product-management-write-spec/SKILL.md)
@@ -33,14 +33,14 @@ From [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge
 - [small-business-proposal-builder](../small-business-proposal-builder/SKILL.md)
 
 ## anthropics/skills
-From [anthropics/skills](https://github.com/anthropics/skills), commit `dbd4588`, copied 19 Oct 2026. Licence: Apache 2.0.
+From [anthropics/skills](https://github.com/anthropics/skills), commit `c82f95b`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: Apache 2.0.
 
 - [academy-guide](../academy-guide/SKILL.md)
 - [claude-api](../claude-api/SKILL.md)
 - [webapp-testing](../webapp-testing/SKILL.md)
 
 ## coreyhaines31/marketingskills
-From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), commit `88c79f6`, copied 19 Oct 2026. Licence: MIT.
+From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), commit `31d0c08`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [marketingskills-copywriting](../marketingskills-copywriting/SKILL.md)
 - [marketingskills-customer-research](../marketingskills-customer-research/SKILL.md)
@@ -49,12 +49,12 @@ From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketings
 - [marketingskills-pricing](../marketingskills-pricing/SKILL.md)
 
 ## Leonxlnx/taste-skill
-From [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), commit `12af471`, copied 19 Oct 2026. Licence: MIT.
+From [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), commit `952435f`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [taste-skill](../taste-skill/SKILL.md)
 
 ## mattpocock/skills
-From [mattpocock/skills](https://github.com/mattpocock/skills), commit `4ae2317`, copied 19 Oct 2026. Licence: MIT.
+From [mattpocock/skills](https://github.com/mattpocock/skills), commit `9169c92`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [mattpocock-grilling](../mattpocock-grilling/SKILL.md)
 - [mattpocock-prototype](../mattpocock-prototype/SKILL.md)
@@ -63,7 +63,7 @@ From [mattpocock/skills](https://github.com/mattpocock/skills), commit `4ae2317`
 - [mattpocock-writing-for-agents](../mattpocock-writing-for-agents/SKILL.md)
 
 ## obra/superpowers
-From [obra/superpowers](https://github.com/obra/superpowers), commit `2ce8aa1`, copied 19 Oct 2026. Licence: MIT.
+From [obra/superpowers](https://github.com/obra/superpowers), commit `22f0b46`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [superpowers-brainstorming](../superpowers-brainstorming/SKILL.md)
 - [superpowers-systematic-debugging](../superpowers-systematic-debugging/SKILL.md)
@@ -72,18 +72,18 @@ From [obra/superpowers](https://github.com/obra/superpowers), commit `2ce8aa1`, 
 - [superpowers-writing-plans](../superpowers-writing-plans/SKILL.md)
 
 ## pbakaus/impeccable
-From [pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit `4f95649`, copied 19 Oct 2026. Licence: Apache 2.0.
+From [pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit `c5e50da`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: Apache 2.0.
 
 - [impeccable](../impeccable/SKILL.md)
 
 ## vercel-labs/agent-skills
-From [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), commit `1a2c79d`, copied 19 Oct 2026. Licence: MIT.
+From [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), commit `5a37a63`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [vercel-deploy-to-vercel](../vercel-deploy-to-vercel/SKILL.md)
 - [vercel-web-design-guidelines](../vercel-web-design-guidelines/SKILL.md)
 
 ## kepano/obsidian-skills
-From [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), commit `3ccff53`, copied 19 Oct 2026. Licence: MIT.
+From [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), commit `9c9560a`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [obsidian-bases](../obsidian-bases/SKILL.md)
 - [obsidian-defuddle](../obsidian-defuddle/SKILL.md)

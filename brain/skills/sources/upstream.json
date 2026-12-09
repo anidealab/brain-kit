@@ -1,10 +1,22 @@
 {
- "made": "2026-10-31",
+ "made": "2026-12-09",
  "how": "python3 skills/brain-spec/skill_updates.py map",
  "sources": [
   {
+   "repo": "Leonxlnx/taste-skill",
+   "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+   "copied": "19 Oct 2026",
+   "lists": [
+    "skills/lists/sources.md"
+   ],
+   "skills": {
+    "taste-skill": "skills/taste-skill"
+   },
+   "not_found": []
+  },
+  {
    "repo": "addyosmani/agent-skills",
-   "commit": "8bfcc1f9916f2eea55494d8c1fa7f4bde867dd9e",
+   "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -34,7 +46,7 @@
   },
   {
    "repo": "anthropics/knowledge-work-plugins",
-   "commit": "33d3dea41a341b341d4f5da2e8801ae0c89be2b8",
+   "commit": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -50,7 +62,7 @@
   },
   {
    "repo": "anthropics/skills",
-   "commit": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -64,7 +76,7 @@
   },
   {
    "repo": "coreyhaines31/marketingskills",
-   "commit": "88c79f6528a9347420e57ceb1fff9a60de651768",
+   "commit": "31d0c089eb4b2ebe81f10bb006aa13fcb3a6009d",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -80,34 +92,22 @@
   },
   {
    "repo": "kepano/obsidian-skills",
-   "commit": "3ccff5338ea700537839b21900aa5358a0402c98",
+   "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
    ],
    "skills": {
-    "obsidian-bases": "skills/obsidian-bases",
-    "obsidian-defuddle": "skills/defuddle",
-    "obsidian-json-canvas": "skills/json-canvas",
-    "obsidian-markdown": "skills/obsidian-markdown"
-   },
-   "not_found": []
-  },
-  {
-   "repo": "Leonxlnx/taste-skill",
-   "commit": "12af471f627f866411b4bd785b19646d3672784c",
-   "copied": "19 Oct 2026",
-   "lists": [
-    "skills/lists/sources.md"
-   ],
-   "skills": {
-    "taste-skill": "skills/taste-skill"
+    "obsidian-bases": "plugins/obsidian/skills/obsidian-bases",
+    "obsidian-defuddle": "plugins/obsidian/skills/defuddle",
+    "obsidian-json-canvas": "plugins/obsidian/skills/json-canvas",
+    "obsidian-markdown": "plugins/obsidian/skills/obsidian-markdown"
    },
    "not_found": []
   },
   {
    "repo": "mattpocock/skills",
-   "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+   "commit": "9169c92c5e536f285f006f878095963b4afc675e",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -123,7 +123,7 @@
   },
   {
    "repo": "obra/superpowers",
-   "commit": "2ce8aa15d05bd57213e6f746f953aafb7ded7a8b",
+   "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -139,7 +139,7 @@
   },
   {
    "repo": "pbakaus/impeccable",
-   "commit": "4f956490f0056ae1ff5ea80372cf56e83c001d3c",
+   "commit": "c5e50da17cc035e7d0a9b25cea28ae1cf2a10728",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
@@ -151,7 +151,7 @@
   },
   {
    "repo": "vercel-labs/agent-skills",
-   "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+   "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
