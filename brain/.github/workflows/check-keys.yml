@@ -31,16 +31,13 @@ jobs:
         run: |
           git config user.name "brain key check"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for try in 1 2 3; do
-            if git diff --quiet && git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
-            git add knowledge/systems/keys-check-log.md 2>/dev/null || true
-            git commit -qam "Keys table: weekly check"
+          if git diff --quiet && git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git add knowledge/systems/keys-check-log.md 2>/dev/null || true
+          git commit -qam "Keys table: weekly check"
+          # If something else pushed first, rebase onto it and push again.
+          for try in 1 2 3 4 5; do
             git push origin HEAD:main && exit 0
-            # Refused because something else pushed first: undo the commit (its changes stay), so the stash has them.
-            git reset -q --soft HEAD~1
-            git stash -q
-            git fetch -q origin main
-            git reset -q --hard origin/main
-            git stash pop -q || { echo "The keys table changed meanwhile; run again."; exit 1; }
+            sleep $((try * 5))
+            git pull -q --rebase origin main || { echo "The keys table changed meanwhile; run again."; exit 1; }
           done
           exit 1

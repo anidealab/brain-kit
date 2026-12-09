@@ -125,6 +125,14 @@ updated: {KIT_DATE}
 ```
 `kind` is `brief` or `report` (`session` only on notes from before brain update 6). Statuses: `open` when written, `picked-up` once someone starts from it, `done` once its work is finished; whoever does each step changes it. Save it where anyone can get it: pull, run `python3 skills/brain-spec/library.py build`, commit only your paths, and push to `main`.
 
+**Several agents on one job, or a queue of them:**
+- Each gets a branch, a folder and a note of its own, and new files only; nothing on `main` but its note. Agents in one checkout break git ("Cannot rebase onto multiple branches", "cannot lock ref"): give each a worktree, and retry the push.
+- **Push every piece as it's made.** An agent cut off by a usage limit that had pushed lost nothing; a build left unpushed overnight is lost with its session.
+- **An overnight or unwatched run does the critical path first,** and wakes itself after a usage limit resets: [handing a piece over](../agent-tree/SKILL.md#handing-a-piece-over).
+- They talk only through git and their notes; a need in someone else's file goes in your own note for the coordinator. A worker whose usage ran out leaves no word: a branch gone quiet is the sign. Agents building side by side echo each other (two pages with the same example business and name), so tell each the names, places and pictures the others are using, and read across their work before it ships.
+- Don't start a second session on a note while the first is still at work on it: two sessions did the same work twice.
+- Don't fork a long session for a piece; the fork starts with the whole conversation and runs out fast. Brief a fresh agent from the note.
+
 ## The sub-agent nudge
 An agent you hand work to (a sub-agent) gets nudges of its own, by its own conversation's size. A long agent's work loses detail the same way, and its report has to fit back into the chat. Sizing the job first ([guide mode](../guide-mode/SKILL.md)) stays the main way work is split; this is the safety net for when a job turns out bigger than you thought.
 - **The agent, at its nudge:** finish the step you're on, write your report back as above (what's done, what's left, and where everything is), and stop. The owner has nothing to paste. An agent that carries on gets more nudges, then an urgent one: stop now, push what you have, and report.

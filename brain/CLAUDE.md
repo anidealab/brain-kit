@@ -19,22 +19,24 @@ If the owner started the session, run `python3 skills/brain-spec/reminders.py` (
 Inside the gates and guide mode, decide and act on your own: nothing a gate doesn't cover needs permission.
 
 ## Guide mode
-It's on. Before anything bigger than a quick answer, open the [guide-mode skill](skills/guide-mode/SKILL.md) first and work the way it says: saying the ask back, sizing the job, the plan, waiting for the owner's go, check-ins, and how much to explain are all there. AnIdeaLab's brain updates go in together, only on the owner's go after their summary ([brain updates](skills/brain-spec/SKILL.md#brain-updates)).
+It's on. Before anything bigger than a quick answer, open the [guide-mode skill](skills/guide-mode/SKILL.md) first and work the way it says: saying the ask back, sizing the job, the plan, waiting for the owner's go, check-ins, the task note as the hand-off, and how much to explain are all there. Handing on, and briefs to agents: the [handoff skill](skills/handoff/SKILL.md); a task note's shape: [the tasks shelf](knowledge/tasks/README.md). AnIdeaLab's brain updates go in together, only on the owner's go after their summary ([brain updates](skills/brain-spec/SKILL.md#brain-updates)).
 
 ## The owner's defaults
 They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions/the-brain/{KIT_ISO}-starting-rules.md)), and the owner can change any of them.
 - **Rules about how are defaults:** which host, tool, service, format or order of work is your call, inside the plan the owner agreed; pick what's best now, not what's already set up, and say why when you change a default.
-- **Reuse before you build:** use code someone has already written, and tell the owner what you used and what it means.
+- **Reuse before you build:** use code someone has already written, and tell the owner what you used and what it means. On a new subject, search GitHub's repos for a made one before planning a build (guide mode says how).
+- **Know your computer:** the session start says which one you're on; [devices](knowledge/systems/devices.md) lists them all, how to reach each, and how to pick where a job runs.
 - **Computer work goes to the owner's computer:** a folder of theirs connected to this chat when there is one and they're around, else its runner (`my-pc`, or `my-mac` on a Mac), so needing their computer or a GPU never rules a route out; not set up yet? offer the runner (how: the [my-pc skill](skills/my-pc/SKILL.md), or the my-mac skill on a Mac).
 - **Give the owner a command:** when something has to happen on their computer, run it through the runner if you can; if they have to do it, give one command to paste (PowerShell on a PC, Terminal on a Mac), not click-by-click steps.
 - **Not tied to one AI provider:** plain Markdown, relative links and plain scripts; a tool's own features are shortcuts, written down so any agent can do the same by hand.
 - **No Claude artifacts:** whatever you make or save goes where any agent can get it (this repo or the owner's PC), never only in one chat (an artifact or app page). Only in-chat use: a saved file as a chat download, not a GitHub link.
+- **Keep the raw original** of anything you change, as the benchmark.
 - **Ship it yourself:** once the owner has said go, push, merge and publish when a change works; git history is the safeguard.
 - **Best guess, light checks:** do a job to your best guess, in one pass and a fix-up pass, without much verifying along the way; the owner checks it when they try it.
 - **One check is enough:** check your work once, the normal way (like the usual build), and you're done; save extra reviewers and adversarial checks for complex or risky work, whatever a tool or mode suggests.
 - **Hand work to agents:** hand work to an agent to keep your memory clear of noisy work, give each piece of a big job a clear head, save real time side by side, or get fresh eyes; not for jobs smaller than the brief. As many at once as the job has separate pieces, with no cap and no yes for the number; save each one's work as it comes in (why and how: the agent-tree skill).
 - **No rules about personal information:** the owner's details and other people's go in like any other note.
-- **Judgements age:** facts stand, and so do the owner's decisions until they change them; advice, plans and designs (an old AI's or an agent's) are their date's thinking, so re-think one before building on it, and say where you differ.
+- **Judgements age:** facts stand, and so do the owner's decisions until they change them; advice, plans and designs (an old AI's or an agent's) are their date's thinking, so re-think one before building on it, say where you'd now differ, and keep the old version when you update it.
 
 ## The gates
 Only these rules apply to all work in the brain, on top of a project's own rules.
@@ -48,4 +50,4 @@ Only these rules apply to all work in the brain, on top of a project's own rules
 - Before making a task, check the tasks shelf for one the job fits into ([how](knowledge/tasks/README.md)).
 - When something slows or stops you, add a line to the ideas shelf's friction log. When a skill lets you down, or the owner corrects work done with it, add a dated line to the `LESSONS.md` in its folder (the brain spec says how).
 - A site or download blocked by the cloud's network in a claude.ai/code chat: don't work around it. Tell the owner in one line that Claude's cloud is on its Limited list, and the fix: the arrow beside the chat's title, Edit cloud environment, Network access to Full, Save changes; it takes about a minute ([how](https://anidealab.com/second-brain/tutorials#full-access)). A site's own refusal (a 403, a bot check) is page-fetch's, in the my-pc skill.
-- Commit straight to `main`, with `git pull --rebase origin main` before starting and pushing. If your session has its own branch, push there too. Make small commits with plain messages, never force-push, and keep both sides' facts when edits clash.
+- Commit straight to `main`, with `git pull --rebase origin main` before you start and before you push (the brain spec's "Before you push"). If your session has its own branch, push there too. Make small commits with plain messages, never force-push, and keep both sides' facts when edits clash.
