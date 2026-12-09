@@ -21,7 +21,7 @@ kit by changing those files here, then run:
                                          brain comes out the same as one the installers make.
 
 The kit's promises: no one person's names, accounts or setup anywhere in the repo (the copied skills aside, kept as
-they came), every date placeholder filled in a new brain, the core under 8 KB (the limit for any brain's core) and the skills list under 6 KB (it may be 8 KB in a brain, so each owner has
+they came), every date placeholder filled in a new brain, no copied skill gone at its source unless frozen, the core under 8 KB (the limit for any brain's core) and the skills list under 6 KB (it may be 8 KB in a brain, so each owner has
 2 KB for their own lines), and as many skills as START-HERE.txt (and START-HERE-MAC.txt, for a Mac brain) says.
 
 Python 3.8+ and git, nothing else, and bash for the Mac brain's check.
@@ -156,6 +156,10 @@ def check(brain):
     lib = run(sys.executable, "skills/brain-spec/library.py", "check", "--strict", cwd=brain, check=False)
     links = run(sys.executable, "skills/brain-spec/check_links.py", cwd=brain, check=False)
     tests = run(sys.executable, "skills/brain-spec/test_library.py", cwd=brain, check=False)
+    skill_tests = run(sys.executable, "skills/brain-spec/test_skill_updates.py", cwd=brain, check=False)
+    # A copied skill its source took away, that the owner hasn't frozen, mustn't go out unnoticed. Offline: it reads
+    # what skills/sources/upstream.json's map already knows (its "not_found") and the frozen marks in sources.md.
+    gone = run(sys.executable, "skills/brain-spec/skill_updates.py", "check", "--offline", cwd=brain, check=False)
     problems = []
     if lib.returncode:
         problems.append("library check:\n" + lib.stdout)
@@ -163,6 +167,12 @@ def check(brain):
         problems.append("link check:\n" + links.stdout)
     if tests.returncode:
         problems.append("library tests:\n" + tests.stdout + tests.stderr)
+    if skill_tests.returncode:
+        problems.append("skill_updates tests:\n" + skill_tests.stdout + skill_tests.stderr)
+    if gone.returncode:
+        problems.append("a copied skill is gone at its source, and nobody has said what to do with it: delete it, replace "
+                        "it with what the source has now, or keep it frozen (`skill_updates.py freeze <name>`), then run "
+                        "`skill_updates.py map` from brain/:\n" + gone.stdout + gone.stderr)
     count = skill_count()
     start = open(os.path.join(INSTALL, "START-HERE.txt"), encoding="utf-8").read()
     if f"{count} skills" not in start:
