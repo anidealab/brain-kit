@@ -1,5 +1,6 @@
 # Runs a short Python job on GitHub's machines with this brain's keys, so no agent needs a key itself:
-# paid AI models through fal (FAL_KEY), free Hugging Face Spaces (HF_TOKEN, a free account's read token).
+# paid AI models through fal (FAL_KEY), free Hugging Face Spaces (HF_TOKEN, a free account's read token),
+# voices through ElevenLabs (ELEVENLABS_API_KEY; skills/voiceover-scripts/SKILL.md).
 # Start it with the GitHub tool's run-workflow method on main, then read the job log.
 # How agents use it: skills/fal/SKILL.md.
 # - code: the Python to run, from the brain's top folder. The keys are in the environment
@@ -59,6 +60,7 @@ jobs:
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           CODE: ${{ inputs.code }}
         run: |
           mkdir -p out
