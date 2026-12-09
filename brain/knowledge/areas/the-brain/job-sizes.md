@@ -7,4 +7,6 @@ updated: {KIT_DATE}
 
 *Guide mode sizes each job as quick, small, medium, big, or too big for one session ([guide-mode skill](../../../skills/guide-mode/SKILL.md#sizing-a-job)). When a job turns out much bigger or smaller than its size, the agent adds a line here, newest at the top: the job, the size given, what it really was, and why.*
 
+*Only the newest five lines are kept here, so a read stays short; when you add one at the top, move the oldest to [the older lines](job-sizes-older.md).*
+
 *Nothing yet.*

@@ -9,6 +9,7 @@ The "now" page: one note per piece of work that outlives a session, waits on som
 - **Whoever hands a task out makes its note** and closes it when the work comes back. An agent working alone is its own parent.
 - **Holders:** `owner`, `open`, or the session link of the agent holding it.
 - **Finished tasks stay here for two weeks,** counted rather than listed, then the weekly tidy-up moves them to `history/`. It also closes tasks that have gone stale. Anything learned in them goes to the library when they close.
+- **A board line is cut short:** the card's opening, to about 140 characters, then its closing "Read before ..." sentence. The whole line stays on the card, so end a card with when to read it.
 - **The board stays short:** an owner's task nobody has touched for a month is listed by name only, until the tidy-up asks them to keep or drop it.
 
 Everything the owner holds: `python3 skills/brain-spec/library.py find --shelf tasks --holder owner`.
@@ -46,7 +47,7 @@ updated: {KIT_DATE}
 |---|---|---|
 | **The ask** | What was asked, in the owner's own words, with the date | Only grows: a later change goes under it, dated, in their words |
 | **Where it stands** | First a line saying when and by whom. Then a few lines: what's now true, what's half done and in what state, what isn't done or hasn't been checked | Rewritten in place each time |
-| **Next** | The steps left, in order, the one in hand marked, clear enough to start cold | Rewritten in place |
+| **Next** | The steps left, in order, the one in hand marked, clear enough to start cold, each saying who does it (the coordinator, or an agent and its tier: the [agent-tree skill](../../skills/agent-tree/SKILL.md)) | Rewritten in place |
 | **Waiting on** | What only the owner can answer or do, one line each with your suggested answer; anything waiting on an agent, someone else or a timer | Rewritten in place; an answered line moves to Decisions |
 | **Where everything is** | The repo and branch and whether it's pushed, the files and notes, commits and pull requests, and anything outside the repo: a folder on the owner's PC, a preview's address, a job on the PC runner, an agent still running, its brief | Rewritten in place |
 | **Decisions** | Links to the owner's answers on the decisions shelf (their line in the project's `answers.md`, or a decision note), saved there first; the agent's own calls, marked as that | Only grows |
@@ -58,7 +59,7 @@ Skip a part with nothing in it. The top four parts are the status, and they stay
 
 What's lasting goes on its own shelf first, as it's found, and the task links to it: research and findings to a note on the project's shelf, the owner's answers to the decisions shelf, lessons to the skill. A task holds where the job stands, not what was learned doing it, so nothing is lost when it closes and moves to `history/` ([what goes wrong otherwise](../../skills/brain-spec/SKILL.md#saving-knowledge)). While the job runs, the task is where its status lives; the project's note gives a few lines and links it.
 
-**When Progress passes 10 lines,** keep the last 5. Old lines are where something easily gets lost: "tried X, it failed" written once in Progress and never anywhere else, so the next chat tries X again. So first read the lines you're moving, and put whatever in them is still true into the status, Watch-outs or Decisions. Then move them word for word to the project's `history/` (`<task>-progress.md`), and start Progress with a line saying where they went, so no one takes the five for the whole story. Ask changes the work has already carried out can go with them, with a line under The ask saying where. Moving at 10 down to 5 keeps it to a move every few stages, not every chat.
+**When Progress passes 10 lines,** keep the last 5. Old lines are where something easily gets lost: "tried X, it failed" written once in Progress and never anywhere else, so the next chat tries X again. So first read the lines you're moving, and put whatever in them is still true into the status, Watch-outs or Decisions. Then move them word for word to the project's `history/` (`<task>-progress.md`; a whole raw copy kept there gets its links re-pointed with `python3 skills/brain-spec/repoint_copy.py <original> <copy>`), and start Progress with a line saying where they went, so no one takes the five for the whole story. Ask changes the work has already carried out can go with them, with a line under The ask saying where. Moving at 10 down to 5 keeps it to a move every few stages, not every chat.
 
 ### Before you make one
 Agents tend to make a new note for a job the shelf already holds, or one close to it, and the board fills with half-copies nobody keeps up to date. When they check first they mostly put the job in the right place. So before you make a task note, yours or one for a job you hand out:
