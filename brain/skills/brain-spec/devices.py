@@ -144,6 +144,17 @@ def os_words():
     return f"{system} {platform.release()}"
 
 
+def session_words():
+    """A few words on which Claude Code this session runs in, from CLAUDE_CODE_ENTRYPOINT.
+    Empty when it isn't set or isn't one of these (another provider's tool, a plain shell).
+    `claude-desktop` was read in the app on 9 Dec 2026; `cli` and `claude-vscode` are the
+    values Claude Code gives a terminal and VS Code, not yet read in a session.
+    A cloud session (`remote`) is already named by its own line."""
+    return {"claude-desktop": ", in Claude's desktop app",
+            "cli": ", in a terminal",
+            "claude-vscode": ", in VS Code"}.get(os.environ.get("CLAUDE_CODE_ENTRYPOINT", ""), "")
+
+
 def here(brief=False):
     rows = read_devices()
     host = socket.gethostname()
@@ -162,7 +173,7 @@ def here(brief=False):
                 f"it can reach them only through their runners. Which are on now: {check} (about a minute). "
                 f"Every device, how to reach it and when it's on: {NOTE_REL}.")
     if match:
-        line = (f"Device: you're on {match['name']} ({os_words()}, {host}), in {os.getcwd()}. "
+        line = (f"Device: you're on {match['name']} ({os_words()}, {host}){session_words()}, in {os.getcwd()}. "
                 f"What it can do, and the brain's other computers: {NOTE_REL}.")
         line = line if brief else line + f" Which are on now: {check}."
         local = datetime.now().astimezone()

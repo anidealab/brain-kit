@@ -85,7 +85,7 @@ Use an agent when you need the result back in this turn. Use a session for a pie
 - **No brief, no session.** An agent starts a session only if its brief says it may, and how many. Each one lands in the owner's list of chats and costs a chat's start-up.
 - **An agent won't think of it, and the tool is hidden from it until asked for.** So a brief that wants a session says so and points here.
 
-**Starting one, in Claude's desktop app** (an agent a step down did it from these steps alone):
+**Starting one, in Claude's desktop app** (an agent a step down did it from these steps alone; where that tool isn't there: [which tool, by job](#which-tool-by-job)):
 1. Load the tool. It's `mcp__ccd_session__start_session`, listed as deferred: ask the tool search for `select:mcp__ccd_session__start_session`.
 2. Call it with all of these:
    - `initiation`: "user_asked". The tool's text says that means the person asked; your brief saying you may start one stands in for that. Not "offer", which stops and asks.
@@ -148,9 +148,30 @@ After a turn the project chat itself began (the working chat's first, or one a m
 - **It can stop for a yes.** A cloud chat has no bypass mode. The app-started one waited 17 minutes for the owner to allow its first session tool; the browser one, in auto mode, started its child without asking, and the child's message was what waited. A brief for a cloud chat that uses a session tool says so, and tells the owner to expect the prompt.
 - **So a cloud project chat pulls, it doesn't wait:** when the owner says "next", it reads the working chat's task note from git, or looks at the chat with `list_events`.
 
-So the shape as written here, with reports that come up by themselves, is for local chats in the desktop app. In the cloud it works with the project chat pulling.
+So the shape as written here, with reports that come up by themselves, is for local chats in the desktop app. In the cloud it works with the project chat pulling. Each job's tool in each, side by side: [which tool, by job](#which-tool-by-job).
 
 Where the tool has no sessions at all, the task note and the pasted line do the same job, with the owner as the one who starts each chat.
+
+## Which tool, by job
+Which chat tools a session has doesn't follow from its kind: a cloud chat started from the desktop app has some of the app's tools and a browser tab has none, and nothing at the start says which you are (the session start's Device line says the app, a terminal or the cloud, no more). So this goes by the job, not by the kind of session: **look for the first tool in the job's row, and if it isn't there, take the next.** Don't work out what kind of chat you're in first.
+
+| The job | The desktop app's tool | The cloud's own tool | With neither |
+|---|---|---|---|
+| Start a chat | `mcp__ccd_session__start_session` ([the steps](#a-session-instead-of-an-agent)) | `create_session`: starts it outright, on the model you name | The pasted line: the owner starts it ([the handoff skill](../handoff/SKILL.md#telling-the-owner)) |
+| Report up, from a chat another chat started | `mcp__ccd_session_mgmt__send_message`, `session_id` "parent" ([when, and when to skip it](#a-project-chat-over-working-chats)) | `send_message` with the parent's session id, which only the prompt can give you. It stopped for the person's yes, and hasn't been tried past that | Push the task note, and tell the owner in a line |
+| Hear back from a chat you started | Nothing to call: its last message's first 400 characters come up by themselves | Nothing comes. When the owner says "next": `list_events` or `get_session` with its id | Pull, and read its task note |
+| Rename this chat | `mcp__ccd_session_mgmt__set_session_title`, `session_id` "self" | `set_session_title` | Skip it |
+| Read a chat's size or last messages | `mcp__ccd_session_mgmt__get_usage` and `list_events`, with its id | `get_session` (no id: yourself) and `list_events` | The nudge is the only word on size |
+| Stop a chat you started | `mcp__ccd_session_mgmt__stop_session` | `interrupt_session` (listed, not tried) | Ask the owner |
+| Archive the step chats, at the owner's word | `mcp__ccd_session_mgmt__archive_session` | `archive_session` | The owner does it |
+
+- **Finding a tool.** The app's are listed as deferred: ask the tool search for `select:<the full name>`. The cloud's are all named `mcp__claude-code-remote__<name>` and are there from the start. A tool that isn't in either list isn't there: take the next column.
+- **A first "not found" in a cloud chat isn't a real no:** the app's tools join a few seconds after it starts. Look once more before moving along the row.
+- **A tool that's there can still stop for a yes.** A cloud chat has no bypass mode, so a brief that leans on a session tool there tells the owner to expect the prompt.
+- **The last column always works,** in any tool from any provider, because it's only git and the owner. So nothing above it is ever needed to finish a job: the tools save the owner a paste.
+- **A new kind of session** (the phone, a terminal, another provider's tool): list its chat tools once there (ask the tool search for "session"), try the safe ones, and add what you find as a column or a line here.
+
+AnIdeaLab tried the app's column in local chats on 8 Dec 2026, and the cloud's on 8 and 9 Dec, in the two tries in [the cloud block above](#a-project-chat-over-working-chats). A provider's tools move: when one in the table isn't there any more, take the next column, and change the table.
 
 ## Handing a piece over
 Two kinds of hand-off:
