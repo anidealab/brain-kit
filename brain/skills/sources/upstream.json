@@ -76,10 +76,10 @@
   },
   {
    "repo": "coreyhaines31/marketingskills",
-   "commit": "88c79f6528a9347420e57ceb1fff9a60de651768",
+   "commit": "31d0c089eb4b2ebe81f10bb006aa13fcb3a6009d",
    "copied": "19 Oct 2026",
    "lists": [
-    "skills/lists/sources.md"
+    "skills\\lists\\sources.md"
    ],
    "skills": {
     "marketingskills-copywriting": "skills/copywriting",

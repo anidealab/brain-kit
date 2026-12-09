@@ -40,7 +40,7 @@ From [anthropics/skills](https://github.com/anthropics/skills), commit `c82f95b`
 - [webapp-testing](../webapp-testing/SKILL.md)
 
 ## coreyhaines31/marketingskills
-From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), commit `88c79f6`, copied 19 Oct 2026. Licence: MIT.
+From [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills), commit `31d0c08`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [marketingskills-copywriting](../marketingskills-copywriting/SKILL.md)
 - [marketingskills-customer-research](../marketingskills-customer-research/SKILL.md)
