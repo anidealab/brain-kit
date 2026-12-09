@@ -78,6 +78,18 @@ python3 skills/file-intake/chats.py <export .zip, folder or conversations.json>.
 ```
 It writes one Markdown file per chat under `ChatGPT/` or `Claude/`, named by the chat's date and title, with who said what ("You" is the export's owner, "Assistant" the AI), and changes nothing in the export. Then survey that folder (and the export's own folder, for anything else in it). Gemini's comes through Google Takeout as HTML pages, which the survey and `convert` read as they are. Plain Python 3, nothing to install.
 
+## Phone exports
+A phone comes in as exports: its text sits in formats the survey can't read or split. Turn them into Markdown first:
+```
+python3 skills/file-intake/exports.py <export .zip, folder or file>... --out <folder in the work area>
+```
+- **WhatsApp:** in a chat, Export chat (iPhone: the contact's name, then Export Chat; Android: the menu, More, Export chat), without media unless the photos matter. A zip holding `_chat.txt` (iPhone) or `WhatsApp Chat with <name>.txt` (Android). One file per chat under `WhatsApp/`, by day, with who said what and the attachments listed, not read. Day/month or month/day is worked out from the dates, and marked a guess when no day is past the 12th. WhatsApp doesn't say which person is the export's owner.
+- **Google Takeout** (takeout.google.com, pick Keep, Calendar, Contacts and Tasks): Keep's notes to `Google/Keep/` (one per note; notes in the bin skipped), each calendar to `Google/Calendar/` (events by date, repeats noted), each address book to `Contacts/`, and Tasks to `Google/Tasks.md`. Gmail's `.mbox`, Drive and Photos are left for the survey, which reads the documents and lists the photos.
+- **Apple's copy of your data** (privacy.apple.com, Request a copy of your data, then iCloud Notes, Contacts, Calendars and Reminders; it comes as zips per service, some holding more zips, in a few days): notes to `Apple/Notes/<folder>/`, calendars and reminders to `Apple/Calendar/`, contacts to `Contacts/`. iCloud Drive and Photos are left for the survey.
+- **Loose files a phone shares:** a contact (`.vcf`) to `Contacts/`, an event or a calendar (`.ics`) to `Calendar/`.
+
+It reads zips where they are, changes nothing in the export, and prints only what it found, wrote and left, never a message's text. Then survey the output folder, and the export's own folder for what was left. Plain Python 3, nothing to install. **Unconfirmed:** tried on made-up exports, not yet on a real one. Apple's Notes layout isn't documented anywhere the agent found (users report zips per service, folders kept, notes plain without formatting), so it takes any text or HTML file in a folder named like Notes in an Apple copy, and a note's date is the file's date in the export, which may be the copy's date.
+
 ## Splitting
 Write `split.txt` in the work folder, one line per rule, and run `split`:
 ```
@@ -100,7 +112,7 @@ A brief is a hand-off with `kind: brief`, in the [handoff skill's](../handoff/SK
 - **The rules that keep it accurate:**
   - Write only what a file says. Date every fact and name the file it came from, by its file name, in the note: `check` looks for the name. Mark anything you worked out as a guess.
   - A note says what's known, not everything in the file: the figures, dates, names, terms and decisions someone would need next year, and where the file is for the rest.
-  - Where two files disagree, take the newest as true and say what the older one said.
+  - Where two files disagree, take the newest as true and say what the older one said. Where a file disagrees with a note already in the brain, say both, with their dates, and put it in the report's questions: don't overwrite what the owner told the brain with what an old file says.
   - Never copy a password, PIN, key or card number into a note: say which file holds it (the core's secrets gate).
   - Something a document shows the owner decided is written as what the document shows, with its date and file, never as a new decision of theirs (the core's "the owner's voice").
   - In chats with an AI assistant, keep the owner's words and decisions apart from the assistant's advice: "the assistant advised…", with the chat's name and date. That advice is history, not the answer (the core's "judgements age"), and something the assistant made is a loose sign of what the owner liked, often a colour, a feel or how it works rather than the design: never a template.
@@ -108,11 +120,11 @@ A brief is a hand-off with `kind: brief`, in the [handoff skill's](../handoff/SK
 - **Before you commit,** run `library.py build`, `library.py check` and `check_links.py`, and fix what they say about your own notes.
 - **Record every file** in `outcomes-<subject>.txt` in the work folder, one tab-separated line each: its id, then `note` and the note's path in the brain, or `listed` and the note that lists it (photos, media, old formats, a scan you couldn't read, a file that holds only passwords or codes), or `skipped` and why. Exact copies aren't on your list: the survey dropped them, and `files.txt` says which file each copies. A file on the list that turns out to belong to another subject is still yours to record: note what it says in your folder's `README.md`, and name it under "what crosses" in the report.
 - **Commit only your own paths,** in small commits as you go, and push. `library.py build` also rewrites the shelves' indexes outside your folder: leave those uncommitted, and the coordinator commits them.
-- **The report:** what the subject is and where it stands, in a short paragraph; the notes written; then four lists, each line naming its file: **people** (name, who they are, contact details), **dates and deadlines** still ahead, **what crosses** into other subjects (a person, a place, money, a dependency), and **questions for the owner** (what a file didn't settle, what looked wrong, what you couldn't read).
+- **The report:** what the subject is and where it stands, in a short paragraph; the notes written; then four lists, each line naming its file: **people** (name, who they are, contact details), **dates and deadlines** still ahead, **what crosses** into other subjects (a person, a place, money, a dependency), and **questions for the owner** (what a file didn't settle, what looked wrong, what you couldn't read, where a file and the brain disagree).
 
 ## The links agent's brief
 - **Its reading:** the subject agents' reports, and each subject's `README.md`. Not the files, and not the other notes unless a report points at one.
-- **Its job:** find what crosses between subjects and say where each link belongs: the same person, company or place in two subjects; money moving from one to another; one subject's date that another depends on; two subjects that state the same fact differently, with which file is newer; and the same question asked twice.
+- **Its job:** find what crosses between subjects, and between them and what the brain already holds (the people shelf's index, the projects' cards), and say where each link belongs: the same person, company or place in two subjects; money moving from one to another; one subject's date that another depends on; two subjects that state the same fact differently, with which file is newer; and the same question asked twice.
 - **It doesn't edit.** It reports a list the coordinator can act on line by line: the two notes, the link or fix to make (a link goes in both notes), and the files or report lines it rests on. Then the people who appear in more than one subject, merged, one line each for the people shelf, and the questions for the owner, merged. Where two subjects disagree and no dated file settles it, it says so: both become a guess, and it's a question for the owner.
 - **Every subject needs a report for it to read,** the coordinator's own included: a subject the coordinator sorted itself gets the same short report, with the same four lists, or its side of every link is thin. Reports are tagged with their subject.
 

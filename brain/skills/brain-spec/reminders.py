@@ -7,7 +7,8 @@ tells them, and they decide whether to run it. Each reminder is a row in the
 table in knowledge/systems/routines.md whose Kind is "Reminder":
 - its When cell gives a weekday and a time in the owner's time zone, like "Saturdays 05:00",
   or the first of a weekday in each month, like "First Saturday of each month, 06:00" (for
-  the monthly deep audit), and can add "from 24 Oct 2026" for the first time it's due;
+  the monthly deep audit), or only in some months, like "First Saturday of June and
+  December, 06:00", and can add "from 24 Oct 2026" for the first time it's due;
 - its Log cell links to a note with one heading per run (or skipped week), newest
   first, starting "## <day> <month> <year>", like the audit log.
 
@@ -33,6 +34,9 @@ whether AnIdeaLab has sent an update or a message to every brain, and prints onl
 so a day with neither costs the session nothing.
 It first brings this copy of the brain up to date with main, a fast-forward only (session_pull.py),
 and says so in a line when it pulled or couldn't.
+A row whose Kind is "Nudge" is a line the owner asked to be told, not work to run: its When can be
+daily, like "Daily 06:00", and it's printed apart from the reminders, once a day until its log
+has a heading for that day in the owner's time zone.
 It starts with one line saying which computer the session is on, from devices.py, then one saying who
 the owner is and what time it is where they live, from the core's first line ("<Name>'s second brain"),
 their note in knowledge/people/ and the time zone, so every session knows both without being told again.
@@ -56,6 +60,9 @@ DATE = r"(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})"
 HEADING = re.compile(r"^##\s+" + DATE, re.M)
 WHEN = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\s+(\d{1,2}):(\d{2})", re.I)
 MONTHLY = re.compile(r"\bfirst\s+(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b.*?(\d{1,2}):(\d{2})", re.I)
+DAILY = re.compile(r"\b(?:daily|every\s+day)\b.*?(\d{1,2}):(\d{2})", re.I)
+MONTH_NAMES = re.compile(r"\b(january|february|march|april|may|june|july|august|september|october|november|december)\b", re.I)
+MONTHS_PART = re.compile(r"\bfirst\s+[a-z]+\s+of\s+(.*?)\d{1,2}:\d{2}", re.I)  # "of June and December, 07:00"
 FROM = re.compile(r"\bfrom\s+" + DATE, re.I)
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s#]*)[^)]*\)")
 # The owner's time zone: a name from the time zone database (Area/City, like Pacific/Auckland), or UTC.
@@ -138,11 +145,25 @@ def latest_due(now, weekday, hour, minute):
     return owner_to_utc(due)
 
 
-def latest_due_monthly(now, weekday, hour, minute):
-    """The latest time at or before now when the owner's clocks show the first of that weekday in a month, in UTC."""
+def latest_due_daily(now, hour, minute):
+    """The latest time at or before now when the owner's clocks show that time, in UTC."""
+    local = owner_wall(now)
+    due = local.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if due > local:
+        due -= timedelta(days=1)
+    return owner_to_utc(due)
+
+
+def latest_due_monthly(now, weekday, hour, minute, months=None):
+    """The latest time at or before now when the owner's clocks show the first of that weekday in a month (only the
+    given months, 1 to 12, when there are some), in UTC."""
     local = owner_wall(now)
     year, month = local.year, local.month
-    for _ in range(2):
+    due = None
+    for _ in range(14):
+        if months and month not in months:
+            year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+            continue
         first = date(year, month, 1)
         day = first + timedelta(days=(weekday - first.weekday()) % 7)
         due = datetime(day.year, day.month, day.day, hour, minute)
@@ -189,25 +210,30 @@ def read_reminders():
             if None not in found.values():
                 cols = found
             continue
-        if len(cells) <= max(cols.values()) or plain(cells[cols["kind"]]).lower() != "reminder":
+        if len(cells) <= max(cols.values()) or plain(cells[cols["kind"]]).lower() not in ("reminder", "nudge"):
             continue
         name = plain(cells[cols["routine"]])
         monthly = MONTHLY.search(cells[cols["when"]])
-        when = monthly or WHEN.search(cells[cols["when"]])
+        daily = None if monthly else DAILY.search(cells[cols["when"]])
+        when = monthly or daily or WHEN.search(cells[cols["when"]])
         start = FROM.search(cells[cols["when"]])
         log = LINK.search(cells[cols["log"]])
         if not when or not log or not log.group(2):
             problems.append(f'in knowledge/systems/routines.md, the reminder row "{name}" needs a weekday and time in When '
-                            '(like "Saturdays 05:00") and a link to its log in Log. Fix the row.')
+                            '(like "Saturdays 05:00", or "Daily 06:00") and a link to its log in Log. Fix the row.')
             continue
         rows.append({
             "name": name,
             "owner": plain(cells[cols["owner"]]),
             "what": plain(cells[cols["what"]]),
             "monthly": bool(monthly),
-            "weekday": DAYS.index(when.group(1).lower()[:3]),
-            "hour": int(when.group(2)),
-            "minute": int(when.group(3)),
+            "nudge": plain(cells[cols["kind"]]).lower() == "nudge",
+            "months": {MONTHS.index(m.lower()[:3]) + 1 for m in MONTH_NAMES.findall(MONTHS_PART.search(cells[cols["when"]]).group(1))}
+                      if monthly and MONTHS_PART.search(cells[cols["when"]]) else None,
+            "daily": bool(daily),
+            "weekday": None if daily else DAYS.index(when.group(1).lower()[:3]),
+            "hour": int(when.group(1 if daily else 2)),
+            "minute": int(when.group(2 if daily else 3)),
             "start": to_date(*start.groups()) if start else None,
             "log": os.path.normpath(os.path.join(ROUTINES_DIR, log.group(2))),
         })
@@ -265,19 +291,27 @@ def main(argv):
     if who:
         print(who)
     rows, problems = read_reminders()
-    due_lines, due_rows = [], []
+    due_lines, due_rows, nudge_lines = [], [], []
     zone = f"{ZONE_NAME} time" if ZONE is not None else "this computer's time"
     for r in rows:
-        due = (latest_due_monthly if r["monthly"] else latest_due)(now, r["weekday"], r["hour"], r["minute"])
+        if r["daily"]:
+            due = latest_due_daily(now, r["hour"], r["minute"])
+        else:
+            due = (latest_due_monthly(now, r["weekday"], r["hour"], r["minute"], r["months"]) if r["monthly"]
+                   else latest_due(now, r["weekday"], r["hour"], r["minute"]))
         local = owner_wall(due)
         if r["start"] is not None and local.date() < r["start"]:
             continue
         last = last_logged(r["log"], now.date())
-        if last is not None and last >= due.date():
+        # A nudge's log is dated in the owner's time, so one told on their evening doesn't hide the next morning's.
+        if last is not None and last >= (local.date() if r["nudge"] else due.date()):
             continue
         log = os.path.relpath(r["log"], ROOT).replace(os.sep, "/")
         newest = "it has no entries yet" if last is None else (
             f"its newest entry is dated {last.day} {last:%b %Y}")
+        if r["nudge"]:
+            nudge_lines.append(f"- {r['name']} ({r['owner']}): {r['what']} Log: {log}.")
+            continue
         due_rows.append(r)
         due_lines.append(
             f"- {r['name']} ({r['owner']}): due {local:%A} {local.day} {local:%b %Y}, {local:%H:%M} {zone} "
@@ -304,6 +338,15 @@ def main(argv):
                 "and that \"not now\" is fine. Example: \"Your weekly tidy-up is due: it keeps answers sharp, handy if "
                 "things have felt a bit off. Want me to run it, or leave it for now?\""
             )
+    if nudge_lines:
+        print(
+            "Nudges for the owner, from knowledge/systems/routines.md: a line they asked to be told once a day, "
+            "not a job to run.\n" + "\n".join(nudge_lines) + "\n"
+            "In your first reply, give the owner each one in a line, in its words, and carry on with what they "
+            "asked. Then add a heading dated today in their time zone (not UTC) to its log, like "
+            "\"## 27 Nov 2026: told\", and commit it, so the nudge shows once a day. Ignore this if the owner "
+            "didn't start this session, or if, after you pull, the log already has a heading dated today there."
+        )
     if rows and ZONE is None:
         problems.append(
             ("the owner's time zone isn't set" if ZONE_NAME is None else
