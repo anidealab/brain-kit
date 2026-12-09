@@ -92,16 +92,16 @@
   },
   {
    "repo": "kepano/obsidian-skills",
-   "commit": "3ccff5338ea700537839b21900aa5358a0402c98",
+   "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
    "copied": "19 Oct 2026",
    "lists": [
     "skills/lists/sources.md"
    ],
    "skills": {
-    "obsidian-bases": "skills/obsidian-bases",
-    "obsidian-defuddle": "skills/defuddle",
-    "obsidian-json-canvas": "skills/json-canvas",
-    "obsidian-markdown": "skills/obsidian-markdown"
+    "obsidian-bases": "plugins/obsidian/skills/obsidian-bases",
+    "obsidian-defuddle": "plugins/obsidian/skills/defuddle",
+    "obsidian-json-canvas": "plugins/obsidian/skills/json-canvas",
+    "obsidian-markdown": "plugins/obsidian/skills/obsidian-markdown"
    },
    "not_found": []
   },

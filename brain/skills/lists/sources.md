@@ -83,7 +83,7 @@ From [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), co
 - [vercel-web-design-guidelines](../vercel-web-design-guidelines/SKILL.md)
 
 ## kepano/obsidian-skills
-From [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), commit `3ccff53`, copied 19 Oct 2026. Licence: MIT.
+From [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), commit `9c9560a`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 
 - [obsidian-bases](../obsidian-bases/SKILL.md)
 - [obsidian-defuddle](../obsidian-defuddle/SKILL.md)
