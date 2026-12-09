@@ -64,6 +64,6 @@ Ways to keep a job smaller, worth telling the owner when they fit:
 ## After a job
 When the job is finished and a next one follows from it (a task on the shelf, or one you'd suggest), say so in a line and give that task's path as the line to paste into a new chat, the same as at a hand-off. The best next job, not a menu. When you give the line, here or at a hand-off, rename this chat to what it really did ([how](../handoff/SKILL.md#telling-the-owner)).
 
-If it turned out much bigger or smaller than you said, add a dated line to [job sizes](../../knowledge/areas/the-brain/job-sizes.md): the job, the size you gave, what it really was, and why. Read its newest lines before sizing a job, so the sizes get closer to the truth for this owner.
+If it turned out much bigger or smaller than you said, add a dated line to [job sizes](../../knowledge/areas/the-brain/job-sizes.md): the job, the size you gave, what it really was, and why. Read its newest lines before sizing a job, so the sizes get closer to the truth for this owner. It keeps the newest five; older ones move to [job-sizes-older](../../knowledge/areas/the-brain/job-sizes-older.md).
 
 Beyond guide mode, nothing is restricted: the gates in the core are all the rules there are, and an agent's own judgement does the rest.
