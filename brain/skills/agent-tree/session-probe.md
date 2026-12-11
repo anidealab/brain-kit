@@ -4,7 +4,7 @@ For any session to run, wherever it was started: the desktop app, a browser tab,
 
 The person starts it by pasting this file's path into a new chat with a few words on where they are, for example: `skills/agent-tree/session-probe.md run this probe; I'm in a browser tab with the desktop app closed`. Their words go in the report as they said them. No plan and no questions first: this note is the plan.
 
-Why: the tools differ by where a session runs, the docs don't list them, and a session can't see another kind's tools. So each kind is tried once and written down ([the agent tree](SKILL.md#a-project-chat-over-working-chats) says what's known so far).
+Why: the tools differ by where a session runs, the docs don't list them, and a session can't see another kind's tools. So each kind is tried once and written down ([the agent tree](sessions.md#a-project-chat-over-working-chats) says what's known so far).
 
 ## 1. What kind of session
 - What the session-start hook printed at the top of the chat, word for word.
