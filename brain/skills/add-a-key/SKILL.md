@@ -21,6 +21,17 @@ Fill `<brain's folder>` from [the PC's note](../../knowledge/systems/my-pc.md), 
 - **Not through the PC runner:** the sign-ins and the key's page need the owner's browser, and a job can't read what they type.
 - Then add the key's row to the keys table in [keys and accounts](../../knowledge/systems/keys-and-accounts.md#keys): the service, its secret name, whose account, what it's been tested to do with the date, and what it's for, never the value; and a check for it in [key-checks.json](key-checks.json) (below). Jobs that run through GitHub Actions, the PC runner's included, can use it from then on.
 
+## A Google Cloud API key
+A Google API key (Maps, Map Tiles, YouTube and the like) needs no paste: gcloud makes it. [gcloud-api-key.ps1](gcloud-api-key.ps1), beside this skill, turns the API on in a project, makes a key limited to that API (or reuses one with the same name), puts it in this brain's GitHub secrets, and with `-OnPc` in a user environment variable on the PC too (for a program there, like Blender, that reads it), then checks it once, never showing it. Give the owner:
+```
+powershell -ExecutionPolicy Bypass -File "<brain's folder>\<repo name>\skills\add-a-key\gcloud-api-key.ps1" -Project my-project-123 -Service tile.googleapis.com -Name "Map Tiles" -Secret GOOGLE_MAP_TILES_KEY -OnPc -Check "https://tile.googleapis.com/v1/3dtiles/root.json?key={KEY}"
+```
+- **The first time** it installs gcloud and signs it in, in the browser, with the Google account that owns the project. After that a PC runner job can run the same command, since nothing is typed.
+- **The project needs billing linked;** if it hasn't, the script prints the page that links it and stops. Linking a card is the owner's, as spending is. If their billing account is on another Google account, they add the signed-in account to it as **Billing Account User** (Billing, the account, Account management, Add principal), and the agent links it with `gcloud billing projects link <project> --billing-account=<id>`; **Billing Account Costs Manager** as well lets the agent set a budget alert (`gcloud billing budgets create`).
+- **Google won't add a project Owner by command** when the project has no organisation (`SOLO_MUST_INVITE_OWNERS`): the owner invites the other account on the console's IAM page, and accepts the email.
+- `-Check` is a URL with `{KEY}` where the key goes that answers 200; leave it out where each call costs (Map Tiles' root requests come from a monthly free allowance), and give such a key a `skip` line in key-checks.json saying why.
+- In a job, put a name with `$` in it in single quotes: in double quotes PowerShell reads `$9` as a variable and drops it.
+
 ## Any other key, the same way
 When a key doesn't go in this brain's GitHub secrets, or needs more than one page (a GitHub token with a pre-filled page, a site host's key), write a short script that does everything except what only a person can do, in this order:
 1. **Install what it needs** if it's missing (`winget install -e --id GitHub.cli` and the like), and sign in to the service the first time, with its own tool's browser sign-in.
