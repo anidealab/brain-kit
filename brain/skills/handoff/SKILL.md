@@ -98,7 +98,7 @@ A task whose read is too big clouds every agent that starts from it, and what it
 1. **Hand it to an agent** with a brief (noisy reading, a clear job: [the agent tree](../agent-tree/SKILL.md)). It tidies the task note and the brain notes it links, never copied skills:
    - **Contradictions settled:** the owner's newest decision stands; an earlier agent's advice or design is its date's thinking (the core's "Judgements age"). One it can't settle goes in its report as a question.
    - **Finished work and old Progress moved** to the task's history note, leaving a line and a link; two reports on one subject merged to one, or the older marked superseded.
-   - **The owner's quotes cut** to a few words and a link to the decision note that holds them word for word. A quote stays where its wording is the rule itself. Words of theirs found nowhere but the task note go to a decision note first, then get trimmed.
+   - **The owner's quotes cut** to a few words and a link to the decision note that holds them. A quote stays where its wording is the rule itself. Words of theirs found nowhere but the task note go to a decision note first, then get trimmed.
    - **It reads through:** the status rewritten short, nothing said twice.
 2. **Put its questions to the owner** in one message, each with a suggested answer, and save their answers. Building waits for them.
 3. **Then the job,** from the tidied note. In the report or the Progress line: the read's count before and after.

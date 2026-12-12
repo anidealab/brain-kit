@@ -729,7 +729,7 @@ MAX_PROGRESS = 10        # Progress lines before all but the last KEEP_PROGRESS 
 KEEP_PROGRESS = 5        # moving at 10 down to 5 means a move every few stages, not every chat
 BIG_IDEA = 2 * 1024      # a graduated idea past this is still a full plan
 BIG_LOG = 10 * 1024      # a log or a running answers.md past this sheds its old entries to history
-BIG_DECISION = 10 * 1024  # a decision note past this is carrying the work's log, which the deep audit then has to read
+BIG_DECISION = 6 * 1024  # a decision note past this carries the work's log or long dictation, which the deep audit then has to read
 STATUS_PARTS = ("Where it stands", "Next", "Waiting on", "Where everything is")
 # Not .html (a page for the owner is an HTML file) or .ps1 (a command for the owner to paste)
 CODE = {".py", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".css", ".sql", ".sh", ".bat", ".php", ".rb",
@@ -774,6 +774,7 @@ def slipped(lib, since, finished=()):
     `finished` is the rel paths of tasks finished since `since` (from audit())."""
     today = date.today()
     big, answers, bulky, decided, watch, clash, cites, graduated, dated, stray = ([] for _ in range(10))
+    retired = {}  # superseded decisions still on a live shelf, by folder
     current = {}
     texts = {}
     checked = set()
@@ -810,6 +811,8 @@ def slipped(lib, since, finished=()):
         in_history = "history" in rel.split("/")[:-1]
         if top == "ideas" and card.get("status") == "graduated" and size > BIG_IDEA and not in_history:
             graduated.append(f"{rel}: {kb(size)}")  # graduated counts as finished, but an old plan still reads as current
+        if top == "decisions" and card.get("status") == "superseded" and not in_history and name != "README.md":
+            retired[os.path.dirname(rel) + "/"] = retired.get(os.path.dirname(rel) + "/", 0) + 1
         if not live(lib, path, card):
             continue
         # Status stacked or swollen
@@ -899,7 +902,9 @@ def slipped(lib, since, finished=()):
     return [
         ("Status swollen or stacked", f"rewrite the status in place; move research out to its own note; past {MAX_PROGRESS} Progress lines, first put what's still true in them into the status, Watch-outs or Decisions, then move all but the last {KEEP_PROGRESS} to the project's history/ with a pointer line at the top of Progress", big),
         ("Logs and answers.md past 10 KB", "move old or replaced entries to the shelf's history/, saying where", answers),
-        ("Decision notes past 10 KB", "keep the decision and every word of the owner's; move the agents' working notes to the project's shelf, linked", bulky),
+        ("Decision notes past 6 KB", "a few a week: move the agents' working notes to the project's shelf, linked; clean the owner's quotes, the raw to history/words-YYYY-MM.md", bulky),
+        ("Superseded decisions on live shelves", "move them to the folder's history/ with move.py and reword live links; merge a chain or two into one current note",
+         [f"{d}: {n} superseded" for d, n in sorted(retired.items())]),
         ("The owner's answers left in tasks", "move each to the project's decisions answers.md (or a note of its own), and link it from the task", decided),
         ("Watch-outs in tasks finished since then", "a lesson about a kind of job goes to that skill's LESSONS.md; the rest stays", watch),
         ("Current decisions that say they replace another current one", f"mark the older superseded or partly-superseded and fix what cites it; a pair that's only a reference goes in {CHECKED_LINKS}", clash),

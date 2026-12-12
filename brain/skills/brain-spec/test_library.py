@@ -268,7 +268,8 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual(lists["Watch-outs in tasks finished since then"], ["knowledge/tasks/old-job.md: 2 watch-outs"])
         self.assertEqual(lists["Current decisions that say they replace another current one"],
                          ["knowledge/decisions/2026-10-18-newer.md -> knowledge/decisions/2026-10-17-older.md"])
-        self.assertEqual(lists["Decision notes past 10 KB"], ["knowledge/decisions/2026-10-19-long-one.md: 13 KB"])
+        self.assertEqual(lists["Decision notes past 6 KB"], ["knowledge/decisions/2026-10-19-long-one.md: 13 KB"])
+        self.assertEqual(lists["Superseded decisions on live shelves"], ["knowledge/decisions/: 1 superseded"])
         self.assertEqual(lists["Notes citing a superseded decision"],
                          ["knowledge/areas/money.md cites knowledge/decisions/2026-10-01-gone.md"])
         self.assertEqual(lists["Graduated ideas still a full plan"], ["knowledge/ideas/shop.md: 3 KB"])
