@@ -157,6 +157,7 @@ def check(brain):
     links = run(sys.executable, "skills/brain-spec/check_links.py", cwd=brain, check=False)
     tests = run(sys.executable, "skills/brain-spec/test_library.py", cwd=brain, check=False)
     skill_tests = run(sys.executable, "skills/brain-spec/test_skill_updates.py", cwd=brain, check=False)
+    update_tests = run(sys.executable, "skills/brain-spec/test_brain_update.py", cwd=brain, check=False)
     # A copied skill its source took away, that the owner hasn't frozen, mustn't go out unnoticed. Offline: it reads
     # what skills/sources/upstream.json's map already knows (its "not_found") and the frozen marks in sources.md.
     gone = run(sys.executable, "skills/brain-spec/skill_updates.py", "check", "--offline", cwd=brain, check=False)
@@ -169,6 +170,8 @@ def check(brain):
         problems.append("library tests:\n" + tests.stdout + tests.stderr)
     if skill_tests.returncode:
         problems.append("skill_updates tests:\n" + skill_tests.stdout + skill_tests.stderr)
+    if update_tests.returncode:
+        problems.append("brain_update tests:\n" + update_tests.stdout + update_tests.stderr)
     if gone.returncode:
         problems.append("a copied skill is gone at its source, and nobody has said what to do with it: delete it, replace "
                         "it with what the source has now, or keep it frozen (`skill_updates.py freeze <name>`), then run "
