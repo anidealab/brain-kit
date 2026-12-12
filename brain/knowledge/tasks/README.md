@@ -69,6 +69,7 @@ Agents tend to make a new note for a job the shelf already holds, or one close t
    - **Another chat holds it:** add a Progress line, or take your part as a piece with a note of its own that the holder lists under Next (two chats, one note, below).
    - **The owner holds it:** add what's new to it.
    - **Finished in the last two weeks, and your job carries it on:** reopen it (`status: doing`, a Progress line) rather than start again.
+   - **Whichever it is, check its size** (`python3 skills/brain-audit/read_load.py <the task>`): a note past 14 KB, or a read past 40,000 words with the notes it links, gets tidied first ([tidy first](../../skills/handoff/SKILL.md#tidy-first)).
 3. **If none fits,** make the new note, and link the close ones under Where everything is, with why it's separate.
 
 Tell the owner in a line which task the job went into, or that it's new.
