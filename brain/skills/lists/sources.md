@@ -89,6 +89,11 @@ From [pbakaus/impeccable](https://github.com/pbakaus/impeccable), commit `c5e50d
 
 - [impeccable](../impeccable/SKILL.md)
 
+## Square-Zero-Labs/video-prompting-skill
+From [Square-Zero-Labs/video-prompting-skill](https://github.com/Square-Zero-Labs/video-prompting-skill), commit `79ecf65`, copied 12 Dec 2026. Licence: Apache 2.0. Only its `video-prompting/` folder; the repo's dev container isn't copied.
+
+- [squarezero-video-prompting](../squarezero-video-prompting/SKILL.md)
+
 ## vercel-labs/agent-skills
 From [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), commit `5a37a63`, copied 19 Oct 2026, updated 9 Dec 2026. Licence: MIT.
 

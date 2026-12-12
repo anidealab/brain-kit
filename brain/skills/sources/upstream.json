@@ -1,5 +1,5 @@
 {
- "made": "2026-12-09",
+ "made": "2026-12-12",
  "how": "python3 skills/brain-spec/skill_updates.py map",
  "sources": [
   {
@@ -11,6 +11,18 @@
    ],
    "skills": {
     "taste-skill": "skills/taste-skill"
+   },
+   "not_found": []
+  },
+  {
+   "repo": "Square-Zero-Labs/video-prompting-skill",
+   "commit": "79ecf65e696733670850cc3fe15e0c844e47bdeb",
+   "copied": "12 Dec 2026",
+   "lists": [
+    "skills/lists/sources.md"
+   ],
+   "skills": {
+    "squarezero-video-prompting": "video-prompting"
    },
    "not_found": []
   },

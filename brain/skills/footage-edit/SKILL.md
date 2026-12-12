@@ -4,7 +4,7 @@ description: "Turn real clips (drone, action cam, phone) into a finished edit wi
 ---
 
 # Footage edits: real clips to a finished edit
-Raw clips go in; a finished edit comes out. [make_edit.py](make_edit.py) does the whole job from one folder of clips and one small options file, so a job can be run again, changed and run again. Titles, motion graphics and [video made from code](../hyperframes/SKILL.md) are another kind of job: this skill cuts real footage.
+Raw clips go in; a finished edit comes out. [make_edit.py](make_edit.py) does the whole job from one folder of clips and one small options file, so a job can be run again, changed and run again. Titles, motion graphics and [video made from code](../hyperframes/SKILL.md) are another kind of job: this skill cuts real footage. So is making a clip with an AI video model ([fal](../fal/SKILL.md), its prompt written by [squarezero-video-prompting](../squarezero-video-prompting/SKILL.md)), though once made, such clips cut like any other.
 
 ## Where it runs, and what it needs
 - **Where:** wherever the footage and FFmpeg are, which is the owner's computer. A session already on that computer runs it there; from a cloud session it's a job through the runner ([my-pc](../my-pc/SKILL.md), or the my-mac skill on a Mac), with `checkout` on so the job has these scripts, started with `Set-Location $env:GITHUB_WORKSPACE`, and `python`, not `python3`, on a PC. Attach what you need to look at (the stills, a contact sheet of the edit) as the run's `artifact`. Footage and finished files stay on the computer, never in the repo.
