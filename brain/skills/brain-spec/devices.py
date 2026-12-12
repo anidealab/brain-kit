@@ -30,6 +30,9 @@ its answer in a second or two instead of a minute, and a row whose runner is gon
 Where GitHub won't list them (a job's token, or a cloud session, whose proxy refuses the call),
 it pings as before, unless nothing points to a computer at all: no row in devices.md with a runner,
 and no installer's commit in git log. Then it says none is set up, at once. --ping pings anyway.
+There, a computer that doesn't answer may be off or may never have been set up, and the check
+says plainly that it can't tell which: it gives the last time that runner answered a ping (past
+runs are readable where the runner list isn't) and how to make sure.
 
 A runner that works but has no row (the owner ran an install command and no session recorded it)
 would otherwise look like no runner at all. So "status" also pings the kit's own labels, my-pc and
@@ -365,6 +368,20 @@ def registered(gh):
     return out
 
 
+def last_answer(gh, label, before):
+    """Where GitHub won't list the runners: when this label last answered a ping, from the workflow's past
+    runs (which a cloud session can read), so a runner that's set up but off doesn't read as never set up."""
+    try:
+        runs = gh.call("GET", f"actions/workflows/{WORKFLOW}/runs?status=success&per_page=100").get("workflow_runs", [])
+    except RuntimeError as e:
+        return f"(couldn't read its past pings either: {str(e)[:100]})"
+    for run in runs:  # newest first
+        created = when(run.get("created_at"))
+        if run.get("name") == PING_TITLE.format(label) and created and created < before:
+            return f"last answered a ping {created.strftime('%d %b %Y %H:%M')} UTC, so it's set up"
+    return "no answer to a ping in this brain's last 100 checks: off for a long while, or never set up"
+
+
 INSTALLER_COMMITS = ("runner is set up", "Added the Mac parts", "Setup report for AnIdeaLab")
 
 
@@ -459,7 +476,7 @@ def status(wait=60, ref="main", ping=False):
         time.sleep(5)
 
     lines = ["| Device | Runner | Now | What it reported |", "|---|---|---|---|"]
-    missing, clashes = [], []
+    missing, clashes, unsure = [], [], []
     for name, label in targets:
         run = found.get(label)
         if name is None:  # a runner with no row in devices.md
@@ -505,6 +522,9 @@ def status(wait=60, ref="main", ping=False):
                     gh.call("POST", f"actions/runs/{run['id']}/cancel")
                 except RuntimeError:
                     pass
+            if known is None and not running:
+                details = last_answer(gh, label, started)
+                unsure.append(label)
             if running:
                 title, since = running[0][1], running[0][2]
                 now = f"**on, busy**: running \"{title[:80]}\"" + (f" since {since[11:16]} UTC" if since else "")
@@ -526,6 +546,13 @@ def status(wait=60, ref="main", ping=False):
     out = f"Devices, {stamp} (from {NOTE_REL}):\n\n" + "\n".join(lines)
     if clashes:
         out += "\n\n" + "\n".join(clashes)
+    if unsure:
+        out += (f"\n\nGitHub wouldn't list this brain's runners from here (only the owner's own gh sign-in can read that list; "
+                f"a cloud session's and a job's GitHub access can't), so for {', '.join(unsure)} this check can't tell off or "
+                f"asleep from never set up or removed. Its last answer, in the table, says which is likelier: one that answered "
+                f"before is set up and off now. To be sure, look at the last job that ran on that runner (the repo's Actions "
+                f"page, or `gh run list --workflow pc-run.yml --limit 5`), or ask the owner to wake the computer and run this "
+                f"again. Don't tell the owner a computer isn't set up from this alone.")
     if missing:
         out += (f"\n\n{', '.join(missing)}: a runner with no row in {NOTE_REL}, so it was set up and never recorded. "
                 f"Add its row and its note's facts from what it reported (brain-spec, \"Devices\"), and bring the "

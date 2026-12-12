@@ -65,6 +65,8 @@ class LibraryTest(unittest.TestCase):
             "knowledge/ideas/no-card.md": "# No card here\n",
             "knowledge/ideas/odd.md": note("A strange status.", status="current"),
             "knowledge/people/notes.txt": "not a note, and its folder has no README\n",
+            "knowledge/ventures/bakery/media/photos/cake.jpg": "a folder of files needs no README\n",
+            "knowledge/ventures/lab/drafts/plan.md": note("A note, so its folder needs a README."),
             "skills/README.md": "# Skills\n## The main ones\n- [brain-spec](brain-spec/SKILL.md): the spec.\n"
                                 "## The lists by topic\n- [Work](lists/work.md): everything.\n",
             "skills/lists/work.md": "# Work\n## The brain's own\n- [brain-spec](../brain-spec/SKILL.md): the spec.\n"
@@ -84,6 +86,8 @@ class LibraryTest(unittest.TestCase):
                                      "[a decision](../../knowledge/decisions/2026-10-17-older.md)\n"
                                      "```\n[an example](LESSONS.md)\n```\n",
             "skills/other/LESSONS.md": "- **21 Oct 2026:** one.\n",
+            "skills/mine/SKILL.md": "---\nname: mine\ndescription: \"The owner's own.\"\nmetadata:\n  owner-made: true\n---\n"
+                                    "[a task](../../knowledge/tasks/send-pack.md)\n",
             "skills/long/SKILL.md": "# Long\n" + "A step.\n" * 520,
             "skills/copied/SKILL.md": "# Copied\nSee [LESSONS.md](LESSONS.md).\n## In this brain\n",
             "skills/copied/LESSONS.md": "- a lesson.\n" * 21,
@@ -144,12 +148,15 @@ class LibraryTest(unittest.TestCase):
     def test_check(self):
         problems = "\n".join(library.check(self.lib))
         self.assertIn("knowledge/people/: no README.md", problems)
+        self.assertIn("knowledge/ventures/lab/drafts/: no README.md", problems)
+        self.assertNotIn("bakery/media/", problems, "a folder holding only files needs no README")
         self.assertIn("knowledge/ideas/no-card.md: no card", problems)
         self.assertIn('knowledge/ideas/odd.md: status "current"', problems)
         self.assertIn('the tag "nowhere"', problems)
         self.assertIn('knowledge/tasks/bad-holder.md: holder "bob"', problems)
         self.assertIn("skills/other/SKILL.md: a skill links into the notes (../../knowledge/tasks/send-pack.md)", problems)
         self.assertNotIn("skills/brain-spec", problems)
+        self.assertNotIn("skills/mine/SKILL.md: a skill links", problems, "the owner's own skill, marked, may link notes")
         self.assertNotIn("2026-10-17-older.md)", problems)
         self.assertNotIn("bakery", problems)
         self.assertNotIn("money", problems)
@@ -169,7 +176,7 @@ class LibraryTest(unittest.TestCase):
             self.assertNotIn(fine, problems)
 
     def test_lessons(self):
-        self.assertEqual(library.own_skills(self.lib), ["brain-spec", "long", "other", "plain"], "every skill sources.md doesn't name")
+        self.assertEqual(library.own_skills(self.lib), ["brain-spec", "long", "mine", "other", "plain"], "every skill sources.md doesn't name")
         self.assertEqual(library.copied_skills(self.lib), {"copied", "tidy", "ghost"})
         self.assertEqual(library.lessons(self.lib), [  # every skill's, copied too
             "skills/brain-spec/LESSONS.md: 2 lessons (fold in)",

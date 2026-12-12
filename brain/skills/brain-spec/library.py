@@ -152,6 +152,17 @@ class Library:
         return sorted(os.path.join(shelf, d) for d in os.listdir(shelf)
                       if os.path.isdir(os.path.join(shelf, d)) and not d.startswith("."))
 
+    def files_only(self, folder):
+        """A folder of files inside a shelf (a project's media/ or data/): no note in it or below it,
+        so no index to give it a page and no README needed. A shelf itself always has one."""
+        if os.path.dirname(os.path.abspath(folder)) == self.know or os.path.abspath(folder) == self.know:
+            return False
+        for _, dirnames, files in os.walk(folder):
+            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            if any(f.endswith(".md") for f in files):
+                return False
+        return True
+
     def top(self, path):
         """The working shelf a path is on (tasks, decisions...), or "" for the library itself."""
         parts = os.path.relpath(path, self.know).replace(os.sep, "/").split("/")
@@ -235,7 +246,7 @@ def index_for(lib, shelf):
     for sub in lib.subshelves(shelf):
         readme = os.path.join(sub, "README.md")
         if not os.path.isfile(readme):
-            continue  # a folder of files inside a shelf: no page to link (check says "no README.md" for it)
+            continue  # a folder of files has no page to link; check flags a folder of notes with no README.md
         subs.append(line_for(lib, shelf, readme, read_card(readme) or {}, is_shelf=True))
     notes = [(n, read_card(n) or {}) for n in lib.notes_in(shelf)]
     live = [(n, c) for n, c in notes if c.get("status") not in FINISHED]
@@ -353,7 +364,8 @@ def check(lib):
     for shelf in lib.shelves():
         readme = os.path.join(shelf, "README.md")
         if not os.path.exists(readme):
-            problems.append(f"{lib.rel(shelf)}/: no README.md")
+            if not lib.files_only(shelf):
+                problems.append(f"{lib.rel(shelf)}/: no README.md")
             continue
         with open(readme, encoding="utf-8") as fh:
             text = fh.read()
@@ -429,15 +441,30 @@ def handoff_card(lib, rel, card):
     return out
 
 
+OWNER_MADE = re.compile(r"^\s+owner-made:\s*[\"']?(?:true|yes)[\"']?\s*$", re.I | re.M)
+
+
+def owner_made(folder):
+    """True for the owner's own skill, marked in its front matter's metadata with owner-made: "true". It's
+    never shared, so it may link the brain's notes, and check leaves those links alone."""
+    try:
+        with open(os.path.join(folder, "SKILL.md"), encoding="utf-8") as fh:
+            text = fh.read().replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError):
+        return False
+    m = re.match(r"---\n(.*?)\n---", text, re.S)
+    return bool(m and OWNER_MADE.search(m.group(1)))
+
+
 def skill_links(lib):
-    """Skills linking into knowledge/, apart from the machinery skills and cited decisions."""
+    """Skills linking into knowledge/, apart from the machinery skills, the owner's own marked as theirs, and cited decisions."""
     out = []
     skills = os.path.join(lib.root, "skills")
     if not os.path.isdir(skills):
         return out
     for dirpath, _, files in os.walk(skills):
         name = os.path.relpath(dirpath, skills).split(os.sep)[0]
-        if name in MACHINERY or name == ".":  # the skills list itself is the brain's own
+        if name in MACHINERY or name == "." or owner_made(os.path.join(skills, name)):  # the skills list itself is the brain's own
             continue
         for f in files:
             if not f.endswith(".md"):
@@ -455,7 +482,8 @@ def skill_links(lib):
                 inside = os.path.relpath(dest, lib.know)
                 if inside.startswith("..") or inside.startswith("decisions"):
                     continue
-                out.append(f"{lib.rel(path)}: a skill links into the notes ({target}); skills stay general")
+                out.append(f"{lib.rel(path)}: a skill links into the notes ({target}); skills stay general, so name the note "
+                           "in words (or, in the owner's own skill, mark it as theirs: the brain spec's \"A skill\")")
     return out
 
 
