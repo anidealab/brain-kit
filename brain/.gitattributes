@@ -1,0 +1,9 @@
+# Text files are saved to git with LF line endings, whatever a tool wrote, so a note an editor rewrites
+# with Windows line endings (CRLF) makes no commit. One did: Obsidian Git committed the rewritten notes
+# whole, the merge after it clashed, and the brain wouldn't pull or push until an agent reset it.
+# Files already saved with CRLF are left as they are. Pictures, video and other binary files are found
+# by their contents and never changed.
+* text=auto eol=lf
+# Windows batch files misread their labels with LF line endings, so they keep CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf

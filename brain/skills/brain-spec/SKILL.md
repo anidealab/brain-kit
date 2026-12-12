@@ -12,7 +12,7 @@ CLAUDE.md       the core: read by every agent, about a page
 skills/         the skills library: how to do things
 knowledge/      the knowledge library: what's true
 ```
-Beside them: `README.md` (the owner's front door), `.github/` (the Actions), `.obsidian/` (Obsidian's shared settings) and `.claude/` (Claude Code's own settings). Nothing else goes at the top level.
+Beside them: `README.md` (the owner's front door), `.github/` (the Actions), `.obsidian/` (Obsidian's shared settings), `.claude/` (Claude Code's own settings), `.gitignore` and `.gitattributes`, which saves text files to git with LF line endings whatever a tool wrote, so a note an editor rewrites with Windows line endings makes no commit for Obsidian Git to sync and clash on (files already saved with CRLF stay as they are). Nothing else goes at the top level.
 
 **Skill or knowledge?** Know-how that works for any project, the same from job to job, is a skill. How one project does things, and anything true about the owner, their projects, people, systems or decisions, is knowledge, kept with that project or on its shelf. So "how to run an ad campaign" is a skill, and "the shop's ads may spend $50 a week" is knowledge.
 
