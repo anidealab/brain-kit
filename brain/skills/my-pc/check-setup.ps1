@@ -286,7 +286,7 @@ if ($tree) {
     'skills/brain-spec/check_links.py' = 'the link checker'
     'skills/brain-spec/reminders.py' = 'the reminders script'
     'skills/guide-mode/SKILL.md' = 'guide mode'
-    'skills/find-skills/SKILL.md' = 'the way to find more skills'
+    'skills/copy-skills/SKILL.md' = 'the way to copy skills in'
     '.claude/settings.json' = "Claude Code's settings (it runs the reminders at the start of a session, and the hand-off nudge)"
     '.obsidian/graph.json' = "the map's colours by shelf"
     '.obsidian/plugins/obsidian-git/data.json' = "Obsidian Git's sync settings"

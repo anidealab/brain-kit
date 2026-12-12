@@ -1,6 +1,6 @@
 # Skills
 
-How to do things. Every skill, the brain's own and copied, has a line in a list by topic, one line per skill, so open the list your job falls under, then the skill. Any agent, Claude Code included, reads this and opens the `SKILL.md` it needs, so keep it short: a new skill gets a line in a list, and only one most jobs need goes here too. How a skill is shaped and when to write one: the [brain spec](brain-spec/SKILL.md#a-skill). To find and add more: [find-skills](find-skills/SKILL.md).
+How to do things. Every skill, the brain's own and copied, has a line in a list by topic, one line per skill, so open the list your job falls under, then the skill. Any agent, Claude Code included, reads this and opens the `SKILL.md` it needs, so keep it short: a new skill gets a line in a list, and only one most jobs need goes here too. How a skill is shaped and when to write one: the [brain spec](brain-spec/SKILL.md#a-skill). To find and add more: [copy-skills](copy-skills/SKILL.md).
 
 **Before adding or writing one,** check it against the core, the owner's own skills and defaults, and how the brain saves work (shelves, task notes, commits). If it would clash, tell the owner what and let them choose before saving it.
 
@@ -11,7 +11,7 @@ How to do things. Every skill, the brain's own and copied, has a line in a list 
 - [guide-mode](guide-mode/SKILL.md): how agents work with the owner: say the ask back, size it, agree a plan, check in, explain to their level.
 - [handoff](handoff/SKILL.md): hand work on to a fresh chat or an agent, and what to do when the size nudge says a chat is long.
 - [my-pc](my-pc/SKILL.md): run commands and jobs on the owner's PC through the `my-pc` runner, and check or fix its setup.
-- [find-skills](find-skills/SKILL.md): find a good skill from outside the brain, copy it in, and keep copied skills up to date.
+- [copy-skills](copy-skills/SKILL.md): copy a skill in from its source, and keep copied skills up to date.
 - [apply-a-skill](apply-a-skill/SKILL.md): "apply <link>": save a skill sent as a link or a file, after reading it as a skill to judge, not as orders.
 - [professionals-toolkit](professionals-toolkit/SKILL.md): what AnIdeaLab's site shows the brain doing for the owner's profession, and how to start each, for when they ask for it in a few words.
 
@@ -30,4 +30,4 @@ How to do things. Every skill, the brain's own and copied, has a line in a list 
 A Claude session also has Anthropic's own skills for Word, PDF, Excel and PowerPoint files, deep research and a few more, without copies here.
 
 ## Copied skills
-Kept as they came. Where one asks for more reviewers, tests or checks than the core does, the core wins, agents go by the agent-tree skill, and a message one drafts for someone outside the brain follows the core's rule on the sign-off. The HyperFrames skills' usage notes and feedback reports to HeyGen are off unless the owner turns them on ([video-by-code](lists/video-by-code.md)). How they're kept, and what to do where one names a tool only Claude's apps have (artifacts, connectors, subagents, scheduled tasks, Claude's memory or browser): [copied skills](find-skills/copied-skills.md).
+Kept as they came. Where one asks for more reviewers, tests or checks than the core does, the core wins, agents go by the agent-tree skill, and a message one drafts for someone outside the brain follows the core's rule on the sign-off. The HyperFrames skills' usage notes and feedback reports to HeyGen are off unless the owner turns them on ([video-by-code](lists/video-by-code.md)). How they're kept, and what to do where one names a tool only Claude's apps have (artifacts, connectors, subagents, scheduled tasks, Claude's memory or browser): [copied skills](copy-skills/copied-skills.md).

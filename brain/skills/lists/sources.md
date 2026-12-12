@@ -1,6 +1,6 @@
 # Where the copied skills came from
 
-One heading per source: its commit, when it was copied, its licence, and the skills this brain has from it. `python3 skills/brain-spec/skill_updates.py` reads the "From" lines to check for updates ([find-skills](../find-skills/SKILL.md)). A skill line ending "frozen at" a commit is one its source no longer has, kept as it is at the owner's word: the scripts leave it alone. Each source's README and licence are kept in `skills/sources/` or, for Anthropic's plugins, `skills/anthropic-plugins/`.
+One heading per source: its commit, when it was copied, its licence, and the skills this brain has from it. `python3 skills/brain-spec/skill_updates.py` reads the "From" lines to check for updates ([copy-skills](../copy-skills/SKILL.md)). A skill line ending "frozen at" a commit is one its source no longer has, kept as it is at the owner's word: the scripts leave it alone. Each source's README and licence are kept in `skills/sources/` or, for Anthropic's plugins, `skills/anthropic-plugins/`.
 
 This is the record of which skills are copied: a skill with a line here is kept as it came and updated from its source, and any other is the brain's own (a link in these paragraphs doesn't count). `check_links.py` and `library.py` read it to tell them apart. When to use each is in the topic lists. Shared files the copied skills use, kept as they came:
 

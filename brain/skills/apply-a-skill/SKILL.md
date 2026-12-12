@@ -32,11 +32,11 @@ A small template.
 
 - **Everything before the first `<!-- skill-file: ... -->` line is the skill's `SKILL.md`,** saved as it is. Its front matter is `name` (lower-case words with hyphens, which becomes its folder) and `description`, in double quotes, as [the brain spec](../brain-spec/SKILL.md#a-skill) says.
 - **Each extra file** follows its own `<!-- skill-file: <path> -->` line, inside one fenced block. The path is inside the skill's folder (subfolders are fine). A block that holds backticks uses a longer fence (four backticks, or `~~~`).
-- **Small and text only:** scripts, templates, references. Under 300 KB in all. A skill with pictures or big files comes as a GitHub folder instead, which [find-skills](../find-skills/SKILL.md#copying-one-in) copies in.
+- **Small and text only:** scripts, templates, references. Under 300 KB in all. A skill with pictures or big files comes as a GitHub folder instead, which [copy-skills](../copy-skills/SKILL.md#copying-one-in) copies in.
 - Name the file `<name>.skill.md`. Link to the raw file (a GitHub link to the file page works too: the script reads its raw copy), a public gist, or anywhere a plain download works.
 
 Anything else the link might be:
-- **A GitHub folder or repo of skills** (a `SKILL.md` and files beside it): copy it in as [find-skills](../find-skills/SKILL.md#copying-one-in) says.
+- **A GitHub folder or repo of skills** (a `SKILL.md` and files beside it): copy it in as [copy-skills](../copy-skills/SKILL.md#copying-one-in) says.
 - **A file in another shape** (plain text, a prompt, a web page that explains a way of working): read it; if it describes a skill, write that skill with [skill-creator](../skill-creator/SKILL.md), keeping its steps and words where they're good, and say in the list line where it came from. If it isn't a skill, tell the owner what it is and save nothing.
 
 ## How

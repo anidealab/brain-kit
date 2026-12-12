@@ -42,7 +42,7 @@ def fetch(src):
     if m:
         src = "https://raw.githubusercontent.com/%s/%s/%s" % m.groups()
     elif re.match(r"https://github\.com/[^/]+/[^/]+(/tree/.*)?/?$", src):
-        sys.exit("That's a GitHub folder or repo, not one file: copy the skill in as the find-skills skill says "
+        sys.exit("That's a GitHub folder or repo, not one file: copy the skill in as the copy-skills skill says "
                  "(Copying one in).")
     gist = re.match(r"https://gist\.github\.com/([^/]+/)?([0-9a-f]+)/?$", src)
     if gist:

@@ -1,23 +1,18 @@
 ---
-name: find-skills
-description: "How to find and add a good skill from outside the brain: what's already here, which sources to trust first (Anthropic, then the company behind a tool, then very popular collections), the quality bar, copying a skill in unchanged, its licence, listing it, and keeping copied skills up to date. Use when the owner asks for a skill, or when a job would go better with one the brain doesn't have."
+name: copy-skills
+description: "How to copy a skill into the brain from its source and keep copied skills up to date: what's already here, copying one in unchanged, its licence, listing it, updates from the source, and a skill gone at its source. Use when the owner gives a skill to add, or when copied skills need updating."
 ---
 
-# Finding skills
-The brain starts with the kit's skills. Everything else comes in when a job needs it, and only good ones: Anthropic's first, then very popular or highly rated ones on GitHub.
+# Copying skills
+The brain starts with the kit's skills. When the owner wants another, where it comes from is theirs to choose; this skill says how to copy one in and keep it up to date from its source.
 
 ## First, check what's here
 - The [skills list](../README.md).
-- **Claude's own skills.** A Claude session already has Anthropic's skills for Word, PDF, Excel and PowerPoint files, deep research and a few more, so don't copy those in. Another agent can copy them from [anthropics/skills](https://github.com/anthropics/skills) when it needs them; some are licensed for your own use only.
-
-## Where to look, in order
-1. **Anthropic's:** [anthropics/skills](https://github.com/anthropics/skills), [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) (business, marketing, sales, finance, design, engineering, data), [anthropics/financial-services-plugins](https://github.com/anthropics/financial-services-plugins) and [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official). In a Claude session they're also in `/mnt/skills/` and `~/.claude/`.
-2. **The company behind the tool,** when a job uses one: for example [cloudflare/skills](https://github.com/cloudflare/skills), [stripe/ai](https://github.com/stripe/ai), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), [supabase/agent-skills](https://github.com/supabase/agent-skills), [expo/skills](https://github.com/expo/skills), [firebase/agent-skills](https://github.com/firebase/agent-skills), [huggingface/skills](https://github.com/huggingface/skills), [openai/skills](https://github.com/openai/skills), [elevenlabs/skills](https://github.com/elevenlabs/skills), [remotion-dev/skills](https://github.com/remotion-dev/skills) and [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) (video made with code).
-3. **Community collections with a big following.** The bar is tens of thousands of GitHub stars, or an official company repo. Stars as counted on 19 Oct 2026: [obra/superpowers](https://github.com/obra/superpowers) about 302k (planning, debugging, testing), [mattpocock/skills](https://github.com/mattpocock/skills) about 296k, [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) about 108k, [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) about 55k, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) about 50k; also [pbakaus/impeccable](https://github.com/pbakaus/impeccable), [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) and [emilkowalski/skills](https://github.com/emilkowalski/skills) for better-looking sites, and [trailofbits/skills](https://github.com/trailofbits/skills) for security. Rankings to check: [skills.sh](https://skills.sh) and `LinklyAI/best-skills` on GitHub.
-
-If nothing passes the bar, write a skill from the tool's official docs, with [skill-creator](../skill-creator/SKILL.md).
+- **Claude's own skills.** A Claude session already has Anthropic's skills for Word, PDF, Excel and PowerPoint files, deep research and a few more, so don't copy those in.
 
 A skill someone sends as a link to one file ("apply <link>"), from AnIdeaLab or anyone, is saved with [apply-a-skill](../apply-a-skill/SKILL.md), which also says the shape such a file takes.
+
+No skill for the job: write one from the tool's official docs, with [skill-creator](../skill-creator/SKILL.md).
 
 ## Copying one in
 1. **Get the source at a fixed commit:** clone it shallowly into a temporary folder outside the brain, and note the commit (`git rev-parse --short HEAD`).

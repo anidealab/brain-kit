@@ -24,7 +24,6 @@ It's on. Before anything bigger than a quick answer, open the [guide-mode skill]
 ## The owner's defaults
 They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions/the-brain/{KIT_ISO}-starting-rules.md)), and the owner can change any of them.
 - **Rules about how are defaults:** which host, tool, service, format or order of work is your call, inside the plan the owner agreed; pick what's best now, not what's already set up, and say why when you change a default.
-- **Reuse before you build:** use code someone has already written, and tell the owner what you used and what it means. On a new subject, search GitHub's repos for a made one before planning a build (guide mode says how).
 - **Know your computer:** the session start says which one you're on; [devices](knowledge/systems/devices.md) lists them all, how to reach each, and how to pick where a job runs.
 - **Computer work goes to the owner's computer:** a folder of theirs connected to this chat when there is one and they're around, else its runner (`my-pc`, or `my-mac` on a Mac), so needing their computer or a GPU never rules a route out; not set up yet? offer the runner (how: the [my-pc skill](skills/my-pc/SKILL.md), or the my-mac skill on a Mac).
 - **Give the owner a command:** when something has to happen on their computer, run it through the runner if you can; if they have to do it, give one command to paste (PowerShell on a PC, Terminal on a Mac), not click-by-click steps.

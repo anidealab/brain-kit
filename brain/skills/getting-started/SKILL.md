@@ -114,7 +114,7 @@ Only what applies to them now, in three short lines. Obsidian waits until they'r
 - **Long chats:** every reply rereads the whole chat, so a long one uses more of their plan. When a chat gets long, the agent saves where things stand in the job's task note and gives them a line to paste into a new chat, ending in "continue" ([handoff](../handoff/SKILL.md)).
 - **Keys** (API keys for services, later): never pasted into a chat. When a job needs one, the agent gives them one command to paste, which opens the page that makes the key, reads it in hidden and saves it in the brain's GitHub secrets ([add-a-key](../add-a-key/SKILL.md)).
 
-More skills, when they want them: "find me a skill for X" ([find-skills](../find-skills/SKILL.md)). Adding a key by hand on GitHub is in [keys and accounts](../../knowledge/systems/keys-and-accounts.md); say either only if asked. Blocked sites need no line: when a job hits one, the agent asks to allow it then.
+A skill they bring is copied in with [copy-skills](../copy-skills/SKILL.md). Adding a key by hand on GitHub is in [keys and accounts](../../knowledge/systems/keys-and-accounts.md); say either only if asked. Blocked sites need no line: when a job hits one, the agent asks to allow it then.
 
 ## 6. Offer the tidy-ups, in one question
 The [brain-audit skill](../brain-audit/SKILL.md) tidies the brain once a week, and [the monthly deep audit](../brain-audit/deep-audit.md) checks it more deeply once a month (rules that clash, removed rules that survive elsewhere, rules the owner hasn't confirmed). Both are reminders, not scheduled jobs: nothing runs, and none of their plan is used, until they say yes on the day. Recommend both, in words like:
