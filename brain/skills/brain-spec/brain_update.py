@@ -40,7 +40,9 @@ is kept as it came, so the update's copy of each changed file replaces this brai
 brain's "In this brain" section put back at the end of its SKILL.md and its LESSONS.md untouched. But
 where this brain has brought a source up to date itself (`skill_updates.py update` moved its commit on
 in sources.md, so it isn't the kit's), the skill is left whole as it is, with that source's "From" line
-and its entry in the copied skills' map: an update never takes a skill back to an older copy. A copied
+and its entry in the copied skills' map: an update never takes a skill back to an older copy. A source the kit has
+added since the update this brain is on isn't one of those, even where this brain had copied it itself before: the
+kit's copy of each skill comes in, with the kit's "From" line and map entry in place of this brain's. A copied
 skill whose set has no commit is replaced only if this brain's copy is the kit's earlier one. A shelf's
 index, between its markers, is left for `library.py build`, which `finish` runs. And the "On kit update"
 line of the brain-updates note is this script's own; the rest of that note is merged like any other. `apply`
@@ -411,7 +413,12 @@ def do_apply(args):
     mine_repos = {}
     if os.path.isfile(os.path.join(ROOT, SOURCES)):
         mine_repos = read_sources(open(os.path.join(ROOT, SOURCES), encoding="utf-8", errors="replace").read())[1]
-    own = own_commits(mine_repos, old_repos, new_repos)
+    # Only a source the kit had at the update this brain is on can be one it moved on. A source the kit has added since, that this
+    # brain had copied itself before, comes in like any new one: the kit's copy of each skill (with this brain's "In this brain"
+    # sections and LESSONS.md kept), and the kit's record of it in sources.md and the map in place of this brain's.
+    own = {repo: line for repo, line in own_commits(mine_repos, old_repos, new_repos).items() if repo in old_repos}
+    new_to_kit = {repo: mine_repos[repo] for repo in new_repos if repo in mine_repos and repo not in old_repos}
+    kept_lines = []  # this brain's lines in sources.md for skills from those sources that the kit doesn't have
     kit_copied = {**old_skills, **new_skills}  # each copied skill's source
     copied = {}  # {copied skill: its files the update changed}, taken or left a whole skill at a time, below
 
@@ -422,6 +429,12 @@ def do_apply(args):
         mine = open(dest, "rb").read() if os.path.isfile(dest) else None
         if rel == f"{FOLDER}/README.md" and mine is not None and status != "M":
             continue  # this brain's own record of its updates: never replaced or deleted, only merged
+        record_out = False  # this brain's own record of a source new to the kit, taken out so the kit's goes in alone
+        if new_to_kit and mine is not None and rel in (SOURCES, MAP):
+            was = mine
+            mine, kept, moved = without_own_record(rel, mine, new_to_kit, {s for s, r in new_skills.items() if r in new_to_kit})
+            kept_lines += kept
+            record_out = mine != was
         parts = rel.split("/")
         if len(parts) >= 3 and parts[0] == "skills" and parts[1] in kit_copied:
             copied.setdefault(parts[1], []).append((status, rel, dest, mine, kit_path))
@@ -434,7 +447,7 @@ def do_apply(args):
         # What's this brain's whatever the update says (a shelf's index, its own sources' commits) goes into both kit copies first.
         theirs = with_own(rel, mine, fill(blob(target, kit_path), start), own)
         old = with_own(rel, mine, fill(blob(base, kit_path), start), own) if status == "M" else None
-        if mine == theirs:
+        if mine == theirs and not record_out:
             done["same"].append(rel)
             continue
         setting = owner_setting(rel)
@@ -447,7 +460,7 @@ def do_apply(args):
             places.append((rel, "whole", []))
         else:
             new, hunks = merge3(mine, old, theirs, keep="ours" if setting else "theirs")
-            if new == mine and not hunks:  # the update only changed what's this brain's to keep, or this brain had the change already
+            if new == mine and not hunks and not record_out:  # the update only changed what's this brain's to keep, or this brain had the change already
                 done["same"].append(rel)
                 continue
             done[("kept" if setting else "clashed") if hunks else "merged"].append(rel)
@@ -455,6 +468,8 @@ def do_apply(args):
                 done["own"].append(rel)
             if hunks:
                 places.append((rel, "ours" if setting else "theirs", hunks))
+        if record_out and rel == SOURCES and moved and moved.strip() not in new.decode("utf-8", errors="surrogateescape"):
+            new = new.rstrip(b"\r\n") + b"\n" + moved.encode("utf-8", errors="surrogateescape") + b"\n"  # the merge took them with the kit's end
         new, signed = keep_no_sign_off(rel, mine, new)
         if signed:
             no_sign_off.append(rel)
@@ -464,6 +479,7 @@ def do_apply(args):
     # A copied skill is kept as it came, so it's never merged line by line: the update's copy of each changed file goes in
     # whole, or the whole skill stays as this brain has it.
     left, edited = [], []  # (skill, why it was left); files replaced that had this brain's own changes
+    taken, extra = {}, []  # {source new to the kit: [(skill, whether this brain had its own copy)]}; files the kit's copies don't have
     for name in sorted(copied):
         repo = kit_copied[name]
         files = [(status, rel, dest, mine,
@@ -474,6 +490,14 @@ def do_apply(args):
             kit_commit = (new_repos.get(repo) or old_repos[repo])[0][:7]
             left.append((name, f"this brain has brought {repo} up to date itself, to commit `{mine_repos[repo][0][:7]}` (the kit's copy is at `{kit_commit}`)"))
             continue
+        if repo in new_to_kit:
+            taken.setdefault(repo, []).append((name, os.path.isdir(os.path.join(ROOT, "skills", name))))
+            kit_files = {rel for status, rel, _, _, _, _ in files if status != "D"}
+            for folder, _, names in os.walk(os.path.join(ROOT, "skills", name)):
+                for f in names:
+                    rel = os.path.relpath(os.path.join(folder, f), ROOT).replace(os.sep, "/")
+                    if f != "LESSONS.md" and rel not in kit_files:
+                        extra.append(rel)
         if repo is None and any(mine is not None and as_it_came(rel, mine) not in (as_it_came(rel, old), as_it_came(rel, new))
                                 for _, rel, _, mine, old, new in files):
             left.append((name, "its set has no source commit to go by, and this brain's copy isn't the kit's earlier one, so it may be a newer copy this brain brought in"))
@@ -493,7 +517,7 @@ def do_apply(args):
                 done["added" if status == "A" else "restored"].append(rel)
             else:
                 done["replaced"].append(rel)
-                if as_it_came(rel, mine) != as_it_came(rel, old):
+                if as_it_came(rel, mine) != as_it_came(rel, old) and repo not in new_to_kit:  # this brain's own earlier copy isn't an edit
                     edited.append(rel)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             open(dest, "wb").write(new)
@@ -503,7 +527,10 @@ def do_apply(args):
 
     before = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
     record(n, "applied")
-    report = start_report(n, [(m, found[m][0], found[m][2]) for m in waiting], done, waiting[0] - 1, start, before, places, left)
+    came = [f"{repo} (this brain's own copy at `{mine_repos[repo][0][:7]}`, the kit's at `{new_repos[repo][0][:7]}`): "
+            + ", ".join(f"`{name}`" + ("" if had else " (new here)") for name, had in skills)
+            for repo, skills in sorted(taken.items())]
+    report = start_report(n, [(m, found[m][0], found[m][2]) for m in waiting], done, waiting[0] - 1, start, before, places, left, came)
     print(("Update" if len(waiting) == 1 else f"Updates {', '.join(map(str, waiting[:-1]))} and") + f" {n} ({day}): {len(done['added'])} added, {len(done['merged'])} merged, {len(done['clashed'])} with the update's lines "
           f"over this brain's, {len(done['kept'])} Obsidian settings kept as this brain had them, {len(done['replaced'])} copied-skill files "
           f"replaced whole, {len(done['restored'])} brought back, {len(done['deleted'])} deleted, {len(done['same'])} already the same.")
@@ -516,6 +543,21 @@ def do_apply(args):
         if edited:
             print("These had changes of this brain's own outside that section, which went with the old copy (`git diff HEAD -- <file>` "
                   "shows them; put back only what's the owner's own, in the \"In this brain\" section): " + ", ".join(edited))
+    if came or (new_to_kit and kept_lines):
+        print("\nSources the kit has added since this brain's last update, that this brain had copied itself before. They aren't ones it "
+              "brought up to date itself, so they came in like any new copied skill: the kit's copy of each file, with each skill's "
+              "\"In this brain\" section put back and its LESSONS.md as it was. Each source's \"From\" line in "
+              f"{SOURCES} and its entry in {MAP} are now the kit's, in place of this brain's. Nothing to do for these"
+              + (", but what's said below:" if extra or kept_lines else "."))
+        for line in came:
+            print(f"  - {line}.")
+        if extra:
+            print("  Files in those skills' folders that the kit's copies don't have, left as they are: the owner's own (keep them), or ones "
+                  "the source has dropped since this brain's copy (delete them): " + listed(extra) + ".")
+        if kept_lines:
+            print(f"  This brain's lines in {SOURCES} for skills from them that the kit doesn't have moved to a heading of their own at the "
+                  "end of the file, with no \"From\" line, so the scripts treat them as copied skills with no source commit. Each still needs "
+                  "a line in a topic list. If its source has dropped it, ask the owner whether to keep it: " + ", ".join(kept_lines) + ".")
     if left:
         print("\nCopied skills the update changed that were left whole as this brain has them. Nothing to do for these: don't take the "
               "kit's copies back, and `compare` lists them apart.")
@@ -730,7 +772,12 @@ def changed_here(mine, old):
     return old is not None and mine.replace(b"\r\n", b"\n") != old.replace(b"\r\n", b"\n")
 
 
-def start_report(n, jumped, done, on, start, before, places, left=()):
+def listed(paths, limit=40):
+    """Files named in a list, at most `limit` of them, then how many more: a report stays a few KB however much an update brings."""
+    return ", ".join(f"`{p}`" for p in paths[:limit]) + (f" and {len(paths) - limit} more" if len(paths) > limit else "")
+
+
+def start_report(n, jumped, done, on, start, before, places, left=(), came=()):
     """The report of one go: n is the newest update, jumped is (number, message's path, day sent) for each update it brought in."""
     today = f"{date.today().day} {date.today():%b %Y}"
     def sent(day):
@@ -768,14 +815,17 @@ def start_report(n, jumped, done, on, start, before, places, left=()):
             own = set(done.get("own", ()))
             plain = [p for p in files if p not in own]
             if plain:
-                lines.append("- **Brought up to date (this brain hadn't changed them):** " + ", ".join(f"`{p}`" for p in plain))
+                lines.append(f"- **Brought up to date (this brain hadn't changed them), {len(plain)}:** " + listed(plain))
             files = [p for p in files if p in own]
         if files:
-            lines.append(f"- **{label}:** " + ", ".join(f"`{p}`" for p in files))
+            lines.append(f"- **{label}, {len(files)}:** " + listed(files))
     if not any(done[k] for k in names):
         lines.append("- Nothing: every file was already the same.")
     if left:
         lines.append("- **Copied skills the update changed, left whole as this brain has them:** " + "; ".join(f"`{name}` ({why})" for name, why in left))
+    if came:
+        lines.append("- **Sources new to the kit that this brain had copied itself, now the kit's copies (with each skill's \"In this brain\" "
+                     "section and LESSONS.md kept):** " + "; ".join(came))
     if places:
         lines += ["", "Where both changed the same lines (how many lines each side had there; what each said is in the section below, in the agent's words):"]
         for rel, how, hunks in places:
@@ -933,6 +983,46 @@ def with_own(rel, mine, data, own):
     return text.encode("utf-8", errors="surrogateescape")
 
 
+def without_own_record(rel, mine, repos, kit_skills):
+    """This brain's sources.md or copied skills' map with its own record of `repos` taken out, so a merge puts the kit's
+    record of them in alone: these are sources the kit has added since this brain's last update, that this brain had copied
+    itself. In sources.md, each one's section goes (its heading, "From" line and skill lines); lines for skills the kit's copy
+    doesn't have stay, moved to the end of the file under a heading of their own with no "From" line, so the scripts treat
+    them as copied skills with no source commit. In the map, each one's entry goes. Returns (the file, the skills kept, the
+    lines moved, to put back if the merge takes them out where the kit changed the end of the file too)."""
+    text = mine.decode("utf-8", errors="surrogateescape")
+    if rel == MAP:
+        try:
+            data = json.loads(text)
+            data["sources"] = [s for s in data["sources"] if s.get("repo") not in repos]
+            return (json.dumps(data, indent=1) + "\n").encode("utf-8", errors="surrogateescape"), [], ""
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return mine, [], ""
+    sections, kept = [[]], []
+    for line in text.splitlines(keepends=True):
+        if re.match(r"^#{1,6} ", line):
+            sections.append([])
+        sections[-1].append(line)
+    out, moved = [], []
+    for section in sections:
+        theirs = [m for line in section for m in FROM_LINE.finditer(line) if m.group(1) in repos]
+        if not theirs or not section or not re.match(r"^#{1,6} ", section[0]):
+            out += section  # before the first heading, the page's own opening stays
+            continue
+        left = [line.rstrip("\r\n") for line in section if line.lstrip().startswith("- ") and SKILL_LINK.findall(line)
+                and not set(SKILL_LINK.findall(line)) <= kit_skills]
+        if left:
+            repo, commit = theirs[0].group(1), theirs[0].group(2)[:7]
+            moved += ["", f"## {repo}: skills of this brain's own earlier copy", "",
+                      f"This brain copied these from {repo} itself, at commit `{commit}`, before the kit had that source. The kit's copy "
+                      "doesn't have them, so they stay as this brain has them, with no source commit.", ""] + left
+            kept += [name for line in left for name in SKILL_LINK.findall(line)]
+    text, moved = "".join(out), "\n".join(moved)
+    if moved:
+        text = text.rstrip("\r\n") + "\n" + moved + "\n"
+    return text.encode("utf-8", errors="surrogateescape"), kept, moved
+
+
 def as_it_came(rel, data):
     """A copied skill's file without what a brain adds to one: the "In this brain" section at the end of its SKILL.md,
     the line linking its LESSONS.md, and its own line endings. None for no file."""
@@ -1068,7 +1158,9 @@ def compare(n=None):
         row = rows[kind(p)]
         parts = p.split("/")
         skill = parts[1] if len(parts) >= 3 and parts[0] == "skills" and parts[1] in skill_source and kind(p) == "kit" else None
-        aside = None if not skill else ahead if skill_source[skill] in own else unsure if skill_source[skill] is None else None
+        # A skill with no folder here wasn't brought up to date by this brain, whatever its source's commit: it's missing.
+        aside = (None if not skill else ahead if skill_source[skill] in own and os.path.isdir(os.path.join(ROOT, "skills", skill))
+                 else unsure if skill_source[skill] is None else None)
         if p not in have:
             (ahead.setdefault(skill, []) if aside is ahead else row["missing"]).append(p)
             continue
@@ -1219,7 +1311,7 @@ def do_compare(args):
             skill_source, kit_repos = read_sources(fill(blobs([kit[SOURCES]])[kit[SOURCES]] or b"", start).decode("utf-8", errors="replace"))
             mine_repos = read_sources(open(os.path.join(ROOT, SOURCES), encoding="utf-8", errors="replace").read())[1]
             repo = skill_source.get(path.split("/")[1])
-            if repo in own_commits(mine_repos, kit_repos):
+            if repo in own_commits(mine_repos, kit_repos) and os.path.isfile(dest):  # one this brain doesn't have fills a gap
                 sys.exit(f"brain_update: {path} is in a copied skill this brain has brought up to date from {repo} itself (commit "
                          f"`{mine_repos[repo][0][:7]}` here, `{kit_repos[repo][0][:7]}` in the kit), so the kit's copy isn't the one to keep, "
                          f"and nothing was changed. `skill_updates.py check` says how the skill stands against its source.")
