@@ -590,6 +590,52 @@ def mac_parts(base, target, start, done, places):
         if git("ls-tree", target, "--", kit_path).startswith("100755"):  # a script the Mac runs keeps its run bit
             os.chmod(dest, os.stat(dest).st_mode | 0o111)
             subprocess.run(["git", "-C", ROOT, "update-index", "--add", "--chmod=+x", "--", rel], capture_output=True)
+    mac_lines()
+
+
+MAC_LINE = "- [my-mac]("  # the Mac installer's line for the my-mac skill, in the skills list and the-brain topic list
+
+
+def mac_lines():
+    """Put back a my-mac line that this go's merge of brain/ dropped. The Mac installer puts the line right under the
+    my-pc line in the skills list and a topic list, where brain/ has no line, so an update that changes the my-pc
+    line, or adds one under it, clashes with it there; the update's side wins a clash and has no my-mac line, so
+    the line went (on two Mac brains' updates). It comes back from the brain's last commit, in the brain's own
+    words, under the my-pc line again (or the line it was under), and the agent is told."""
+    back, lost = [], []
+    files = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "--name-only", "HEAD", "--", "skills/README.md", "skills/lists/"],
+                           capture_output=True, text=True).stdout.split()
+    for rel in files:
+        if not rel.endswith(".md"):
+            continue
+        r = subprocess.run(["git", "-C", ROOT, "show", f"HEAD:{rel}"], capture_output=True)
+        before = r.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n").split("\n") if r.returncode == 0 else []
+        had = [i for i, line in enumerate(before) if line.startswith(MAC_LINE)]
+        path = os.path.join(ROOT, rel)
+        if not had or not os.path.isfile(path):
+            continue
+        text = open(path, encoding="utf-8", newline="").read()
+        nl = "\r\n" if "\r\n" in text else "\n"
+        lines = text.split(nl)
+        if any(line.startswith(MAC_LINE) for line in lines):
+            continue
+        i = had[0]
+        above = before[i - 1] if i else None
+        at = next((j for j, line in enumerate(lines) if line.startswith("- [my-pc](")), None)
+        if at is None and above:
+            at = next((j for j, line in enumerate(lines) if line == above), None)
+        if at is None:
+            lost.append(rel)
+            continue
+        lines.insert(at + 1, before[i])
+        open(path, "w", encoding="utf-8", newline="").write(nl.join(lines))
+        back.append(rel)
+    if back:
+        print("\nThe my-mac line, which the merge dropped where the update changed the line beside it, is back under the "
+              "my-pc line in: " + ", ".join(back) + ". Nothing to do for it, unless the update's message gives it new words.")
+    if lost:
+        print("\nThe merge dropped the my-mac line in " + ", ".join(lost) + ", and there's no my-pc line to put it under: "
+              "put it back by hand from `git show HEAD:<file>`, under \"The brain's own\".")
 
 
 def do_mac_parts(args):
