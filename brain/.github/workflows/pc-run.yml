@@ -89,6 +89,8 @@ jobs:
           # SOME_API_KEY: ${{ secrets.SOME_API_KEY }}
           # The backup's read-only token for the owner's private repos, if they added one (skills/backup/SKILL.md).
           BACKUP_GITHUB_TOKEN: ${{ secrets.BACKUP_GITHUB_TOKEN }}
+          # Files back to a session through Cloudflare R2, if the owner added this key (skills/my-pc/handover.py).
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: powershell
         run: |
           # The command comes in through an env var, so quotes and $ signs in it reach the shell untouched.
