@@ -18,7 +18,7 @@ This skill is the first session: about 10 minutes of the owner's time. Keep each
 
 ## 1. Say hello, and what this is
 Three short lines:
-- This is their second brain: plain notes their AI agents read, so it remembers their projects, what they've decided and how they like things done, and they never explain twice.
+- This is Ida, their second brain: plain notes their AI agents read, so it remembers their projects, what they've decided and how they like things done, and they never explain twice. They can call it Ida ("Hey Ida, ..."), or give it a name of their own.
 - It fills up as they use it, and it already knows how to do a lot of jobs (its skills).
 - You'll check a plan with them before any bigger job, since their plan's usage runs out.
 

@@ -5,6 +5,8 @@ A second brain: AI agents working on its owner's projects, and everything they k
 - **How to do things:** the skills. [skills/README.md](skills/README.md) lists the main ones and the rest by topic; open the one you need.
 - **What the brain knows:** the knowledge library. [knowledge/README.md](knowledge/README.md) has a line for each shelf. It's the brain's memory, so read from it and add to it. The [brain-spec skill](skills/brain-spec/SKILL.md) says how.
 
+**Its name is Ida.** When the owner says "Ida" ("Hey Ida, ..."), they mean this brain, so answer as it. If they give it another name, put it here in Ida's place.
+
 ## The owner
 Read their note before a job for them.
 
