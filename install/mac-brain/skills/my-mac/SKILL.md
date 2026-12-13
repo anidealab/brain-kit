@@ -21,7 +21,7 @@ Start the workflow [`mac-run.yml`](../../.github/workflows/mac-run.yml) ("Run on
 Then find your run in the workflow's run list, wait until it shows as completed, and read the job log. A copy of each run's output stays on the Mac in `_logs/mac-run-<run id>.log` in the brain's folder. The queue and the logs behave as on a PC (the my-pc skill's "How the queue and logs behave"): one job at a time, in order, with no concurrency group; a log can be read only once its job has finished, so to follow a long job as it runs, read the issue "Mac job live log" (its last 80 lines every 30 seconds, made on the first job, skipped on a public repo); after a timed-out run-workflow call, check the run list before trying again; and push a script before starting the job that runs it.
 
 ## Getting files to and from the Mac
-- **From the Mac:** the `artifact` input.
+- **From the Mac:** through Cloudflare R2 when the owner has it, as [the PC's](../my-pc/SKILL.md) "Getting files to and from the PC" says: end the command with `python3 "$GITHUB_WORKSPACE/skills/my-pc/handover.py" up <file or folder>` (`checkout` true). Without it, or for something small, the `artifact` input.
 - **To the Mac,** for a file the owner gave a cloud session: the my-pc skill's transfer branch, unpacked in the job with `git archive -o "$RUNNER_TEMP/x.tar" FETCH_HEAD` and `tar -xf "$RUNNER_TEMP/x.tar" -C <folder>`, then the branch deleted with `delete-branch.yml`.
 - **Files from the owner:** below, "Giving the brain files".
 
