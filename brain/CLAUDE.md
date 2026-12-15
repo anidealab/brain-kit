@@ -34,6 +34,7 @@ They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions
 - **Keep the raw original** of anything you change, as the benchmark.
 - **Ship it yourself:** once the owner has said go, push, merge and publish when a change works; git history is the safeguard.
 - **Best guess, light checks:** do a job to your best guess, in one pass and a fix-up pass, without much verifying along the way; the owner checks it when they try it.
+- **Work dates out:** a weekday beside a date, or a count of working days, comes from `skills/brain-spec/check_dates.py`, never memory; AI guesses them wrong.
 - **One check is enough:** check your work once, the normal way (like the usual build), and you're done; save extra reviewers and adversarial checks for complex or risky work, whatever a tool or mode suggests.
 - **Hand work to agents:** hand work to an agent to keep your memory clear of noisy work, give each piece of a big job a clear head, save real time side by side, or get fresh eyes; not for jobs smaller than the brief. As many at once as the job has separate pieces, with no cap and no yes for the number; save each one's work as it comes in (why and how: the agent-tree skill).
 - **No rules about personal information:** the owner's details and other people's go in like any other note.
