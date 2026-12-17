@@ -25,7 +25,9 @@ changed skill from a source is in, it moves the source's commit on in sources.md
 <date>". Read the result with git diff before committing.
 
 `map` writes skills/sources/upstream.json, so `check` needn't redo the matching; run it
-again after copying in or updating a set (and after editing a commit in sources.md).
+again after copying in or updating a set (and after editing a commit in sources.md). A source
+it can't reach (no network, GitHub slow, or the repo gone) keeps its entry as it was, and
+`map` says so and exits 1: run it again later.
 
 A copied skill its source no longer has (deleted, renamed, or folded into another skill) is
 listed apart, as "gone at the source", with what the source's history says cheaply: likely
@@ -55,6 +57,7 @@ import difflib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from datetime import date
@@ -74,9 +77,15 @@ HEADING = re.compile(r"^#{1,6} ")
 FROZEN = re.compile(r"[:;,]? ?\b[Ff]rozen at `([0-9a-f]{7,40})`(?:,? (?:on )?(\d{1,2} [A-Z][a-z]{2} \d{4}))?(?:,? at the owner's word)?\.?")
 
 
-def git(repo, *args, stdin=None, check=True):
-    """Run git in a cached clone; return stdout."""
-    r = subprocess.run(["git", "-C", repo, *args], input=stdin, capture_output=True, text=True, errors="replace")
+NET_TIMEOUT = 300  # seconds for one source's clone or fetch: a source that can't be reached is passed over, not waited on
+
+
+def git(repo, *args, stdin=None, check=True, timeout=None):
+    """Run git in a cached clone; return stdout. A network step gets a timeout, and running out of it is a RuntimeError."""
+    try:
+        r = subprocess.run(["git", "-C", repo, *args], input=stdin, capture_output=True, text=True, errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"git {' '.join(args[:3])}: no answer in {timeout} seconds")
     if check and r.returncode:
         raise RuntimeError(f"git {' '.join(args[:3])}: {r.stderr.strip()[:300]}")
     return r.stdout
@@ -88,16 +97,24 @@ def clone(repo):
     url = f"https://github.com/{repo}"
     if not os.path.isdir(path):
         os.makedirs(CACHE, exist_ok=True)
-        r = subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", url, path], capture_output=True, text=True)
+        try:
+            r = subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", url, path], capture_output=True, text=True,
+                               timeout=NET_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            shutil.rmtree(path, ignore_errors=True)  # half a clone would pass for a whole one next time
+            raise RuntimeError(f"clone {repo}: no answer in {NET_TIMEOUT} seconds")
         if r.returncode:
             raise RuntimeError(f"clone {repo}: {r.stderr.strip()[:300]}")
-    git(path, "fetch", "-q", "--filter=blob:none", "origin", "HEAD")
+    git(path, "fetch", "-q", "--filter=blob:none", "origin", "HEAD", timeout=NET_TIMEOUT)
     return path, git(path, "rev-parse", "FETCH_HEAD").strip()
 
 
 def newest(repo):
     """The source's newest commit, without cloning."""
-    r = subprocess.run(["git", "ls-remote", f"https://github.com/{repo}", "HEAD"], capture_output=True, text=True)
+    try:
+        r = subprocess.run(["git", "ls-remote", f"https://github.com/{repo}", "HEAD"], capture_output=True, text=True, timeout=NET_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"ls-remote {repo}: no answer in {NET_TIMEOUT} seconds")
     if r.returncode or not r.stdout:
         raise RuntimeError(f"ls-remote {repo}: {r.stderr.strip()[:300] or 'no HEAD'}")
     return r.stdout.split()[0]
@@ -113,12 +130,32 @@ def skill_dirs(path, commit):
     return out
 
 
-def read_blobs(path, oids):
-    """Fetch file contents in one request, then read them."""
+def read_blobs(path, oids, raw=False):
+    """Fetch file contents in one request, then read them all in one git process (one per file took minutes on a
+    PC): {blob id: its text, or its bytes with raw=True; "" or b"" for one that didn't come}."""
     oids = sorted(set(oids))
-    git(path, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "--no-tags", "--no-write-fetch-head",
-        "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin", stdin="\n".join(oids) + "\n", check=False)
-    return {o: git(path, "cat-file", "blob", o, check=False) for o in oids}
+    if not oids:
+        return {}
+    try:
+        git(path, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "--no-tags", "--no-write-fetch-head",
+            "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin", stdin="\n".join(oids) + "\n", check=False,
+            timeout=NET_TIMEOUT)
+    except RuntimeError:
+        pass  # what came is read below; the rest reads as empty
+    r = subprocess.run(["git", "-C", path, "cat-file", "--batch"], input=("\n".join(oids) + "\n").encode(), capture_output=True)
+    out, data, at = {}, r.stdout, 0
+    for oid in oids:
+        end = data.find(b"\n", at)
+        if end < 0:
+            break
+        head = data[at:end].split()
+        at = end + 1
+        if len(head) == 3 and head[1] != b"missing":
+            size = int(head[2])
+            out[oid] = data[at:at + size]
+            at += size + 1
+    blank = b"" if raw else ""
+    return {o: (out[o] if raw else out[o].decode("utf-8", errors="replace")) if o in out else blank for o in oids}
 
 
 def frontmatter(text):
@@ -215,7 +252,13 @@ def do_map(args):
         if s["list"] not in src["lists"]:
             src["lists"].append(s["list"])
         src["names"] += [n for n in s["skills"] if n not in src["names"] and n not in ice]  # a frozen one isn't looked for
-    out, problems = [], 0
+    out, problems, unreached = [], 0, []
+    was = []  # the map as it was: a source it can't reach this time keeps its entry, so a passing network fault loses nothing
+    if os.path.isfile(MANIFEST):
+        try:
+            was = json.load(open(MANIFEST, encoding="utf-8"))["sources"]
+        except (ValueError, KeyError, OSError):
+            was = []
     for key, src in sorted(sources.items()):
         if args.source and src["repo"] != args.source:
             continue
@@ -226,7 +269,14 @@ def do_map(args):
             texts = read_blobs(path, upstream.values())
             found, missing = match(src["names"], upstream, texts)
         except RuntimeError as e:
-            print(f"{key}: {e}")
+            same = [o for o in was if o.get("repo") == src["repo"]]
+            kept = [o for o in same if str(o.get("commit", "")).startswith(src["commit"])] or same
+            out += [o for o in kept if o not in out]
+            unreached.append(src["repo"])
+            print(f"{key}: {e}\n  " + ("Its entry in the map is kept as it was." if kept else "The map had no entry for it, so it has none yet."))
+            if "not found" in str(e).lower():
+                print(f"  If it says \"not found\" again another day, the source is gone from GitHub: its skills still work, so freeze "
+                      "each one, keeping it as it is:" + "".join(f"\n    python3 skills/brain-spec/skill_updates.py freeze {n}" for n in src["names"]))
             problems += 1
             continue
         out.append({"repo": src["repo"], "commit": full, "copied": src["copied"], "lists": src["lists"],
@@ -234,14 +284,17 @@ def do_map(args):
         note = f", not found upstream: {', '.join(missing)}" if missing else ""
         print(f"{src['repo']} @ {src['commit']}: {len(found)} of {len(src['names'])} matched{note}")
         problems += bool(missing)
-    if args.source and os.path.isfile(MANIFEST):  # keep the other sources as they were
-        old = json.load(open(MANIFEST, encoding="utf-8"))["sources"]
-        out = [s for s in old if s["repo"] != args.source] + out
+    if args.source:  # keep the other sources as they were
+        out = [s for s in was if s["repo"] != args.source] + out
         out.sort(key=lambda s: s["repo"])
     json.dump({"made": date.today().isoformat(), "how": "python3 skills/brain-spec/skill_updates.py map",
                "sources": out}, open(MANIFEST, "w", encoding="utf-8", newline="\n"), indent=1)
     open(MANIFEST, "a", newline="\n").write("\n")
-    print(f"Wrote {os.path.relpath(MANIFEST, ROOT)}: {sum(len(s['skills']) for s in out)} skills from {len(out)} sources.")
+    print(f"Wrote {os.path.relpath(MANIFEST, ROOT).replace(os.sep, '/')}: {sum(len(s['skills']) for s in out)} skills from {len(out)} sources.")
+    if unreached:
+        print(f"Couldn't reach {len(unreached)} source{'s' if len(unreached) > 1 else ''} this time ({', '.join(unreached)}), so "
+              f"{'their entries' if len(unreached) > 1 else 'its entry'} in the map stayed as they were: nothing is lost. Run map again "
+              "later, or `map --source <owner/repo>` for each, to bring them up to date.")
     return 1 if problems else 0
 
 
@@ -498,8 +551,8 @@ def update_source(src, today, dry_run):
     for name in sorted(changed):
         d = src["skills"][name]
         old, new = tree(path, src["commit"], d), tree(path, head, d)
-        blobs = read_blobs(path, list(old.values()) + list(new.values()))
-        raw = lambda oid: subprocess.run(["git", "-C", path, "cat-file", "blob", oid], capture_output=True).stdout
+        blobs = read_blobs(path, list(old.values()) + list(new.values()), raw=True)
+        raw = lambda oid: blobs[oid]
         writes, clashes = {}, []
         for rel in sorted(set(old) | set(new)):
             if old.get(rel) == new.get(rel):

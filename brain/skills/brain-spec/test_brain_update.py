@@ -56,6 +56,7 @@ class BrainUpdateTest(unittest.TestCase):
         self.write(self.kit, "brain/skills/lists/sources.md", sources(source("o/a", OLD_A, ["a-one"])))
         self.write(self.kit, "brain/skills/sources/upstream.json", upstream(("o/a", OLD_A, ["a-one"])))
         self.write(self.kit, "brain/notes.md", "# Notes\n")
+        self.write(self.kit, "brain/skills/old-name/SKILL.md", skill("old-name", "Renamed in update 2."))
         self.write(self.kit, "updates/0001-first.md", "# Brain update 1 from AnIdeaLab: first\n\nSent.\n")
         self.first = self.commit("Update 1")
         # Update 2: o/a moved on, a new source o/hf with two skills, and 50 new files.
@@ -67,6 +68,7 @@ class BrainUpdateTest(unittest.TestCase):
                    sources(source("o/a", NEW_A, ["a-one"]), source("o/hf", HF_KIT, ["hf-one", "hf-two"])))
         self.write(self.kit, "brain/skills/sources/upstream.json",
                    upstream(("o/a", NEW_A, ["a-one"]), ("o/hf", HF_KIT, ["hf-one", "hf-two"])))
+        self.git(self.kit, "rm", "-q", "brain/skills/old-name/SKILL.md")
         for i in range(50):
             self.write(self.kit, f"brain/knowledge/extra/n{i:02d}.md", f"# Note {i}\n")
         self.write(self.kit, "updates/0002-second.md", "# Brain update 2 from AnIdeaLab: second\n\nSent.\n")
@@ -151,6 +153,23 @@ class BrainUpdateTest(unittest.TestCase):
         self.assertIn("hf-old", out)
         self.assertIn("a-one: this brain has brought o/a up to date itself", out)
         self.assertNotIn("had changes of this brain's own", out)
+
+    def test_folder_the_update_empties_goes(self):
+        self.apply()
+        self.assertFalse(os.path.exists(os.path.join(self.brain, "skills/old-name")))
+        self.assertTrue(os.path.isdir(os.path.join(self.brain, "skills")))
+
+    def test_mac_line_moved_back_under_my_pc(self):
+        pc = "- [my-pc](my-pc/SKILL.md): the PC.\n"
+        mac = "- [my-mac](my-mac/SKILL.md): the Mac.\n"
+        self.write(self.brain, "skills/README.md", "# Skills\n\n" + pc + mac + "- [find-skills](find-skills/SKILL.md): find.\n")
+        self.git(self.brain, "add", "-A")
+        self.git(self.brain, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "mac")
+        self.write(self.brain, "skills/README.md", "# Skills\n\n" + pc + "- [copy-skills](copy-skills/SKILL.md): copy.\n" + mac)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            bu.mac_lines()
+        self.assertEqual(self.read("skills/README.md"), "# Skills\n\n" + pc + mac + "- [copy-skills](copy-skills/SKILL.md): copy.\n")
+        self.assertIn("back right under it", out.getvalue())
 
     def test_report_lists_are_capped(self):
         self.apply()

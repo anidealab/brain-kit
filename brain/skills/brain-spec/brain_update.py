@@ -94,7 +94,7 @@ import sys
 import tempfile
 import time
 import urllib.request
-from datetime import date
+from datetime import date, datetime
 
 GITHUB_REPO = "AnIdeaLab/brain-kit"
 SOURCE = os.environ.get("BRAIN_KIT_URL") or f"https://github.com/{GITHUB_REPO}"  # another copy, for testing an update
@@ -162,6 +162,18 @@ def git(*args, repo=CACHE, check=True, text=True, timeout=None):
         sys.exit(f"brain_update: git {' '.join(args[:2])} failed: {err.strip()[:300]}")
     return r.stdout
 
+
+def remove(dest):
+    """Delete a file the update took out, and any folder that leaves empty (a renamed skill's old folder stayed on disk, empty,
+    where git doesn't see it but Obsidian does). A folder with anything else in it, such as a LESSONS.md, stays."""
+    os.remove(dest)
+    folder = os.path.dirname(dest)
+    while os.path.normcase(os.path.abspath(folder)) != os.path.normcase(os.path.abspath(ROOT)):
+        try:
+            os.rmdir(folder)
+        except OSError:
+            break
+        folder = os.path.dirname(folder)
 
 def clear(path):
     """Delete a folder whole. Git's pack files are read-only, which on Windows stops a plain delete part-way and leaves a
@@ -303,6 +315,15 @@ def message(head, found, n):
     return (blob(head, path) or blob(target, path)).decode("utf-8", errors="replace")
 
 
+def opening(text):
+    """What a message says between its title and "Summary for the owner" (its "Sent" line aside): the note the agent
+    reads before the summary, which `check` printed none of before update 16."""
+    m = re.search(r"(?ms)\A#[^\n]*\n(.*?)^## Summary for the owner\n", text)
+    if not m:
+        return ""
+    return "\n\n".join(p.strip() for p in m.group(1).split("\n\n") if p.strip() and not p.strip().startswith("Sent "))
+
+
 def summary(text):
     """The message's "Summary for the owner" section, or its first paragraph if it has none."""
     m = re.search(r"(?ms)^## Summary for the owner\n+(.*?)(?=^## |\Z)", text)
@@ -354,12 +375,34 @@ def prefetch(wanted):
         FETCHED[key] = data[oid]
 
 
+CRLF, LF = b"\r\n", b"\n"
+FRONT = re.compile(rb"\A---\n.*?\n---\n", re.S)  # a note's front matter (the card), line endings already LF
+UPDATED = re.compile(rb"(?m)^updated: *(\d{1,2} [A-Z][a-z]{2} \d{4}) *$")
+
+
 def merge3(mine, base, theirs, keep="theirs"):
     """Three-way merge with git merge-file. Where both changed the same lines, the update's lines win
     (or this brain's, with keep="ours"; or, with keep="both", the update's lines and then this brain's own, see keep_both).
-    Returns the merged file and each clash as (brain's lines, update's lines)."""
-    if mine and b"\r\n" in mine and b"\r\n" not in base and b"\r\n" not in theirs:
-        mine = mine.replace(b"\r\n", b"\n")  # a Windows checkout with autocrlf has CRLF the kit's files don't: without this every line differs and the update's whole file wins
+    Returns the merged file and each clash as (brain's lines, update's lines).
+    Line endings are made LF on all three sides first whenever this brain's copy has CRLF (a Windows checkout with
+    autocrlf, or a kit copy with this brain's index put in, see with_own): one side's CRLF makes every line differ, a
+    clash where nothing clashes. The result is LF, as the brain's .gitattributes saves it, unless the kit's own copy is CRLF."""
+    crlf = bool(theirs) and CRLF in theirs and LF not in theirs.replace(CRLF, b"")  # a kit file kept CRLF (.cmd, .bat)
+    if mine and CRLF in mine or crlf:
+        mine, base, theirs = (x.replace(CRLF, LF) if x else x for x in (mine, base, theirs))
+    merged, hunks = merge_lf(mine, base, theirs, keep)
+    return (merged.replace(LF, CRLF) if crlf else merged), hunks
+
+
+def merge_lf(mine, base, theirs, keep):
+    if keep == "both" and mine and theirs and FRONT.match(mine) and FRONT.match(theirs):
+        # A note's front matter merges as front matter: the update's lines where both changed it (the newer `updated:`
+        # date kept), never kept both ways, which once put the brain's `updated:` line into the note's body.
+        heads = [FRONT.match(x).group(0) if x and FRONT.match(x) else b"" for x in (mine, base, theirs)]
+        head, _ = merge_lf(heads[0], heads[1], heads[2], "theirs")
+        head = newer_updated(heads[0], head)
+        body, hunks = merge_lf(*(x[len(h):] if x else x for x, h in zip((mine, base, theirs), heads)), keep)
+        return head + body, hunks
     with tempfile.TemporaryDirectory() as tmp:
         paths = []
         for name, data in (("mine", mine), ("base", base), ("theirs", theirs)):
@@ -378,6 +421,21 @@ def merge3(mine, base, theirs, keep="theirs"):
             sys.exit(f"brain_update: git merge-file failed: {r.stderr.decode(errors='replace')[:300]}")
         return r.stdout, clashes(marked.stdout) if marked.returncode > 0 else []
 
+
+def lf(data):
+    """A file with LF line endings, to tell whether two copies differ in more than their line endings (a binary file as it is)."""
+    return data if b"\0" in data else data.replace(CRLF, LF)
+
+def newer_updated(mine, head):
+    """The front matter `head`, with this brain's `updated:` date where it's newer than the one `head` has."""
+    ours, now = UPDATED.search(mine), UPDATED.search(head)
+    if not ours or not now:
+        return head
+    try:
+        newer = datetime.strptime(ours.group(1).decode(), "%d %b %Y") > datetime.strptime(now.group(1).decode(), "%d %b %Y")
+    except ValueError:
+        return head
+    return head[:now.start(1)] + ours.group(1) + head[now.end(1):] if newer else head
 
 def keep_both(marked):
     """A merge written with conflict markers, each clash settled by keeping both sides (both_sides). In a note, the
@@ -460,6 +518,11 @@ def clashes(marked):
     return found
 
 
+def counted(n, thing):
+    """A count and its thing, one or more: "1 note", "3 notes"."""
+    return f"{n} {thing}" + ("" if n == 1 else "s")
+
+
 def show(lines):
     if not lines:
         return "    (nothing)"
@@ -483,7 +546,9 @@ def do_check(_args):
     for n in waiting:
         path, _, day = found[n]
         text = message(head, found, n)
-        print(f"Update {n}, sent {day}: {text.splitlines()[0].lstrip('# ')}\n\nSummary for the owner:\n{summary(text)}\n")
+        intro = opening(text)
+        print(f"Update {n}, sent {day}: {text.splitlines()[0].lstrip('# ')}\n\n" + (f"{intro}\n\n" if intro else "")
+              + f"Summary for the owner:\n{summary(text)}\n")
     many = len(waiting) > 1
     print((f"These {len(waiting)} go in together, in one go, and bring this brain to update {newest}, the kit as it is now. Give the owner "
            f"one summary of them all, in a few plain lines (the ones above, shortened and put together)" if many else
@@ -555,13 +620,13 @@ def do_apply(args):
             continue
         if status == "D":
             if mine is not None:
-                os.remove(dest)
+                remove(dest)
                 done["deleted"].append(rel)
             continue
         # What's this brain's whatever the update says (a shelf's index, its own sources' commits) goes into both kit copies first.
         theirs = with_own(rel, mine, fill(blob(target, kit_path), start), own)
         old = with_own(rel, mine, fill(blob(base, kit_path), start), own) if status == "M" else None
-        if mine == theirs and not record_out:
+        if mine is not None and theirs is not None and lf(mine) == lf(theirs) and not record_out:
             done["same"].append(rel)
             continue
         setting = owner_setting(rel)
@@ -584,7 +649,7 @@ def do_apply(args):
                 new, hunks = merge3(body, old, theirs, keep=how)
             if section:
                 new = new.rstrip(b"\r\n") + b"\n\n" + section.rstrip(b"\r\n") + b"\n"
-            if new == mine and not hunks and not record_out:  # the update only changed what's this brain's to keep, or this brain had the change already
+            if lf(new) == lf(mine) and not hunks and not record_out:  # the update only changed what's this brain's to keep, or this brain had the change already
                 done["same"].append(rel)
                 continue
             done[{"ours": "kept", "both": "both", "theirs": "clashed"}[how] if hunks else "merged"].append(rel)
@@ -629,7 +694,7 @@ def do_apply(args):
         for status, rel, dest, mine, old, new in files:
             if new is None:
                 if mine is not None:
-                    os.remove(dest)
+                    remove(dest)
                     done["deleted"].append(rel)
                 continue
             if mine is not None and rel == f"skills/{name}/SKILL.md":
@@ -655,9 +720,9 @@ def do_apply(args):
             + ", ".join(f"`{name}`" + ("" if had else " (new here)") for name, had in skills)
             for repo, skills in sorted(taken.items())]
     report = start_report(n, [(m, found[m][0], found[m][2]) for m in waiting], done, waiting[0] - 1, start, before, places, left, came)
-    print(("Update" if len(waiting) == 1 else f"Updates {', '.join(map(str, waiting[:-1]))} and") + f" {n} ({day}): {len(done['added'])} added, {len(done['merged'])} merged, {len(done['both'])} notes with both sides kept "
+    print(("Update" if len(waiting) == 1 else f"Updates {', '.join(map(str, waiting[:-1]))} and") + f" {n} ({day}): {len(done['added'])} added, {len(done['merged'])} merged, {counted(len(done['both']), 'note')} with both sides kept "
           f"where both changed the same place, {len(done['clashed'])} with the update's lines "
-          f"over this brain's, {len(done['kept'])} Obsidian settings kept as this brain had them, {len(done['replaced'])} copied-skill files "
+          f"over this brain's, {len(done['kept'])} Obsidian settings kept as this brain had them, {counted(len(done['replaced']), 'copied-skill file')} "
           f"replaced whole, {len(done['restored'])} brought back, {len(done['deleted'])} deleted, {len(done['same'])} already the same.")
     if no_sign_off:
         print("\nThe owner dropped the sign-off, so this brain's \"No sign-off\" line was put back where the update brought the kit's "
@@ -747,7 +812,7 @@ def mac_parts(base, target, start, done, places):
         mine = open(dest, "rb").read() if os.path.isfile(dest) else None
         if status == "D":
             if mine is not None:
-                os.remove(dest)
+                remove(dest)
                 done["deleted"].append(rel)
             continue
         theirs = fill(blob(target, kit_path), start)
@@ -789,8 +854,10 @@ def mac_lines():
     my-pc line in the skills list and a topic list, where brain/ has no line, so an update that changes the my-pc
     line, or adds one under it, clashes with it there; the update's side wins a clash and has no my-mac line, so
     the line went (on two Mac brains' updates). It comes back from the brain's last commit, in the brain's own
-    words, under the my-pc line again (or the line it was under), and the agent is told."""
-    back, lost = [], []
+    words, under the my-pc line again (or the line it was under), and the agent is told. A my-mac line the merge kept but
+    moved away from the my-pc line (it stayed under the line the update put in where its neighbour was) goes back under
+    it, where the brain's last commit had it there."""
+    back, lost, moved = [], [], []
     files = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "--name-only", "HEAD", "--", "skills/README.md", "skills/lists/"],
                            capture_output=True, text=True).stdout.split()
     for rel in files:
@@ -805,7 +872,15 @@ def mac_lines():
         text = open(path, encoding="utf-8", newline="").read()
         nl = "\r\n" if "\r\n" in text else "\n"
         lines = text.split(nl)
-        if any(line.startswith(MAC_LINE) for line in lines):
+        now = [j for j, line in enumerate(lines) if line.startswith(MAC_LINE)]
+        if now:
+            pc = [j for j, line in enumerate(lines) if line.startswith("- [my-pc](")]
+            if had[0] and before[had[0] - 1].startswith("- [my-pc](") and pc and now[0] != pc[0] + 1:
+                line = lines.pop(now[0])
+                pc = next(j for j, line in enumerate(lines) if line.startswith("- [my-pc]("))
+                lines.insert(pc + 1, line)
+                open(path, "w", encoding="utf-8", newline="").write(nl.join(lines))
+                moved.append(rel)
             continue
         i = had[0]
         above = before[i - 1] if i else None
@@ -818,6 +893,9 @@ def mac_lines():
         lines.insert(at + 1, before[i])
         open(path, "w", encoding="utf-8", newline="").write(nl.join(lines))
         back.append(rel)
+    if moved:
+        print("\nThe my-mac line, which the merge had kept but moved away from the my-pc line, is back right under it in: "
+              + ", ".join(moved) + ". Nothing to do for it.")
     if back:
         print("\nThe my-mac line, which the merge dropped where the update changed the line beside it, is back under the "
               "my-pc line in: " + ", ".join(back) + ". Nothing to do for it, unless the update's message gives it new words.")
@@ -954,10 +1032,12 @@ def start_report(n, jumped, done, on, start, before, places, left=(), came=()):
              f"# Brain update {n}: how it went", "",
              what + f"This brain was started from the kit of {start.day} {start:%b %Y}, and was at commit `{before}` before the update.", "",
              "## What the script did",
-             f"{sum(len(v) for k, v in done.items() if k not in ('same', 'own'))} files changed: " + ", ".join(
-                 f"{len(done[k])} {label}" for k, label in (("added", "added"), ("merged", "merged"), ("both", "notes with both sides kept"),
-                                                           ("clashed", "with the update's lines over this brain's"), ("kept", "Obsidian settings kept as the owner had them"),
-                                                           ("replaced", "copied-skill files replaced whole"), ("restored", "brought back"), ("deleted", "deleted"))
+             f"{counted(sum(len(v) for k, v in done.items() if k not in ('same', 'own')), 'file')} changed: " + ", ".join(
+                 (counted(len(done[k]), thing) if thing else str(len(done[k]))) + " " + label
+                 for k, thing, label in (("added", "", "added"), ("merged", "", "merged"), ("both", "note", "with both sides kept"),
+                                         ("clashed", "", "with the update's lines over this brain's"),
+                                         ("kept", "", "Obsidian settings kept as the owner had them"),
+                                         ("replaced", "copied-skill file", "replaced whole"), ("restored", "", "brought back"), ("deleted", "", "deleted"))
                  if done.get(k)) + f"; {len(done['same'])} already the same.", ""]
     names = {"added": "New files", "merged": "Merged with this brain's own changes",
              "both": "Notes where both changed the same place, with the update's lines and then this brain's own kept, for the agent to tidy",
@@ -1330,10 +1410,11 @@ def headings(text):
     return [line.lstrip("#").strip() for line in text.splitlines() if re.match(r"^#{1,6} ", line)]
 
 
-def topic_lines(text):
+def topic_lines(text, own_lines=()):
     """(skill, the heading its line sits under) for each skill a list's lines name; a link in its prose isn't a line.
-    A skill with a line of its own (one that starts with its link) is placed by that line alone: its link in another
-    skill's line ("beside [x]") is a mention. A skill with none is placed by the lines that name it among others."""
+    A skill with a line of its own (one that starts with its link), in this list or any in `own_lines`' lists, is placed
+    by that line alone: its link in another skill's line ("beside [x]"), here or in another list, is a mention, and
+    once put it in two topic lists. A skill with none is placed by the lines that name it among others."""
     lead, named, heading = [], [], None
     for line in re.sub(r"(?s)```.*?```", "", text).splitlines():
         if re.match(r"^#{1,6} ", line):
@@ -1343,7 +1424,7 @@ def topic_lines(text):
             if first:
                 lead.append((first.group(1), heading))
             named += [(name, heading) for name in SKILL_LINK.findall(line[first.end():] if first else line)]
-    own_line = {name for name, _ in lead}
+    own_line = {name for name, _ in lead} | set(own_lines)
     return lead + [(name, heading) for name, heading in named if name not in own_line]
 
 
@@ -1441,6 +1522,13 @@ def compare(n=None):
     copied = {skill for skill, _ in topic_lines(mine_text("skills/lists/sources.md"))}
     skills_here = sorted(d for d in os.listdir(os.path.join(ROOT, "skills")) if os.path.isfile(os.path.join(ROOT, "skills", d, "SKILL.md")))
     placed = {}
+    own_lines = set()  # skills with a line of their own in some topic list: a link to one inside another line isn't its line
+    for name in sorted(os.listdir(lists_dir)) if os.path.isdir(lists_dir) else []:
+        if name.endswith(".md") and name != "sources.md":
+            for line in re.sub(r"(?s)```.*?```", "", mine_text(f"skills/lists/{name}")).splitlines():
+                first = LEAD_LINK.match(line) if line.lstrip().startswith("- ") else None
+                if first:
+                    own_lines.add(first.group(1))
     for name in sorted(os.listdir(lists_dir)) if os.path.isdir(lists_dir) else []:
         rel = f"skills/lists/{name}"
         if not name.endswith(".md") or name == "sources.md":
@@ -1451,7 +1539,7 @@ def compare(n=None):
             where.append(f"{rel}: not linked from skills/README.md")
         if SOURCE_LINE.search(text):
             where.append(f"{rel}: a source's \"From\" line with its commit; it goes in skills/lists/sources.md")
-        for skill, heading in topic_lines(text):
+        for skill, heading in topic_lines(text, own_lines):
             placed.setdefault(skill, set()).add(name)
             is_own = skill not in copied
             if is_own and heading != "The brain's own":

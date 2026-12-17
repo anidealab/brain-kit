@@ -25,6 +25,7 @@ import library  # noqa: E402  (read_card, the finished statuses)
 BASE = ["CLAUDE.md", "knowledge/tasks/README.md", "skills/guide-mode/SKILL.md",
         "skills/handoff/SKILL.md", "skills/agent-tree/SKILL.md"]
 FLAG = 40_000    # a task's own read past this is listed, and gets tidied first (AnIdeaLab's brain, 12 Dec 2026)
+BIG = library.BIG_TASK  # a task note past this size (14 KB) is listed too: the other line the handoff skill's "Tidy first" names
 ENTRY = 600      # one entry in a repo's CLAUDE.md past this many words is more than a pointer needs
 LINK = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)")
 
@@ -46,10 +47,10 @@ def links(path):
         if target.startswith(("http:", "https:")):
             continue
         full = os.path.normpath(os.path.join(os.path.dirname(path), target))
-        rel = os.path.relpath(full, ROOT)
+        rel = os.path.relpath(full, ROOT).replace(os.sep, "/")  # as BASE has them, on Windows too
         if rel.startswith("..") or not os.path.isfile(full) or rel in BASE or rel in out or full == path:
             continue
-        if "history" in rel.split(os.sep)[:-1]:
+        if "history" in rel.split("/")[:-1]:
             continue
         out.append(rel)
     return out
@@ -62,6 +63,11 @@ def entries(claude_md):
     blocks = re.split(r"\n\s*\n|\n(?=[-*] )", text)
     long = [(len(b.split()), " ".join(b.split()[:12])) for b in blocks if len(b.split()) > ENTRY]
     return sorted(long, reverse=True)
+
+
+def rel(path):
+    """A path from the brain's root, with / on any computer."""
+    return os.path.relpath(path, ROOT).replace(os.sep, "/")
 
 
 def repo_name(repo):
@@ -84,8 +90,8 @@ def load(task, repos):
     """[(what, words)] for one task: the note, its links, the repos it names."""
     with open(task, encoding="utf-8") as fh:
         text = fh.read().lower()
-    parts = [(os.path.relpath(task, ROOT), words(task))]
-    parts += [(rel, words(os.path.join(ROOT, rel))) for rel in links(task)]
+    parts = [(rel(task), words(task))]
+    parts += [(r, words(os.path.join(ROOT, r))) for r in links(task)]
     for repo in repos:
         claude_md = os.path.join(repo, "CLAUDE.md")
         if repo_name(repo) in text and os.path.isfile(claude_md):
@@ -104,7 +110,10 @@ def main(argv=None):
     print(f"The base every task reads (the core, tasks README, guide mode, handoff, agent-tree): {base:,} words")
 
     if args.task:
-        parts = load(os.path.abspath(args.task), repos)
+        task = os.path.abspath(args.task)
+        parts = load(task, repos)
+        size = os.path.getsize(task)
+        print(f"The note itself: {size / 1024:.1f} KB" + (f", past {BIG // 1024} KB: tidy it first" if size > BIG else ""))
         print(f"{sum(w for _, w in parts):,} words for this task beside the base:")
         for what, w in sorted(parts, key=lambda x: -x[1]):
             print(f"  {w:>7,}  {what}")
@@ -113,7 +122,14 @@ def main(argv=None):
         big = [r for r in rows if r[0] > FLAG]
         print(f"Live tasks whose own read is past {FLAG:,} words: {len(big)} (of {len(rows)})")
         for total, t in (big or rows[:5]):
-            print(f"  {total:>7,}  {os.path.relpath(t, ROOT)}")
+            print(f"  {total:>7,}  {rel(t)}")
+        heavy = sorted(((os.path.getsize(t), t) for _, t in rows if os.path.getsize(t) > BIG), reverse=True)
+        print(f"Live task notes past {BIG // 1024} KB themselves: {len(heavy)}")
+        for size, t in heavy:
+            print(f"  {size / 1024:>6.1f} KB  {rel(t)}")
+        both = {t for _, t in big} | {t for _, t in heavy}
+        if both:
+            print(f"Tasks past either line, to tidy first when next picked up: {len(both)}")
 
     for repo in repos:
         claude_md = os.path.join(repo, "CLAUDE.md")

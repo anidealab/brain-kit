@@ -84,6 +84,61 @@ class KeepBothTest(unittest.TestCase):
         self.assertEqual(len(hunks), 1)
 
 
+    def test_windows_line_endings_no_false_clash(self):
+        """A shelf page saved CRLF in a Windows checkout, its index spliced into the kit's LF copies (with_own): the kit's
+        change below the index merges with no clash, and the note comes out LF, as the brain's .gitattributes saves it."""
+        index = "<!-- index:start -->\n- [a](a.md): a note.\n<!-- index:end -->\n"
+        tail = "\nOne.\nTwo.\nThree.\nFour.\n"
+        base = "# Shelf\n\nWhat it holds.\n\n" + index + "\nOld kit line.\n" + tail
+        theirs = "# Shelf\n\nWhat it holds.\n\n" + index + "\nNew kit line.\n" + tail
+        mine = ("# Shelf\n\nWhat it holds.\n\n" + index + "\nOld kit line.\n" + tail + "\nThe owner's line.\n").replace("\n", "\r\n")
+        spliced = lambda kit: kit.replace(index, index.replace("\n", "\r\n"))  # what with_own gives the kit's copies
+        new, hunks = bu.merge3(mine.encode(), spliced(base).encode(), spliced(theirs).encode(), keep="both")
+        self.assertEqual(hunks, [])
+        self.assertEqual(new, ("# Shelf\n\nWhat it holds.\n\n" + index + "\nNew kit line.\n" + tail + "\nThe owner's line.\n").encode())
+
+    def test_kit_crlf_file_stays_crlf(self):
+        base, theirs = b"@echo off\r\necho one\r\n", b"@echo off\r\necho two\r\n"
+        new, hunks = bu.merge3(base, base, theirs)
+        self.assertEqual((new, hunks), (theirs, []))
+
+    def test_front_matter_stays_front_matter(self):
+        """Both changed the card's `updated:` line: the newer date stays in the card, and nothing of it lands in the body."""
+        base = "---\nabout: \"Decisions.\"\nupdated: {d}\n---\n# Decisions\n\nWhat's here.\n"
+        mine = base.format(d="27 Nov 2026").replace("What's here.", "What's here.\n\nThe owner's line.")
+        theirs = base.format(d="1 Dec 2026").replace("about: \"Decisions.\"", "about: \"The decisions.\"").replace("What's here.", "What's here, newer.")
+        new, _ = bu.merge3(mine.encode(), base.format(d="31 Oct 2026").encode(), theirs.encode(), keep="both")
+        text = new.decode()
+        head, body = text.split("\n---\n", 1)
+        self.assertIn("updated: 1 Dec 2026", head)
+        self.assertIn('about: "The decisions."', head)
+        self.assertNotIn("updated:", body)
+        self.assertIn("The owner's line.", body)
+        mine = mine.replace("27 Nov 2026", "17 Dec 2026")
+        new, _ = bu.merge3(mine.encode(), base.format(d="31 Oct 2026").encode(), theirs.encode(), keep="both")
+        self.assertEqual(new.decode().count("updated:"), 1)
+        self.assertIn("updated: 17 Dec 2026\n---\n", new.decode())
+
+
+class TopicLinesTest(unittest.TestCase):
+    def test_a_link_inside_another_line_isnt_a_place(self):
+        media = "# Media\n\n- [squarezero](../squarezero/SKILL.md): video prompts.\n"
+        video = "# Video\n\n- [hyperframes](../hyperframes/SKILL.md): video by code, with [squarezero](../squarezero/SKILL.md).\n" \
+                "- [impeccable](../impeccable/SKILL.md), [taste](../taste/SKILL.md): interfaces.\n"
+        own = {"squarezero", "hyperframes", "impeccable"}
+        self.assertEqual([s for s, _ in bu.topic_lines(video, own)], ["hyperframes", "impeccable", "taste"])
+        self.assertEqual([s for s, _ in bu.topic_lines(media, own)], ["squarezero"])
+
+
+class OpeningTest(unittest.TestCase):
+    def test_check_prints_the_note_above_the_summary(self):
+        text = "# Brain update 16 from AnIdeaLab: x\n\nSent 1 Jan 2027.\n\nA note from AnIdeaLab.\n\nTo the agent: step 1 first.\n\n" \
+               "## Summary for the owner\n- One.\n\n## What changed\n"
+        self.assertEqual(bu.opening(text), "A note from AnIdeaLab.\n\nTo the agent: step 1 first.")
+        self.assertEqual(bu.summary(text), "- One.")
+        self.assertEqual(bu.opening("# Update\n\nSent 1 Jan.\n\n## Summary for the owner\n- One.\n"), "")
+
+
 class OwnerSectionTest(unittest.TestCase):
     def test_lifted_and_put_back(self):
         core = b"# The core\n\n## Asking\n- Commit to main.\n\n## The owner's own\nWhere these differ from the lines above, these win.\n- Push to main.\n"
