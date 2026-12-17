@@ -103,3 +103,4 @@ If the `grep` says `1`, commit it (`git commit -m "Update 15's brain_update.py, 
 13. **Check the report went:** the "Send brain update reports" run for your push should say "Sent 0015-report.md" in its log. If it says "didn't take", run that workflow by hand once. If the run fails in seconds or sits queued, the free GitHub Actions minutes may be used up (they come back on the 1st of the month): run it by hand then, and tell the owner.
 14. **Tell the owner,** in a few plain lines: "Brain update from AnIdeaLab applied.", then the one-line notes from steps 2, 4, 6, 9 and 10 that apply to this brain. Nothing more unless something is out of whack and they really need to know.
 
+The exemplar, the kit's brain at this update: https://github.com/AnIdeaLab/brain-kit/tree/2569b7d2a5386588bb54a4bb52aef1e981fa08c4/brain. `compare` prints it too.
