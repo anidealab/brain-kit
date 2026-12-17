@@ -316,9 +316,42 @@ def fill(data, start):
     return data.replace(DATE_MARK, f"{start.day} {start:%b %Y}".encode()).replace(ISO_MARK, start.isoformat().encode())
 
 
+FETCHED = {}  # {(commit, path): the kit's file, or None where the commit hasn't it}: what `apply` fetched before it began
+
+
 def blob(commit, path):
+    if (commit, path) in FETCHED:
+        return FETCHED[(commit, path)]
     r = subprocess.run(["git", "-C", CACHE, "show", f"{commit}:{path}"], capture_output=True)
     return r.stdout if r.returncode == 0 else None
+
+
+def prefetch(wanted):
+    """Fetch every kit file `apply` will read, [(commit, path)], in one request, before it changes a file. The partial
+    clone has only names until asked, and asking for each file in turn took one brain 12 minutes before a fetch came
+    back empty and stopped `apply` half done. So the files come in one go, and if any didn't come, nothing is changed."""
+    paths = {}
+    for commit, path in wanted:
+        paths.setdefault(commit, set()).add(path)
+    oids = {}  # {(commit, path): blob id}
+    for commit, want in paths.items():
+        for entry in git("ls-tree", "-r", "-z", "--full-tree", commit).split("\0"):
+            if entry:
+                meta, path = entry.split("\t", 1)
+                if path in want and meta.split()[1] == "blob":
+                    oids[(commit, path)] = meta.split()[2]
+        for path in want:
+            FETCHED.setdefault((commit, path), None)  # not in that commit: blob() says so without asking git
+    data = blobs(oids.values(), lazy=False)
+    missing = sorted({path for (_, path), oid in oids.items() if data.get(oid) is None})
+    if missing:
+        taken = os.environ.get("BRAIN_UPDATE_TAKEN") == "1"
+        sys.exit(f"brain_update: couldn't fetch all of the update's files from the kit ({len(missing)} of {len(set(oids.values()))} "
+                 f"didn't come, such as `{missing[0]}`), so nothing in this brain was changed"
+                 + (" (only this script, which the update's copy replaced first, as every go does)" if taken else "")
+                 + ". Check the connection to GitHub and run `python3 skills/brain-spec/brain_update.py apply` again.")
+    for key, oid in oids.items():
+        FETCHED[key] = data[oid]
 
 
 def merge3(mine, base, theirs, keep="theirs"):
@@ -474,6 +507,13 @@ def do_apply(args):
     start = kit_start()
     up_to_date(target, start)  # the update's own copy of this script does the merge, so its fixes protect this go too
     changes = git("diff", "--name-status", "--no-renames", base, target, "--", "brain/").splitlines()
+    wanted = [(c, "brain/" + SOURCES) for c in (base, target)] + [(c, line.split("\t", 1)[1]) for line in changes for c in (base, target)]
+    if has_mac():
+        for line in git("diff", "--name-status", "--no-renames", base, target, "--", MAC_PARTS).splitlines():
+            kit_path = line.split("\t", 1)[1]
+            wanted += [(base, kit_path), (target, kit_path), (target, "brain/" + kit_path[len(MAC_PARTS):])]
+    wanted += [(c, found[m][0]) for m in waiting for c in (head, found[m][1])]  # the messages, printed at the end
+    prefetch(wanted)
     done = {"added": [], "merged": [], "clashed": [], "both": [], "kept": [], "replaced": [], "restored": [], "deleted": [], "same": [],
             "own": []}  # own: the merged files this brain had changed itself, for the report's heading
     no_sign_off = []  # files where the owner's "No sign-off" line was put back
@@ -1251,16 +1291,38 @@ def hashes(paths):
     return dict(zip(paths, r.stdout.split())) if r.returncode == 0 else {}
 
 
-def blobs(oids):
-    """The kit's files by blob id, fetched in one request (the partial clone has only names until asked)."""
-    oids = sorted(set(oids))
-    if oids:
+def blobs(oids, lazy=True):
+    """The kit's files by blob id, the ones the cache hasn't got fetched in one request (the partial clone has only names
+    until asked). One that still didn't come is None, or with lazy, asked for on its own, as git does by itself."""
+    out = read_blobs(oids)
+    missing = [oid for oid, data in out.items() if data is None]
+    if missing:
         subprocess.run(["git", "-C", CACHE, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "--no-tags", "--no-write-fetch-head",
-                        "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin"], input=("\n".join(oids) + "\n").encode(), capture_output=True)
-    out = {}
-    for oid in oids:
-        r = subprocess.run(["git", "-C", CACHE, "cat-file", "blob", oid], capture_output=True)
-        out[oid] = r.stdout if r.returncode == 0 else None
+                        "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin"], input=("\n".join(missing) + "\n").encode(), capture_output=True)
+        out.update(read_blobs(missing, lazy))
+    return out
+
+
+def read_blobs(oids, lazy=False):
+    """{blob id: its bytes, or None where the cache hasn't it}, read in one git process. Without lazy, git is told not to
+    fetch a missing one itself (git 2.45 on; an older git still does, one at a time)."""
+    oids = sorted(set(oids))
+    if not oids:
+        return {}
+    env = None if lazy else {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    data = subprocess.run(["git", "-C", CACHE, "cat-file", "--batch"], input=("\n".join(oids) + "\n").encode(),
+                          capture_output=True, env=env).stdout
+    out, at = {}, 0
+    for oid in oids:  # git answers in the order asked: "<id> blob <size>", the bytes and a newline, or "<id> missing"
+        end = data.find(b"\n", at)
+        head = data[at:end].split() if end >= 0 else []
+        at = end + 1 if end >= 0 else len(data)
+        out[oid] = None
+        if len(head) == 3 and head[2].isdigit():
+            size = int(head[2])
+            if head[1] == b"blob" and head[0].decode() == oid:
+                out[oid] = data[at:at + size]
+            at += size + 1
     return out
 
 

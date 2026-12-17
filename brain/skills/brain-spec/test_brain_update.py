@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A small test of brain_update.py: `apply` takes the kit's copy of a source the kit has added since the brain's last
 update, over a copy the brain made of it itself, and still leaves a source the brain moved on itself; the report's file
-lists stay short however many files an update brings; and `compare` lists a copied skill whose folder is gone as missing.
+lists stay short however many files an update brings; `compare` lists a copied skill whose folder is gone as missing; and
+`apply` fetches the kit's files in one go from a partial cache, and changes nothing when they don't all come.
 
 Run it from anywhere: python3 skills/brain-spec/test_brain_update.py
 It makes a stand-in kit repo and brain in a temporary folder, needs git but no network, and never touches the brain.
@@ -97,6 +98,7 @@ class BrainUpdateTest(unittest.TestCase):
     def tearDown(self):
         for k, v in self.saved.items():
             setattr(bu, k, v)
+        bu.FETCHED.clear()
         self.tmp.cleanup()
 
     def git(self, repo, *args):
@@ -172,6 +174,34 @@ class BrainUpdateTest(unittest.TestCase):
         missing = next(l for l in shown if l.startswith("  missing:"))
         self.assertIn("`skills/hf-two/SKILL.md`", missing)
         self.assertFalse(any("hf-two (" in l for l in shown if "brought up to date" in l))
+
+    def partial_cache(self):
+        """A partial clone of the stand-in kit, as a brain's cache is: names only until asked."""
+        self.git(self.kit, "config", "uploadpack.allowFilter", "true")
+        self.git(self.kit, "config", "uploadpack.allowAnySHA1InWant", "true")
+        cache = os.path.join(self.tmp.name, "cache.git")
+        self.git(self.tmp.name, "clone", "-q", "--bare", "--filter=blob:none", "file://" + self.kit.replace(os.sep, "/"), cache)
+        bu.CACHE = cache
+        kit_git = self.saved["git"]
+        bu.git = lambda *args, repo=None, **kw: kit_git(*args, repo=repo or cache, **kw)
+        return cache
+
+    def test_apply_fetches_in_one_go(self):
+        self.partial_cache()
+        out = self.apply()
+        self.assertIn("The kit's copy.", self.read("skills/hf-two/SKILL.md"))
+        self.assertIn("Brain update 2 from AnIdeaLab", out)  # the message came in the same go
+
+    def test_apply_changes_nothing_when_files_dont_come(self):
+        cache = self.partial_cache()
+        self.git(cache, "remote", "set-url", "origin", "file://" + os.path.join(self.tmp.name, "gone").replace(os.sep, "/"))
+        before = {rel: self.read(rel) for rel in ("skills/hf-one/SKILL.md", "skills/lists/sources.md", f"{bu.FOLDER}/README.md")}
+        with self.assertRaises(SystemExit) as stop, contextlib.redirect_stdout(io.StringIO()):
+            bu.do_apply(argparse.Namespace(number=None))
+        self.assertIn("nothing in this brain was changed", str(stop.exception))
+        self.assertEqual({rel: self.read(rel) for rel in before}, before)
+        self.assertEqual(self.git(self.brain, "status", "--porcelain"), "")
+        self.assertFalse(os.path.exists(os.path.join(self.brain, "skills/hf-two")))
 
 
 if __name__ == "__main__":
