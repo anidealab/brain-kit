@@ -122,6 +122,9 @@ def launch(pw, args):
 
 
 def main():
+    # A Windows console's code page can't print every character: a page title with a macron stopped a run.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("urls", nargs="*")
     ap.add_argument("--list", help="a text file with one URL per line")

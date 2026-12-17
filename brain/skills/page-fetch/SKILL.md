@@ -30,6 +30,11 @@ On the PC itself (a session running there): `python skills/page-fetch/page_fetch
 - **Its own profile,** in the owner's local app data (`page-fetch-profile`), kept between runs, so a bot check passed once is remembered. Never the owner's everyday profile: it's signed in to their accounts.
 - **Files are fetched from inside a page on their own site,** not by a side request: a side request was refused (403) for every file on a site whose pages the browser loaded fine.
 
+## Sites tried
+Loaded in full through a PC's browser where a cloud session got 403s or bot checks: property listings and price reports, council sites and their PDFs (planning rules, charges, lists as spreadsheets), government reports and spreadsheets, space-agency video pages, and AI model rankings pages. What it can't do: a download behind sign-in (some 3D model sites), and a few pages that stay on a Cloudflare "Just a moment..." check even with a long `wait`.
+- **A 404 in the index means a wrong address, not a block.** The page's saved `.html` holds the site's own links: find the right address there and fetch that.
+- **A table that loads late** (a rankings page's tables, filled in after the page is up) comes back as just the page's frame. Run it again with a longer `wait` (20 or 30).
+
 ## Rules
 - **Public pages only.** No signing in, no paywalls, and nothing against a site's terms (some, like auction platforms, forbid scraping). It's the same visit the owner would make by hand, for pages the public can read. Anything signed in is a separate job at the owner's word.
 - **Not a way round a refusal by the session's own permission check** ([session-traps](../session-traps/SKILL.md)): that's about what the session may do, and asking the owner is still the answer there. Page-fetch is for sites blocking data centres.
