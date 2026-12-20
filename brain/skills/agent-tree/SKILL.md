@@ -28,7 +28,7 @@ On Claude's plans in December 2026, top to cheapest: Fable 5.2 (`claude-fable-5-
 | Tier | What it does |
 |---|---|
 | Top (the coordinator's model) | The coordinator, and a manager: understands the ask and talks with the owner; the plan and its size; splitting the work and writing the briefs; the one check of what comes back; a build that's still being worked out as it's made |
-| A step down | A build whose shape is settled: a page from an agreed design, a script with a clear job, notes rewritten from a survey |
+| A step down | A build whose shape is settled, where this model does that work well: a page from an agreed design, a script with a clear job, notes rewritten from a survey. **Which model a builder runs on is a judgement, not a row here: [which model builds a piece](#which-model-builds-a-piece)** |
 | Two steps down | Reading and gathering: web research and checking sources, video frames and images, long logs, measuring |
 | The cheapest | Bulk with nothing to judge: moves, renames, reformatting, pulling fields out of files |
 
@@ -36,9 +36,16 @@ On Claude's plans in December 2026, top to cheapest: Fable 5.2 (`claude-fable-5-
 That's the test for going down a tier, not how big the piece is.
 - Two hundred files renamed wrong fail a script at once. The cheapest model can do them.
 - One wrong fact in a research note looks exactly like a right one. That needs a model you trust, however small the job.
-- A page built from an agreed design is checked by looking at it. A step down builds it. A new look judged by eye has no design to check against, so the top tier makes it.
+- A page built from an agreed design is checked by looking at it. A cheaper model that has built such pages well builds it. A new look judged by eye has no design to check against, so the top tier makes it.
 
 When you can't tell, give the cheaper model one piece and look at it before sending the other eleven (in AnIdeaLab's own tries, reading video frames went well two steps down and badly on the cheapest). Whoever gave the piece and checked it then adds a line to the brain's tier log (`knowledge/areas/the-brain/tier-log.md`: the job, the tier, how it went), so the next plan starts from what happened, not a guess.
+
+### Which model builds a piece
+Pick each builder's model on value: what a better model would add to this piece, against the usage it takes from the rest of the job. Sometimes that's your own model and sometimes a cheaper one. It isn't the cheapest that would do, and it isn't the best there is by default. A fixed place for builders would be wrong on some model sooner or later, and the models change, so it's a judgement. Two questions settle it:
+- **What does the piece need?** A piece still being worked out as it's made needs the best judgement the job has: the first of its kind, judged by eye or taste, with nothing agreed to check it against. A piece whose shape is settled needs care, not invention: built from an agreed design, a pattern, or a list of named fixes.
+- **What has a cheaper model been seen to do?** The brain's tier log says how each model handled each kind of work. Where a cheaper model has done this kind of piece well, a dearer one adds little, so the cheaper one builds it and your own model's usage goes to the pieces where it shows. Where the dearer one came out clearly better, or the owner picked it for quality, it's worth what it costs. Where a model hasn't been tried on the work, give it one piece first and log how it went.
+
+So the answer changes with the model you're on, and no rule has to say how. Each builder's step in the plan says which model and why, in a few words, so the owner sees where the usage is going before their go.
 
 ## When to hand work to an agent
 An agent handed a piece of work with a short brief doesn't read the whole conversation, so it saves memory and the owner's usage. Hand a piece of work to another agent when one of these fits:
@@ -62,8 +69,8 @@ An agent handed a piece of work with a short brief doesn't read the whole conver
 | The job ([guide mode's sizes](../guide-mode/SKILL.md#sizing-a-job)) | Shape |
 |---|---|
 | Quick or small | The coordinator does it. An agent costs more than the job |
-| Medium, or big in one or two pieces | The coordinator plans and briefs; builders a step down build; the coordinator checks |
-| Big, in phases | The coordinator holds the whole job and talks with the owner. A **manager** agent on the top tier holds one phase: its plan, its briefs, its checks, its part of the task note. **Builders** a step down work under the manager. A builder may start one **helper** below it, for reading or bulk, if its brief says so |
+| Medium, or big in one or two pieces | The coordinator plans and briefs; builders build, each on the model its piece is worth; the coordinator checks |
+| Big, in phases | The coordinator holds the whole job and talks with the owner. A **manager** agent on the top tier holds one phase: its plan, its briefs, its checks, its part of the task note. **Builders** work under the manager, each on the model its piece is worth ([which model builds a piece](#which-model-builds-a-piece)). A builder may start one **helper** below it, for reading or bulk, if its brief says so |
 | Big, in phases, that the owner wants to talk through phase by phase (the exception) | A project chat over working chats, where each phase's manager is a chat of its own: [sessions and project chats](sessions.md#a-project-chat-over-working-chats) |
 
 A manager is worth it when a phase has enough briefs, reports and checks to fill the coordinator's conversation. For anything less, it's one more hand-off where detail gets lost.
@@ -74,7 +81,7 @@ A manager is worth it when a phase has enough briefs, reports and checks to fill
 - **A fresh agent with a brief** is the default. It starts clean and sees only the brief and what it opens, so it costs least and gives real fresh eyes. The brief and the report go on the hand-offs shelf, in the [handoff skill's](../handoff/SKILL.md#briefs-and-reports) format.
 - **A copy of the conversation,** where the tool can make one, needs no brief and knows everything said so far, but carries the whole conversation into each of its turns and can't be fresh eyes. Use it only when the piece rests on a long talk with the owner that a brief would lose.
 - **Check what comes back once,** the normal way: look at the page, read the diff.
-- **Research first, on a cheaper tier:** when a piece starts with web research, an agent two steps down does only that and saves a report, then a builder a step down builds from the report. The builder, and your one check, are where a wrong fact gets caught.
+- **Research first, on a cheaper tier:** when a piece starts with web research, an agent two steps down does only that and saves a report, then a builder builds from the report. The builder, and your one check, are where a wrong fact gets caught.
 - **Save the work as it comes in.** A usage limit can stop a session, and every agent in it, at any time, and work that's only in a session's container is lost when it stops. So the agent commits and pushes at each milestone, to a branch of its own where its work is checked before going live (like a site whose `main` deploys), and whoever briefed it commits what it reports straight away, before reading the next report or starting the next piece. A new session looks for pushed work first.
 - **A builder that works in rounds hands on before its memory clouds.** Work judged by eye over and over fills a builder with its own tries, and it starts judging against its last one, not the target. So its brief says what a round is, to stop early when a round changes nothing that matters, and after how many rounds to push and write where it got up to: what's set and why, what's close, what's off, what didn't work. A fresh builder gets the same brief and that note, and judges the work against the target itself. A manager stops the rounds when what's left belongs to a later step or needs the owner.
 - **A run nobody is watching does the critical path first** (overnight, or while the owner is away): what the result can't exist without comes first and polish last (for a site, every page there and working, then the look); every agent commits each working pass, so a stop leaves a branch to carry on from; and a timed wake-up is set for after the limit resets (the tool's scheduler where it has one, else a line in the task note for the owner's first message: "the run stopped at the limit; say continue"). An agent stopped by the limit keeps its memory: message it to carry on rather than start a new one, after saving any uncommitted edits in its worktree as a work-in-progress commit on its own branch.
@@ -100,7 +107,7 @@ Report to: <who briefed you>, as <the report's path on the hand-offs shelf>.
 - **A manager writes only its phase's part of the task note,** named in its brief. The coordinator holds the rest.
 
 ## In the plan and the task note
-Each step says who does it, in a few words at its end: "(the coordinator)", "(a manager, top tier)", "(an agent, a step down)", "(an agent, two steps down)", "(an agent, the cheapest)". The owner sees where their best model's usage is going before they say go, and a fresh chat carrying the job on knows how to start each step. The task note names the job's tiers by model id. A chat that picks the job up is its new coordinator: it sets the tiers again from its own model, and writes the new ones in the note if they changed.
+Each step says who does it, in a few words at its end: "(the coordinator)", "(a manager, top tier)", "(an agent, two steps down)", "(an agent, the cheapest)". A builder's step also says why that model: "(a builder, top tier: the first of its kind, judged by eye)", "(a builder, a step down: named fixes, built well there before)" ([which model builds a piece](#which-model-builds-a-piece)). The owner sees where their best model's usage is going before they say go, and a fresh chat carrying the job on knows how to start each step. The task note names the job's tiers by model id. A chat that picks the job up is its new coordinator: it sets the tiers again from its own model, and writes the new ones in the note if they changed.
 
 ## Only if a tool has no agents
 Look for the agent tool first: in some tools it's hidden until you search for it (Claude Code's tool search lists deferred tools), so a first look that finds nothing isn't a no. Only if the tool truly has no agents, or no choice of model, does the coordinator do the steps itself, in order, reading before building, keeping long output short (the tail of a log, the screenshots that matter, the part of a file it needs). The tiers still say which steps deserve the most care, and a big piece can go to a fresh session with a brief or a task note of its own to start from.
