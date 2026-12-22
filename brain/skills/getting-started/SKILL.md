@@ -1,6 +1,6 @@
 ---
 name: getting-started
-description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for, write their first notes, offer or test the PC runner and Obsidian, send the cloud setup's one approval, show them skills and where keys go, offer the weekly tidy-up and monthly deep audit, ask about files to bring in, mark the brain set up, then offer Claude on their computer as one last extra. Use when the core says the brain is new, or when the owner asks to redo their setup."
+description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for, write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, offer the weekly tidy-up and monthly deep audit, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
 ---
 
 # Getting started
@@ -49,7 +49,7 @@ Don't ask their Claude plan (Claude Code needs Pro or above, so it's at least th
 ## 4. The owner's computer
 Two things connect it, and an owner may have either or both: **the Claude app** on the computer, with a folder shared from it, which lets a chat work there while the app's open; and **the runner**, set up by one command to paste, which takes jobs even when nobody's around.
 
-**Already connected, from the start page.** The site's start page (anidealab.com/second-brain) has connecting the computer as step 4, with the Claude app, before the first message; an owner from before 22 Dec 2026 may have run the command there instead. So check both ways:
+**Already connected, from the start page.** The site's start page (anidealab.com/second-brain) shows how to connect the computer with the Claude app, so the owner may have done it before this chat; one from before 22 Dec 2026 may have run the command there instead. So check both ways:
 - **A folder shared from the app:** in a cloud chat with the tool, `list_computer_folders`. It fails until the owner has said they trust what's attached to the chat: ask for that (`confirm_repository_trust`; a card comes up) and list again straight away. A failed list isn't a no.
 - **The runner:** `git log` has a "runner is set up" or "Added the Mac parts" commit, or [devices](../../knowledge/systems/devices.md) has a row with `my-pc` or `my-mac` under Runner.
 
@@ -122,7 +122,7 @@ For a Windows PC or a Mac, on Claude's Pro plan or up. Nothing to paste. Give th
 2. In the app, open **Settings, Claude Code, Remote Control**.
 3. Set the dropdown to **"Continue and start new sessions"**.
 4. Turn on **"Let cloud sessions use this computer"** and press **Allow**.
-5. Press **Add folder** and pick one. Any folder will do: the brain doesn't need to be on their computer. (Where the command has put the brain's folder there, pick that one, `<repo name>` in the brain's folder, and turn on its **Worktree** switch if there is one.)
+5. Press **Add folder** and pick **Documents**. (Any folder will do: it's only where a chat starts, and the brain doesn't need to be on their computer. Where the command has put the brain's folder there, pick that one, `<repo name>` in the brain's folder, and turn on its **Worktree** switch if there is one.)
 
 The app has to be open on the computer for a chat to reach it. Its words move as Claude changes: if something isn't where a step says, ask them what the page shows.
 

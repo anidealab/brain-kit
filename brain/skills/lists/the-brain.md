@@ -3,7 +3,7 @@
 The brain's own skills for running this brain: its first session, how to work with an owner new to agents, where things go, hand-offs, the weekly tidy-up, the PC runner and keys. All are the brain's own: written for this brain, and changed freely. A new skill on this topic gets a line here saying when to use it; a copied one goes under a "Copied" heading below them.
 
 ## The brain's own
-- [getting-started](../getting-started/SKILL.md): the first session in a new brain: who the owner is, their first notes, testing the PC runner, and a tour.
+- [getting-started](../getting-started/SKILL.md): the first session in a new brain: who the owner is, their first notes, connecting their computer, and a tour.
 - [guide-mode](../guide-mode/SKILL.md): how agents work with the owner: say the ask back, size it, agree a plan, check in, explain to their level.
 - [brain-spec](../brain-spec/SKILL.md): where each kind of thing goes in the brain and what shape it takes, and how to apply a brain update from AnIdeaLab.
 - [agent-tree](../agent-tree/SKILL.md): how a job is split and handed to agents. Find your role first (coordinator, manager, builder, helper); the job's tiers, set once by the coordinator and written into every brief as model ids; how many at once (no cap); what a brief says. Sessions and project chats are in its `sessions.md`.
