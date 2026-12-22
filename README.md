@@ -1,31 +1,20 @@
 # The AnIdeaLab brain kit
 
-A second brain for working with AI agents: a private GitHub repo of plain Markdown that agents work from. It has a core every agent reads (`CLAUDE.md`), a library of skills for how to do things, and a knowledge library of what the brain knows. It's free, and an owner starts one in four steps and a first message, with nothing to install ([Start a brain](#start-a-brain)). Two extras go on the owner's PC or Mac, if they'd like them: a runner for jobs that need their computer, and Obsidian with a custom AnIdeaLab plugin to see the brain as a map ([On your computer](#on-your-computer-if-you-like)).
+A second brain for working with AI agents: a private GitHub repo of plain Markdown that agents work from. It has a core every agent reads (`CLAUDE.md`), a library of skills for how to do things, and a knowledge library of what the brain knows. It's free, and an owner starts one in four steps, with nothing to install ([Start a brain](#start-a-brain)). Two extras go on the owner's PC or Mac, if they'd like them: a runner for jobs that need their computer, and Obsidian with a custom AnIdeaLab plugin to see the brain as a map ([On your computer](#on-your-computer-if-you-like)).
 
 ## Start a brain
-Four steps, then your first message, and a phone will do (step 4 is for a computer, and you can skip it). Your brain is kept on GitHub, in a private repo that's yours, and your AI agent works in it from your browser.
+Four steps, and a phone will do. A fifth, for your computer, is recommended. Your brain is kept on GitHub, in a private repo that's yours, and your AI agent works in it from your browser.
 
 1. **Get a Claude Pro plan,** or above: [claude.com/pricing](https://claude.com/pricing). Your agent is Claude, and working in a brain needs a paid plan. If you have one already, go on to step 2.
 2. **[Make your brain](https://github.com/new?template_owner=AnIdeaLab&template_name=second-brain&name=my-brain-ail&visibility=private).** The link opens GitHub, where your brain is kept. Sign in, or make a free account, then press "Create repository". Leave it set to Private.
 3. **Connect Claude to your brain.** Open [claude.ai/code](https://claude.ai/code). The first time, Claude needs GitHub connected: press "Connect GitHub" and allow it. Back in Claude, the repo list still says there are none; that's normal. Press "Install the Claude GitHub App", leave All repositories on, and press Install & Authorize. Back in Claude, `my-brain-ail` is in the list. Pick it.
-4. **Connect your computer** (optional), so your agent can do things on your computer too, from any chat: sort out a folder, make a video, set up a program. Paste one line on the computer, and answer its questions (Y is the usual answer). On Windows, in PowerShell (press the Windows key, type powershell, press Enter):
+4. **Say hello.** With `my-brain-ail` picked in Claude, send this:
 
    ```
-   irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/connect.ps1 | iex
+   This is my new second brain. Read CLAUDE.md and get me set up.
    ```
-   On a Mac, in Terminal (press Command and Space, type terminal, press Enter):
-   ```
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/connect.sh)"
-   ```
-   It's the command below, which ends by sending you on to your first message. Skip it if you like: your first chat offers it too.
-
-**Then send your first message.** With `my-brain-ail` picked in Claude, send this:
-
-```
-This is my new second brain. Read CLAUDE.md and get me set up.
-```
-
-It asks you a few questions and sets everything up from there. Every chat after that starts the same way: a new session with `my-brain-ail` selected.
+   It asks you a few questions and sets everything up from there. Every chat after that starts the same way: a new session with `my-brain-ail` selected.
+5. **Use it on your computer too** (recommended), so your agent can do things there from any chat: sort out a folder, make a video, set up a program. Get the [Claude app](https://claude.ai/download) and sign in. Open Settings, Claude Code, Remote Control, and choose "Continue and start new sessions". Turn on "Let cloud sessions use this computer", and press Allow. Press Add folder, and pick Documents. Keep the app open while you use it. For jobs while the app's closed, there's one line to paste: [On your computer](#on-your-computer-if-you-like).
 
 The same steps are on AnIdeaLab's site, [anidealab.com/second-brain](https://anidealab.com/second-brain), with tutorials for your first days with a brain, and you can have AnIdeaLab set yours up for you there if you'd rather.
 
@@ -36,8 +25,8 @@ What those steps do:
 - the kit is free under AnIdeaLab's [terms of use](TERMS.md), which your first chat points you to.
 
 ## On your computer, if you like
-A brain works with nothing on your computer. There are two extras, a few minutes each: step 4 above adds them, and your first chat offers both if you skipped it:
-- **Your computer:** then you can ask your agent to do things on your PC or Mac from any chat, even from your phone: make a video, sort out a folder, set up a program. It only does what you ask, and you can watch each one as it happens. It works best on a computer that's usually on, but it doesn't have to be: a job asked for while it's off runs once it's back on.
+A brain works with nothing on your computer. There are two extras, a few minutes each: your first chat offers both, and the command below adds them:
+- **Your computer, with no app open:** you can ask your agent to do things on your PC or Mac from any chat, even from your phone: make a video, sort out a folder, set up a program. It only does what you ask, and you can watch each one as it happens. It works best on a computer that's usually on, but it doesn't have to be: a job asked for while it's off runs once it's back on.
 - **Obsidian:** a free app that shows your brain as a map on your computer, where you can read and edit your notes.
 
 Both come from one command, below, which your first chat gives you along with what to answer. Every brain is called `my-brain-ail` (the name in step 2's link), so there's no name to type: the command finds your brain, puts a copy of it on your computer and adds what you chose. The command also makes a brain by itself, for anyone who'd rather start from their computer: if you have no `my-brain-ail` yet, it makes one. A brain made before 22 Nov 2026, or one you renamed, has its own name, so your first chat gives you the command with that name in it, `$env:BRAIN_KIT_NAME='<your brain>';` in front on a PC, `BRAIN_KIT_NAME=<your brain>` in front on a Mac:
