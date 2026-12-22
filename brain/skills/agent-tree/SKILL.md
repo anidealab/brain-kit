@@ -23,7 +23,13 @@ Find your row before reading on. Read the rest for your role only.
 ## The tiers
 **The coordinator sets the job's tiers once, from its own model, and writes them into every brief as model ids.** Its model is the job's **top tier**, whatever it's called, on any provider. Below it: **a step down**, **two steps down**, and **the cheapest**. With fewer models below the top, the bottom tiers fold into the cheapest one there is. Everyone below the coordinator takes the tiers from their brief and never counts them again from their own model. "A step down" always means a step down from the job's top tier, never from you.
 
-On Claude's plans in December 2026, top to cheapest: Fable 5.2 (`claude-fable-5-2`), Opus 5.5 (`claude-opus-5-5`), Sonnet 5.5 (`claude-sonnet-5-5`), Haiku 5.5 (`claude-haiku-5-5`). This line is the only place the names go, and it's the owner's to change: when the models change, or their plan or provider has others, put theirs here with the date. So a chat on Opus makes Opus the job's top tier: a step down is Sonnet, and two steps down and the cheapest are both Haiku. A dearer model than the coordinator's (Fable, here) isn't used.
+**Working the tiers out, with no model names to keep up to date**. Only the coordinator does this; everyone else has a brief that names their role and the tiers.
+1. **The top is the model you're running on.** Your session's opening text usually names it; if it doesn't, ask the owner.
+2. **List the models you can start an agent on:** your session's opening text, the agent tool's own choices, or the provider's page of current models. Look, don't remember: newer ones come out after a model has learnt the list.
+3. **Put them in order by the provider's price per token,** dearest first, keeping only the newest version of each line. The next one cheaper than yours is a step down, and so on to the cheapest.
+4. **Leave out any that's dearer than yours.**
+
+So a new model above today's best changes nothing here: a chat opened on it counts it as the top and the old best as a step down, and a chat on the old best leaves it alone. Price only sets the order. How good a model is at a piece is the tier log's to say ([which model builds a piece](#which-model-builds-a-piece)).
 
 | Tier | What it does |
 |---|---|
