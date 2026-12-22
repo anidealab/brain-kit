@@ -24,6 +24,10 @@ gh command line; inside a GitHub Actions job (the workflow's "check" mode, for a
 only a run-workflow tool) through the job's own GITHUB_TOKEN. The self-hosted jobs cost no
 Actions minutes; the check mode costs one or two of GitHub's minutes each time.
 
+It checks runners only. A computer connected by a folder shared from the Claude app has none, so no
+answer here ever means no computer is connected: list_computer_folders says that, and every such
+answer says to look there.
+
 Before pinging, it asks GitHub which runners the repo has (one quick call, with the owner's own gh
 sign-in). A label no runner has can't answer, so it isn't pinged: a brain with no runner at all gets
 its answer in a second or two instead of a minute, and a row whose runner is gone shows as not set up.
@@ -173,7 +177,8 @@ def here(brief=False):
     match = next((r for r in rows if key in [short_host(s) for s in r["spot"]]), None)
     if match and cloud:
         return (f"Device: a cloud session ({os_words()}), not one of the brain's own computers: "
-                f"it can reach them only through their runners. Which are on now: {check} (about a minute). "
+                f"for a job on one, list_computer_folders first (if it fails on trust, confirm_repository_trust, then "
+                f"list again), else its runner. Only if neither answers: {check} (about a minute). "
                 f"Every device, how to reach it and when it's on: {NOTE_REL}.")
     if match:
         line = (f"Device: you're on {match['name']} ({os_words()}, {host}){session_words()}, in {os.getcwd()}. "
@@ -418,12 +423,20 @@ def note_filled():
     return False
 
 
+FOLDERS = ("This checks runners only. A folder shared from the Claude app has none, so before saying no computer "
+           "is connected, look with list_computer_folders (if it fails on trust, confirm_repository_trust, then "
+           "list again).")
+
+
 def status(wait=60, ref="main", ping=False):
     rows = read_devices()
     if rows is None:
         print(f"No {NOTE_REL} in this brain, so there are no computers to check.")
         return 1
     targets = [(r["name"], label) for r in rows for label in r["runners"]]
+    # Computers with a row and no runner: connected by a folder shared from the Claude app, or a session on them.
+    apps = [plain(r["name"]) for r in rows if not r["runners"] and "cloud" not in [s.lower() for s in r["spot"]]]
+    app_line = (f"{', '.join(apps)}: no runner, so not checked here. " if apps else "") + FOLDERS
     repo = find_repo()
     if not repo:
         print("Couldn't tell which GitHub repo this brain is (no GITHUB_REPOSITORY, and git's origin isn't GitHub).")
@@ -443,15 +456,14 @@ def status(wait=60, ref="main", ping=False):
     targets += [(None, label) for label in extras]
     if known == {} and not unset:
         print(f"No runner is set up for this brain: GitHub lists none for {repo}, and {NOTE_REL} has no computer "
-              f"with one. So none of the owner's computers is connected yet. A cloud session is always on.")
+              f"with one. A cloud session is always on. {app_line}")
         return 0
     if (not listed and not known and not ping and not os.environ.get("GITHUB_ACTIONS")
-            and not installer_commits() and not note_filled()):
+            and not installer_commits() and (apps or not note_filled())):
         # A cloud session can't list runners (its proxy refuses), so without this a brand-new brain waits
         # a minute on pings nobody can answer. The installers commit when they set a computer up.
-        print(f"No computer is set up for this brain yet: {NOTE_REL} has none with a runner, git log has no "
-              f"installer's commit ({', '.join(INSTALLER_COMMITS)}), and no computer's note has its facts filled in. "
-              f"Tell the owner now; a cloud session is always on. "
+        print(f"No runner is set up for this brain: {NOTE_REL} has no computer with one, and git log has no "
+              f"installer's commit ({', '.join(INSTALLER_COMMITS)}). {app_line} A cloud session is always on. "
               f"If they say they've run the install command, check again with: devices.py status --ping (up to a minute).")
         return 0
     busy = jobs_now(gh) if targets else {}
@@ -540,10 +552,11 @@ def status(wait=60, ref="main", ping=False):
                      f"(never installed, or removed) | |")
     if len(lines) == 2:
         print(f"No computer in {NOTE_REL} has a runner, and no runner labelled {' or '.join(KIT_LABELS)} answered, "
-              f"so none is set up or on. A cloud session is always on.")
+              f"so no runner is set up or on. {app_line} A cloud session is always on.")
         return 0
     stamp = datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC")
     out = f"Devices, {stamp} (from {NOTE_REL}):\n\n" + "\n".join(lines)
+    out += "\n\n" + app_line
     if clashes:
         out += "\n\n" + "\n".join(clashes)
     if unsure:

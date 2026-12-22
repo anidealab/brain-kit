@@ -47,21 +47,31 @@ Don't ask their Claude plan (Claude Code needs Pro or above, so it's at least th
 - Run `python3 skills/brain-spec/library.py build`, then the checks in the brain spec's "Before you push", and commit and push.
 
 ## 4. The owner's computer
-**Already connected, from the start page.** The site's start page (anidealab.com/second-brain) has connecting the computer as step 4, before the first message, so the owner may have run the command before this chat. If `git log` has a "runner is set up" or "Added the Mac parts" commit, or [devices](../../knowledge/systems/devices.md) has a `my-pc` or `my-mac` row, it's in: don't offer the extras. Test the runner as below, at step 8 in place of the offer, and ask in the same message whether they also said yes to Obsidian, to tell them how to open it (below). If they ran it and neither shows, it stopped partway: ask them to paste what it showed.
+Two things connect it, and an owner may have either or both: **the Claude app** on the computer, with a folder shared from it, which lets a chat work there while the app's open; and **the runner**, set up by one command to paste, which takes jobs even when nobody's around.
 
-**A brain from the template** has nothing on their computer yet, unless it's already connected (above). **Don't offer the extras here:** go on to step 5, and offer them once the brain is set up (step 8), as the first small job. Come back to this step then, or whenever they ask, or whenever a job needs their computer and [devices](../../knowledge/systems/devices.md) has no computer of theirs (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)).
+**Already connected, from the start page.** The site's start page (anidealab.com/second-brain) has connecting the computer as step 4, with the Claude app, before the first message; an owner from before 22 Dec 2026 may have run the command there instead. So check both ways:
+- **A folder shared from the app:** in a cloud chat with the tool, `list_computer_folders`. It fails until the owner has said they trust what's attached to the chat: ask for that (`confirm_repository_trust`; a card comes up) and list again straight away. A failed list isn't a no.
+- **The runner:** `git log` has a "runner is set up" or "Added the Mac parts" commit, or [devices](../../knowledge/systems/devices.md) has a row with `my-pc` or `my-mac` under Runner.
 
-When it's time, offer both extras in one message, explaining each as below, and end it with the question, last, on its own line, in bold: "**Would you like either or both?**" If they want one or both, ask which computer in a short message of its own, ending:
+Either one means their computer's connected: don't offer to connect it. Test it at step 8, in place of the offer: a runner as below, or, with a folder and no runner, as [Connected by the app only](#connected-by-the-app-only) says. With a runner, ask in the same message whether they also said yes to Obsidian, to tell them how to open it (below). If they say they ran the command and there's no sign of the runner, it stopped partway: ask them to paste what it showed.
+
+**A brain from the template** has nothing on their computer yet, unless it's already connected (above). **Don't offer to connect it here:** go on to step 5, and offer it once the brain is set up (step 8), as the first small job. Come back to this step then, or whenever they ask, or whenever a job needs their computer and neither check above finds it (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)).
+
+When it's time and nothing's connected, offer the app first and the command as an extra, in one message, explaining each as below, and end it with the question, last, on its own line, in bold: "**Would you like to connect your computer, and add the extras too?**"
+- **Connect your computer** (the Claude app): from a chat here or on your phone, you can have me use your files and run things on your PC or Mac, while the app's open there. A few clicks, once.
+- **Extras, from one command to paste** (they can be added any time):
+  - **Jobs with nobody there** (the runner): jobs run even with the app closed, such as long ones or ones on a schedule. Each shows in a jobs window on their computer while it runs. A job asked for while the computer's off waits, and runs once it's back on and signed in (within a day).
+  - **Obsidian:** a free app that shows the brain as a map on their computer, where they can read and edit their notes.
+- **How the command goes,** in a line: one paste and a few yes or no questions, then it sets itself up, once. Don't give a time.
+
+If they want neither, say they can ask for them any time, and go to step 5. If they want to connect it, give them [the app's steps](#connecting-with-the-claude-app). If they want the extras, ask which computer in a short message of its own, ending:
 
 > **What computer would they go on?**
 > **Windows, macOS or Linux?**
 
 Take their answer the first time. You can't see their computer from a cloud session (its start line says it's a cloud session), so ask rather than guess.
-- **Their computer** (the runner): from any chat, even on their phone, they can have you do things on their PC or Mac: make a video, sort out a folder, set up a program. Each job shows in a jobs window on their computer while it runs. It works best on a computer that's usually on, but it doesn't have to be: a job asked for while it's off waits, and runs once it's back on and signed in (within a day).
-- **Obsidian:** a free app that shows the brain as a map on their computer, where they can read and edit their notes.
-- **How it goes,** in a line: one command to paste and a few yes or no questions, then it sets itself up, once. Don't give a time.
 
-If they want neither, say they can ask for them any time, and go to step 5. If they want one or both, give them the one command for their computer; its questions say what each does, so leave the answers to them. The command finds the brain by its name, `my-brain-ail`, which the template link gives every brain, and asks no name. So first check this repo's name (`git remote get-url origin`, the last part): if it's `my-brain-ail`, give the command as it is; if it isn't (a brain made before the name was set, or renamed), give the version with its name in, below, or the command would make a second brain called `my-brain-ail`.
+Then give them the one command for their computer; its questions say what each does, so leave the answers to them. The command finds the brain by its name, `my-brain-ail`, which the template link gives every brain, and asks no name. So first check this repo's name (`git remote get-url origin`, the last part): if it's `my-brain-ail`, give the command as it is; if it isn't (a brain made before the name was set, or renamed), give the version with its name in, below, or the command would make a second brain called `my-brain-ail`.
 - **Windows,** in PowerShell: `irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.ps1 | iex`. With another name: `$env:BRAIN_KIT_NAME='<this repo's name>'; irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.ps1 | iex`
 - **Mac,** in Terminal: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.sh)"`. With another name: `BRAIN_KIT_NAME=<this repo's name> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.sh)"`
 - **Linux:** there's no command for Linux yet. Say so: Obsidian has a Linux version at obsidian.md they can install themselves, and the brain works without a runner. Save "Add the runner on Linux, once the kit has one" as a task they hold, and go on.
@@ -106,6 +116,26 @@ Then add the computer to [devices](../../knowledge/systems/devices.md) (the inst
 - **They skipped the runner** when installing: say they can set it up any time with one command, and give them the one in the my-pc skill's "Setting it up again".
 - **No GitHub tool in this session** to start a workflow: say so, and that the owner can connect GitHub to Claude (claude.ai/code shows how) and start a new session; carry on with the rest.
 
+### Connecting with the Claude app
+For a Windows PC or a Mac, on Claude's Pro plan or up. Nothing to paste. Give the owner these steps in one message, and ask them to say when they've done the last one:
+1. **Get the app** from claude.ai/download, install it the normal way, open it and sign in with the same account as this chat. Not Claude Code's command-line installer: that's a pasted line, the kind an antivirus stops.
+2. In the app, open **Settings, Claude Code, Remote Control**.
+3. Set the dropdown to **"Continue and start new sessions"**.
+4. Turn on **"Let cloud sessions use this computer"** and press **Allow**.
+5. Press **Add folder** and pick one. Any folder will do: the brain doesn't need to be on their computer. (Where the command has put the brain's folder there, pick that one, `<repo name>` in the brain's folder, and turn on its **Worktree** switch if there is one.)
+
+The app has to be open on the computer for a chat to reach it. Its words move as Claude changes: if something isn't where a step says, ask them what the page shows.
+
+**When they say it's done,** look for the folder (`list_computer_folders`, with the trust step above). If it isn't there, check the app is open, the account is the same as this chat's, and step 4's switch is on. Still nothing: leave it, save "Finish connecting my computer" as a task they hold, and offer the command instead.
+
+### Connected by the app only
+A folder is listed and there's no runner. Their computer **is** connected: don't say it isn't, and don't ask for the command before using it. Try it as the first small job (step 8):
+1. Ask them to trust the chat's files if the list needs it, then `request_computer_folder` for the folder (they tap Allow).
+2. Run one harmless command that only reads: the computer's name, its Windows or macOS version, memory, graphics card and disks. On Windows, the runner test's command above does it. On a Mac: `hostname -s; sw_vers -productVersion; echo "$(( $(sysctl -n hw.memsize) / 1073741824 )) GB"; system_profiler SPDisplaysDataType | grep "Chipset Model"; df -H /`. The first command asks them once more.
+3. Put what it found, dated, in the computer's note ([the PC's](../../knowledge/systems/my-pc.md) under "What's on the PC", or `knowledge/systems/my-mac.md`, made if the brain hasn't one).
+4. Add its row to [devices](../../knowledge/systems/devices.md): its name ("<Name>'s PC" or Mac, linked to its note), "a folder shared from the Claude app" as its way in, on while it's on and the app's open, what it's good for, `—` under Runner, and under Spot it the computer's name in backticks. Commit and push.
+5. Tell them in two lines, and, once, that the command can add jobs with the app closed and Obsidian any time.
+
 ## 5. Show them around, briefly
 **First, in a claude.ai/code chat, one approval** (after the computer and Obsidian, so it doesn't come before what they came for): say "One tap to approve: it keeps the brain's settings working in every chat, whatever you attach", and send the cloud environment's setup script for approval, the way [the nudge's note](../handoff/nudge-settings.md#in-every-cloud-chat-whatever-its-repos) says. It's for the agents, not the owner: don't explain it further unless asked. No such tool in this chat, or they say no: skip it, and don't ask again.
 
@@ -136,33 +166,23 @@ If they said they have files to bring in, it's a job of its own, after this one:
 - Run the checks, commit ("Set up <Name>'s brain") and push.
 - Tell the owner in three lines what's set up.
 - **Then one optional line, as it is:** "If you'd like me to reach any website from a chat, not just the usual ones, there's a two-minute tutorial for giving me full access: anidealab.com/second-brain/tutorials#full-access. Otherwise you're all set as you are." In a chat on that full-access environment, the agent sends the cloud setup's approval there too, as step 5 does: each environment keeps its own setup script.
-- **A brain from the template whose computer is already connected** (step 4's first paragraph): test the runner now, as the first small job, and tell them how to open Obsidian if they chose it.
-- **A brain from the template, with nothing on their computer:** offer the extras as the first small job, its name on a line of its own ("**First small job: add your computer to your brain**"), then underneath what it opens up: right now the brain only knows what they type or attach in a chat; with their computer added, it can use what's on it (their files and folders, including a chat history exported from another AI app, which you can bring in and file the same way as their notes), run programs and bigger jobs there, and show the brain as a map in Obsidian. Then step 4's words for each extra and how it goes, ending with its question; if they say yes, ask which computer in the next message, as step 4 says, and do step 4. If they say no or not now, say they can ask any time, and that you'll offer it again when a job needs their computer (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)), and save "Add my computer to my brain" as a task they hold.
-- **Where the brain's folder is on their computer** (a brain from the installer, or one whose computer is connected and tested), make step 9's offer now, and suggest the first job once they've answered it or it's set up.
+- **A brain from the template whose computer is already connected** (step 4's checks): test it now, as the first small job: a runner as step 4 says, telling them how to open Obsidian if they chose it, or, with no runner, as [Connected by the app only](#connected-by-the-app-only) says.
+- **A brain from the template, with nothing connected:** offer to connect it as the first small job, its name on a line of its own ("**First small job: connect your computer to your brain**"), then underneath what it opens up: right now the brain only knows what they type or attach in a chat; with their computer connected, it can use what's on it (their files and folders, including a chat history exported from another AI app, which you can bring in and file the same way as their notes) and run programs and bigger jobs there. Then step 4's words, the app first and the command as an extra, ending with its question; then do what they pick, as step 4 says. If they say no or not now, say they can ask any time, and that you'll offer it again when a job needs their computer (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)), and save "Connect my computer to my brain" as a task they hold.
+- **An owner with the runner and not the app** (a brain from the installer, or one whose runner is tested): make step 9's offer now, and suggest the first job once they've answered it or it's set up.
 - Then suggest one small first job that fits what they said they want, sized the guide-mode way: bringing their files in, if they have some. If their work is a profession in the [professionals toolkit](../professionals-toolkit/SKILL.md), read its file first: it's what AnIdeaLab's site showed them the brain doing, so pick from it.
 
 ## 9. One more extra: Claude on their computer
-The last thing in the setup, and only an extra: everything works without it. You offer it, in this chat, once, after every other step is done; the command never installs it.
+Only for an owner who has the runner and not the app: their brain's folder is on their Windows PC or Mac (the command put it there, and the computer's note says where), and `list_computer_folders` shows no folder of theirs. Anyone else skips this (and so does Linux). It's an extra: everything works without it. Offer it in this chat, once, after every other step is done; the command never installs the app.
 
-**Who gets the offer:** an owner whose brain's folder is on their Windows PC or Mac (the command put it there, and the computer's note says where). A brain from the template with nothing on their computer gets it once the computer has been added and its runner tested (step 4), not before. No folder there, or Linux: don't offer it.
-
-**What it is:** the Claude desktop app on their computer, signed in, with the brain's folder in its list, so they can start a chat from their phone that runs on the computer itself. **Why they'd want it:** the runner sends each job off and waits for its answer, so back-and-forth work on their computer (fixing something by trial and error, working through a folder with them) is much quicker in a chat that's already there. One big job takes about the same either way. The facts behind it, and how an agent works in such a chat: the my-pc skill's ["A connected folder"](../my-pc/SKILL.md#which-way-onto-the-computer).
+**Why they'd want it:** the runner sends each job off and waits for its answer, so back-and-forth work on their computer (fixing something by trial and error, working through a folder with them) is much quicker in a chat that's working there. One big job takes about the same either way. How an agent works in such a chat: the my-pc skill's ["A connected folder"](../my-pc/SKILL.md#which-way-onto-the-computer).
 
 Offer it in words like:
 
 > **One more extra: Claude on your computer**
-> When I do something on your computer now, I send it there as a job and wait for the answer. With the Claude app on your computer, you can start a chat from your phone that works on the computer itself, which is a lot quicker for back-and-forth work there. It's optional: everything works without it.
+> When I do something on your computer now, I send it there as a job and wait for the answer. With the Claude app on your computer, I can work on it directly from a chat, which is a lot quicker for back-and-forth work there. It's optional: everything works without it.
 >
 > **Would you like to set it up?**
 
 **If they say no, or not now:** say they can ask any time, and go on to the first job. Don't save a task, and don't ask again: the my-pc skill offers it once more only after a job it would have made quicker.
 
-**If they say yes,** give the steps in one message, and ask them to say when they've done the last one:
-1. **Get the app.** Download Claude for their computer from claude.ai/download, install it the normal way, open it and sign in with the same account as this chat. Not Claude Code's command-line installer: that's a pasted line, the kind an antivirus stops.
-2. **Let their phone in.** In the app: Settings, Claude Code, Remote Control. Turn on the switch that lets their phone and claude.ai start sessions on this computer.
-3. **Add the brain's folder,** under Folders on the same page, with its **Worktree** switch on: the brain's folder above, not their home folder. The list offers folders Claude Code has been used in, so if the brain's isn't there, they start one chat in that folder from the app's Code tab first. On a Mac there's one more switch for the folder, "Let cloud sessions run commands here in auto mode": on, so a cloud chat like this one can use the folder too, when they tap Allow.
-4. **Try it from their phone.** In the Claude app on their phone, start a new Code session, pick their computer and the brain's folder, and ask "where are you running?". That chat's first line says it's on their computer.
-
-The app has to be open on the computer for their phone to reach it. The page's own words move as Claude changes, so go by what they see: if a switch isn't where a step says, ask them what the page shows.
-
-**When they say it worked,** add it to the computer's row in [devices](../../knowledge/systems/devices.md), under its ways in ("a folder connected to the Claude app, for chats from their phone", and on a Mac "and from a cloud chat"), and a dated line in the computer's note; commit and push. **If their phone doesn't show the computer:** the same account on both, the app open on the computer, step 2's switch on. Still nothing: leave it, tell them everything works as it is, and save "Finish Claude on my computer" as a task they hold only if they want to come back to it.
+**If they say yes,** give them [step 4's app steps](#connecting-with-the-claude-app), with the brain's folder as the folder to add. **When they say it's done** and the folder shows, add it to the computer's row in [devices](../../knowledge/systems/devices.md), under its ways in ("a folder shared from the Claude app"), and a dated line in the computer's note; commit and push. If it doesn't show, go by step 4's checks; still nothing: tell them everything works as it is, and save "Finish Claude on my computer" as a task they hold only if they want to come back to it.

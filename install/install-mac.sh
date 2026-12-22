@@ -397,7 +397,7 @@ if mode == "new":
     edit("README.md", "- **Giving it files:**",
          "- **Giving it files:** in a chat, I attach them, or tell the agent where they are on my Mac.")
     edit("README.md", "- **Extras:**",
-         "- **Extras:** Obsidian and the Mac runner are extras, and the brain works without them. To add one, I ask an agent, which gives me one command to paste ([the first session's step 4](skills/getting-started/SKILL.md#4-the-owners-computer)).")
+         "- **Extras:** connecting my computer (the Claude app), Obsidian and the Mac runner are extras, and the brain works without them. To add one, I ask an agent: it gives me the app's few steps, or one command to paste ([the first session's step 4](skills/getting-started/SKILL.md#4-the-owners-computer)).")
     skills = len([d for d in os.listdir(os.path.join(work, "skills")) if os.path.isfile(os.path.join(work, "skills", d, "SKILL.md"))])
     with open(os.path.join(work, "README.md"), encoding="utf-8") as f:
         count = re.search(r" \d+ to start,", f.read())

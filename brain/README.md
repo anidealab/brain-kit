@@ -20,4 +20,4 @@ The **[tasks index](knowledge/tasks/README.md)** is the "now" page: everything i
 - **Giving it files:** in a chat, I attach them, or tell the agent where they are on my PC.
 - **Brain updates:** AnIdeaLab sends fixes and new parts. The weekly tidy-up tells me what each one does, and applies it only if I say go ([brain updates](knowledge/systems/brain-updates/README.md)).
 - **Keys** for services go in this repo's Actions secrets, never in a chat: the agent gives me one command to paste, which opens the page that makes the key and saves it there ([keys and accounts](knowledge/systems/keys-and-accounts.md)).
-- **Extras:** Obsidian and the PC runner are extras, and the brain works without them. To add one, I ask an agent, which gives me one command to paste ([the first session's step 4](skills/getting-started/SKILL.md#4-the-owners-computer)).
+- **Extras:** connecting my computer (the Claude app), Obsidian and the PC runner are extras, and the brain works without them. To add one, I ask an agent: it gives me the app's few steps, or one command to paste ([the first session's step 4](skills/getting-started/SKILL.md#4-the-owners-computer)).

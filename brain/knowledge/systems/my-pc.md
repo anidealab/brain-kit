@@ -1,11 +1,11 @@
 ---
-about: "The owner's Windows PC: how agents reach it (the my-pc runner), the brain's folder on it and its layout, and what's on it. Read for facts about the PC; how to run a job is the my-pc skill."
+about: "The owner's Windows PC: how agents reach it (a folder shared from the Claude app, or the my-pc runner), the brain's folder on it and its layout, and what's on it. Read for facts about the PC; how to run a job is the my-pc skill."
 tags: [the-brain]
 updated: {KIT_DATE}
 ---
 # The owner's PC
 
-The PC is a GitHub Actions self-hosted runner for this brain's repo, labelled `my-pc` (and `gpu` with an NVIDIA card), started hidden when the owner signs in to Windows, under their own account, so it runs while they're signed in (a PC set up by an earlier kit starts it through a small script at sign-in, or runs it as a Windows service; both still work, and the my-pc skill has the one command that moves it). The installer set it up; `skills/my-pc/setup-runner.ps1` sets it up again. **How to run a job on it** is the [my-pc skill](../../skills/my-pc/SKILL.md). `skills/my-pc/check-setup.ps1` checks the whole setup and changes nothing; with `-Send` its report also lands on this shelf, as `setup-check.md`.
+Agents reach the PC by a folder shared from the Claude app, by a runner, or both ([which way](../../skills/my-pc/SKILL.md#which-way-onto-the-computer)). With no install command run, there's no runner, and the folder lines below don't apply. With one, the PC is a GitHub Actions self-hosted runner for this brain's repo, labelled `my-pc` (and `gpu` with an NVIDIA card), started hidden when the owner signs in to Windows, under their own account, so it runs while they're signed in (a PC set up by an earlier kit starts it through a small script at sign-in, or runs it as a Windows service; both still work, and the my-pc skill has the one command that moves it). The installer set it up; `skills/my-pc/setup-runner.ps1` sets it up again. **How to run a job on it** is the [my-pc skill](../../skills/my-pc/SKILL.md). `skills/my-pc/check-setup.ps1` checks the whole setup and changes nothing; with `-Send` its report also lands on this shelf, as `setup-check.md`.
 
 ## Folder layout
 **The brain's folder on this PC:** `C:\ai-link-ail`
