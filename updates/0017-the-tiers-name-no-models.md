@@ -27,3 +27,5 @@ Nothing changes on your computer, and nothing needs installing.
 3. **Leave the records alone.** The tier log, reports, the owner's own words, a job's tiers in its task note, and code that calls a model by its id all name models on purpose.
 4. **The report,** `0017-report.md`: fill in its sections (for a brain that took earlier updates in the same go, what their messages ask of the report goes in it too, since there's one report), saying whether step 2 found a list and what was kept from it. Then `python3 skills/brain-spec/brain_update.py finish`, commit and push. The "Send brain update reports" run for your push should say "Sent 0017-report.md"; if it says "didn't take", run that workflow by hand once.
 5. **Tell the owner,** in a line or two: "Brain update from AnIdeaLab applied: when a new AI model comes out, your brain works out where it fits by itself." For a brain that took earlier updates too, their lines as their messages say.
+
+The exemplar, the kit's brain at this update: https://github.com/AnIdeaLab/brain-kit/tree/1fcce70b4035790cd7d624e371d007fab9e9849e/brain. `compare` prints it too.
