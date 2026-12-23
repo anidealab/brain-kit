@@ -43,6 +43,8 @@ Checks never go in `Edits\<job>\`: that's the folder the owner opens to watch th
 3. **Sound:** the clips' own sound, a music bed, a voiceover the music ducks under, mixed and brought to a loudness target.
 4. **Exports** `<job> - edit.mp4` (the first clip's shape, or `--size`), `<job> - vertical.mp4` (1080x1920 for Reels, TikTok and Shorts), `captions.srt` if asked, one still per shot in `stills\`, and `done.json` (the shots used and the options that differed from the plain ones).
 
+**The vertical cut is the whole edit, cropped.** A short piece for a phone, out of a longer film, is usually a job of its own, cut from the clips again (`--size 1080x1920 --vertical none`).
+
 **A run writes over the job's last one,** so copy a take someone has seen to another name, and check the copy, before you render again.
 
 With no options it makes a plain edit: whole clips, straight cuts, half-second fades at each end, the clips' own sound at -14 LUFS, and a centred vertical cut.
@@ -74,7 +76,7 @@ Give them as flags, or in `edit.json` under the same names with underscores, so 
 | `--no-stills` | Skip the stills. |
 
 **What it can't do.** It's a tool, not a limit: where a job needs one of these, use plain FFmpeg or [video made from code](../hyperframes/SKILL.md), before or after it.
-- **One picture track:** it can't lay a picture over another shot's sound. Someone talking on under other shots is their sound as the `--voiceover`, with `--clip-audio 0`.
+- **One picture track:** it can't lay a picture over another shot's sound. Someone talking on under other shots is their sound as the `--voiceover`, with those shots' own `"audio"` low or off.
 - **No titles or logos,** and one plain caption style.
 - **One LUT for every shot,** so clips from different cameras won't match by themselves: grade copies towards the best-looking one first.
 - **No noise cleaning** (FFmpeg has `highpass` and `afftdn`), **and no steadying without gyro data** (its `vidstabdetect` and `vidstabtransform` work from the picture).
