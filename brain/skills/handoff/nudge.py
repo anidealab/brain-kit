@@ -275,10 +275,22 @@ def agent_nudge(hook, conf, session, agent):
     return out, (path, dict(state, agent_id=agent, last_mark=mark, size=size, event="PostToolUse", at=stamp()))
 
 
+def just_now(when, seconds=20):
+    """Whether a stamp is from the last few seconds. A cloud chat with one repo loads the hooks twice, from the brain's
+    own settings and from the home folder's (cloud-setup.sh), and the second must not take the first's work for a new compact."""
+    try:
+        then = datetime.strptime(str(when), "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return 0 <= (datetime.now(timezone.utc) - then).total_seconds() < seconds
+
+
 def compacted(hook, conf, session):
     """The chat has just compacted: hand it its note back, and start its nudges again."""
     path = state_file(conf, session)
     state = load_state(path)
+    if just_now(state.get("compacted_at")):
+        return None, None  # a second copy of this hook, on the same compact: the first has said it
     note = saved = None
     log = os.path.expanduser(str(hook.get("transcript_path") or ""))
     if os.path.isfile(log):
