@@ -106,6 +106,7 @@ The brain is the only memory agents share. A chat ends, a task closes, and next 
 | Research, findings, numbers, how something works | A note on the project's shelf, or `subjects/`, as soon as it's found |
 | The owner's answer or choice | The decisions shelf, straight away, in their words |
 | How to do a kind of job better | The skill's `LESSONS.md` |
+| How a whole job was done, to repeat it | A skill, written as [a way of working](saving-a-way-of-working.md) |
 | Something that slowed you down | The [friction log](../../knowledge/ideas/friction-log.md); friction with a project's own code goes in its repo's `CLAUDE.md` |
 | Where a job stands | Its task note, rewritten in place |
 | Code, a site, media | The project's own repo, or the PC |
@@ -141,6 +142,7 @@ A website, an app, a game, scripts that run the business, a data pipeline: once 
 - **Code** for a project lives in the project's own repo, with its own `CLAUDE.md` ([above](#a-project-with-code-gets-its-own-repo)).
 
 ## A skill
+- **A skill is a goal, a few lines in the sand, and facts to look up:** what a good result is, what mustn't be crossed, and what cost time or money to find out. How to do the job is the agent's; an exact order goes in only where a wrong step breaks something, and what one job chose stays that job's. **Before you write or rewrite one, or save how a job was done,** read [saving a way of working](saving-a-way-of-working.md): whether it needs a skill at all, the test for every line, and whose word a line is.
 - **Copying one in:** [copy-skills](../copy-skills/SKILL.md) says how. **Write one when a job is worked out from scratch a second time:** that's know-how nobody saved, and the next agent would work it out again.
 - **A folder,** `skills/<name>/`, in lower-case words with hyphens, holding `SKILL.md` and any files it needs. A script that finds the repo from its own place counts folders up to the root, so moving it to another depth breaks that count: fix it and run it.
 - **A line saying when to use it, in a list by topic** in `skills/lists/`, for every skill, the brain's own and copied: one line per skill, in the list for the job it serves most, or in a new list linked from the [skills list](../README.md) under "The lists by topic". **A list is named for a kind of job** ("voice, calls and texts", "databases") or a tool, **never a venture or project:** projects end or change and a list named for one goes stale with it, while a kind of job doesn't. A venture finds its skills the other way round: its note on the ventures shelf, and its repo's `CLAUDE.md` if it has one, link the topic lists it uses and say anything only it needs. `library.py check` flags a list named like a venture or project folder. The brain's own come first in a list, under a "The brain's own" heading, and the copied ones follow under "Copied". Why: the brain's own were written for this brain, so read them before a copied one on the same job, and they're changed freely while a copied one stays as it came. The skills list itself names only the few most jobs need, and stays short because every agent reads it: `library.py check` flags it past 8 KB, and the kit's own lines stay under 6 KB, so there's room for the owner's.
@@ -152,19 +154,19 @@ A website, an app, a game, scripts that run the business, a data pipeline: once 
 - **Under 500 lines.** Past that, move detail into a file in the skill's folder and link it ([skill-creator](../skill-creator/SKILL.md) helps write and test one).
 
 ### How skills learn
-- **A lesson** is one dated line, saved when a skill let you down (a step that was wrong, missing or out of date) or when the owner corrected work done with it. Say what happened and what to do instead, kept general like the skill.
+- **A lesson** is one dated line, saved when a skill let you down (something in it was wrong, missing or out of date) or when the owner corrected work done with it, in their words. Name the job, and say what happened, why, and what to weigh next time, so a reader can tell whether theirs is alike. Only a fact, or a line that was wrong, goes in flat.
 - **`LESSONS.md`, in the skill's folder,** holds them, newest at the top. It exists once the skill has a lesson, and starts like this:
   ```
   # Lessons: <skill name>
   *What agents learned using this skill in the brain, one dated line each, newest at the top.*
 
-  - **{KIT_DATE}:** what happened, and what to do instead.
+  - **{KIT_DATE} (the job):** what happened, why, and what to do or weigh next time.
   ```
 - **The skill links it,** near the top of a skill the brain made itself, and in an `## In this brain` section at the very end of one the kit gave it (the kit's own or a copied one), with this line:
   ```
   Lessons from using this skill in the brain: [LESSONS.md](LESSONS.md).
   ```
-- **The weekly tidy-up** ([brain-audit](../brain-audit/SKILL.md)) folds every skill's lessons into its steps, the kit's own and copied ones too.
+- **The weekly tidy-up** ([brain-audit](../brain-audit/SKILL.md)) works each lesson that earns its place into its skill, the kit's own and copied ones too, and takes out lines a skill this brain made no longer needs.
 
 ## Reaching a service
 To work with a service (a shop's platform, a mailing tool, a booking system, a bank's feed), an agent goes in this order:
@@ -193,7 +195,7 @@ AnIdeaLab, which makes the brain kit this brain was started from, sends updates 
 
 **The owner's own goes beside the kit's lines, not in them.** Much of this brain came from the kit, and each update merges the kit's newer lines in. A kit line an agent rewrote to make it the owner's clashes at the next update: git can't tell their part from the kit's, so the kit's comes back and an agent has to notice. So never rewrite a kit line to make it the owner's; put theirs somewhere that's theirs:
 - **A default or gate the owner changes:** their words in a decision note, and a line in a section "## The owner's own" at the end of the core (make it if it isn't there, opening with "Where these differ from the lines above, these win."), linking that note. The kit's line above stays as it is. A dropped sign-off is the one exception, with its fixed line (below).
-- **A lesson about a skill the kit gave the brain** (its own or a copied one): folded into a section "## In this brain" at the end of its `SKILL.md`, saying which step it changes, not into the kit's steps. A skill the brain made itself has its lessons folded into its steps.
+- **A lesson about a skill the kit gave the brain** (its own or a copied one): folded into a section "## In this brain" at the end of its `SKILL.md`, saying which step it changes, not into the kit's steps. A skill the brain made itself has its lessons folded into its own text.
 - **The owner's own lines in a kit note** (their routines, their folders, their keys, a way they work): in the note's own section or table for them ("The owner's own", or a section of that name at its end), not among the kit's lines.
 - **The brain's own history** (when it took an update, what it added, a count it had): in its area page's history, never inside a kit sentence.
 When an update clashes where an agent did rewrite a kit line, sort it into this shape once, as you resolve the clash, so the next update merges cleanly.
