@@ -17,7 +17,7 @@ description: "When to use it, in a sentence or two: all an agent sees before ope
 ---
 
 # Making invoices
-The skill's steps, as they'll read in the brain's SKILL.md...
+The skill, as it'll read in the brain's SKILL.md...
 
 <!-- skill-file: invoice.py -->
 ```python
@@ -37,7 +37,7 @@ A small template.
 
 Anything else the link might be:
 - **A GitHub folder or repo of skills** (a `SKILL.md` and files beside it): copy it in as [copy-skills](../copy-skills/SKILL.md#copying-one-in) says.
-- **A file in another shape** (plain text, a prompt, a web page that explains a way of working): read it; if it describes a skill, write that skill with [skill-creator](../skill-creator/SKILL.md), keeping its steps and words where they're good, and say in the list line where it came from. If it isn't a skill, tell the owner what it is and save nothing.
+- **A file in another shape** (plain text, a prompt, a web page that explains a way of working): read it; if it describes a skill, write that skill with [skill-creator](../skill-creator/SKILL.md), by the brain's test for what goes in one ([saving a way of working](../brain-spec/saving-a-way-of-working.md)): its goal, its lines in the sand and its facts, in its own words where they're good, not the choices of the one job it came from. Say in the list line where it came from. If it isn't a skill, tell the owner what it is and save nothing.
 
 ## How
 1. **Read it, writing nothing:**
@@ -65,4 +65,4 @@ Anything else the link might be:
 **If the link can't be reached** (a session whose network is limited, or a private file), the script says so. Ask the owner for a link anyone can open, or to paste the file into the chat; a pasted file is read and saved the same way: write it to a file in a scratch folder outside the brain and give the script that path.
 
 ## For whoever packages skills
-Write the skill as you'd want it in a brain: steps that stand alone, the core's gates kept (money, secrets, the sign-off, the owner's voice), a key named as an Actions secret and put in with add-a-key, never in the file. Keep it under 500 lines and the scripts short. Check it reads with `apply_skill.py show <file>` before sending the link.
+Write the skill as you'd want it in a brain: its goal, the few lines it mustn't cross, and the facts and traps an agent would get wrong without it, with your own job's choices given as examples ([saving a way of working](../brain-spec/saving-a-way-of-working.md)); the core's gates kept (money, secrets, the sign-off, the owner's voice), a key named as an Actions secret and put in with add-a-key, never in the file. Keep it under 500 lines and the scripts short. Check it reads with `apply_skill.py show <file>` before sending the link.

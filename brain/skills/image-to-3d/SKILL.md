@@ -15,13 +15,13 @@ From a picture of one object to a GLB, the 3D file format a browser, a game engi
 Keep the GLB as it first came back, beside any fixed copy, so every change can be compared with it. It's big (often 10 MB or more): keep it on the owner's computer or in the project's own place, not in this repo.
 
 ## 1. The picture
-A photo works if the object is alone on a plain background. Most often a made one works better: a few cheap pictures through [fal](../fal/SKILL.md) (under a cent each on FLUX.1 schnell; the owner's go for the spend first, as that skill says). What makes a good one:
+A photo works if the object is alone on a plain background, and for a real thing (a product, a part) its own photo is the one to use: a made picture is cleaner, but it's of something else. When the thing is still an idea, make the picture: a few cheap ones through [fal](../fal/SKILL.md) (under a cent each on FLUX.1 schnell; the owner's go for the spend first, as that skill says). What makes a good one, photo or made:
 - the whole object alone, centred, fully in frame with a clear margin all round, nothing cropped;
 - a three-quarter view from slightly above;
-- a plain, flat, light-grey studio background: no ground, scenery, fog or text; soft, even light, gentle shadows;
+- a plain, flat, light-grey studio background (for a white or pale-grey object, a plain colour it doesn't have: the cut-out goes by colour): no ground, scenery, fog or text; soft, even light, gentle shadows;
 - the parts that move, if any, shown plainly (a hinge, a lid partly open), since the model guesses what it can't see.
 
-Make a few that differ in one thing, show them on one labelled sheet, and let the owner pick.
+When the look is still open, make a few that differ in one thing, show them on one labelled sheet, and let the owner pick.
 
 ## 2. Cut the background out
 In the AI job, or anywhere with Python:

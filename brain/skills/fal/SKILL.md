@@ -78,7 +78,7 @@ fal's prices on 13 Nov 2026, as a guide to what's cheap; they change, and `--pri
 - **A look to choose from:** a few cheap stills or 5-second clips of a style, a camera move or a mood, made before a build and shown to the owner to pick.
 
 ## Getting good results cheaply
-- **Make several cheap ones, not one dear one.** Four clips on a cheap model cost less than one on the dearest. Vary one thing in each (the camera, the light, the pace), show them side by side on one labelled sheet, and let the owner pick.
+- **Several cheap ones while the direction is open,** one good one once it's picked. Four clips on a cheap model cost less than one on the dearest, so vary one thing in each (the camera, the light, the pace), show them side by side on one labelled sheet, and let the owner pick. Pay for a dear one when the clip itself will be used, or when the cheap ones can't show the thing in question.
 - **Image to video keeps a look steady.** Make the still first, which is cheap and quick to try again, then animate the pick.
 - **Price a model you haven't used** before planning a batch around it. Some are priced per token or per "unit", where the estimate is rougher: read the docs page's Pricing lines, and start with one run.
 - **Model names and ids change.** If an endpoint named here isn't found, search for it.
