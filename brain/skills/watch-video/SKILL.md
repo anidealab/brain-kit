@@ -29,15 +29,15 @@ Then read `index.md`, and open `sheet.jpg` and the frames in `scenes/` as images
 
 ## Ways to use it
 - **Check a video an agent made** before showing anyone: run it on the output, look at the sheet for dead frames, bad crops, text running off the edge or a frozen stretch, and fix them.
-- **Pick the best moments from raw footage:** the motion column finds the action, loudness finds the shouts and the crashes, scene changes split long recordings, and a `--range` sheet shows one moment in detail. Write the picks as in and out times.
+- **Pick the best moments from raw footage:** the motion column finds the action, loudness finds the shouts and the crashes, scene changes split long recordings, and a `--range` sheet shows one moment in detail. All three find the loud and the fast: quiet moments (vows, an interview, a slow walk through a house) don't spike, so find those in the transcript and closer sheets. Write the picks as in and out times.
 - **Follow a talking video:** the transcript with times, plus a sheet, is usually enough to cut or caption it.
 - **Hand a builder a moment, not only a still.** When a reference video's pictures (its illustrations, scenes or graphics) are remade as assets of the owner's own, a still and a one-line note lose what the moment says and how it moves: what looks like one action in the still can turn out, with the frames and words around it, to be another, making a different point. So for every picture handed to a builder (you or an agent), give three things:
   1. **The still** at the exact time (keep each moment's time to the tenth of a second when you pick it; `--at` grabs it).
-  2. **A motion sheet:** frames every 0.5 s from about 4 s before to 6 s after, in one grid, so the builder sees what grows, spreads, breaks or vanishes, in what order and from where.
-  3. **The words around it:** the transcript from about 10 s before to 10 s after, so it builds the point the picture makes, not only how it looks.
+  2. **A motion sheet:** frames right through the change, in one grid, so the builder sees what grows, spreads, breaks or vanishes, in what order and from where.
+  3. **The words around it,** if anything's said, so it builds the point the picture makes, not only how it looks.
 
-  [`moment_context.py`](moment_context.py) makes 2 and 3 for a list of moments (`NN seconds name` a line) from the video and `watch_video.py`'s `transcript.srt`; its top has the command. Run it where the video is. The builder writes down, per moment, what's said, how it moves, what theirs does and what was lost, and builds what's said and how it moves.
-- **Learn a film's camera, shot by shot** (shot types, what each shot shows, the moves, how far and how fast, how they land on the word): [studying a film's camera](camera-study.md). A sparse pass finds the shots, then frames every 0.1 s or closer in each, the move measured with `camera_motion.py`, one small agent a shot writing fixed stats, and the stats added up. It's a big job: an agent a shot, about 150 in a first study, so agree it with the owner first.
+  [`moment_context.py`](moment_context.py) makes 2 and 3 for a list of moments (`NN seconds name` a line) from the video and `watch_video.py`'s `transcript.srt`; its top has the command. Left alone it takes a frame every 0.5 s from 4 s before to 6 s after, and the words 10 s either side; `--before`, `--after` and `--words` fit it to the moment. Run it where the video is.
+- **Learn a film's camera, shot by shot** (shot types, what each shot shows, the moves, how far and how fast, what they land on): [studying a film's camera](camera-study.md). `camera_motion.py` finds the shots and measures the moves. A few shots is a small job; a whole film can be an agent a shot, about 150 in a first study, so agree that with the owner first.
 - **A second opinion:** a model that watches video itself, such as Google's Gemini through its API, sees motion that stills miss. It needs a key and is paid per use, so it's the owner's go first.
 
 ## Things to know

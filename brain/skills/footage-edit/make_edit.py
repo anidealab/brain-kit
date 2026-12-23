@@ -111,11 +111,17 @@ def ffmpeg_major():
 
 def probe(path):
     d = json.loads(subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration",
+        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:"
+         "stream_side_data=rotation:stream_tags=rotate:format=duration",
          "-of", "json", str(path)], check=True, capture_output=True, text=True).stdout)
     v = next(s for s in d["streams"] if s["codec_type"] == "video")
     num, den = v["r_frame_rate"].split("/")
-    return {"duration": float(d["format"]["duration"]), "width": int(v["width"]), "height": int(v["height"]),
+    w, h = int(v["width"]), int(v["height"])
+    # An upright phone clip is stored sideways with a turn noted beside it; FFmpeg turns it when it plays.
+    turn = next((x["rotation"] for x in v.get("side_data_list", []) if "rotation" in x), v.get("tags", {}).get("rotate", 0))
+    if round(float(turn)) % 180:
+        w, h = h, w
+    return {"duration": float(d["format"]["duration"]), "width": w, "height": h,
             "fps": float(num) / float(den), "audio": any(s["codec_type"] == "audio" for s in d["streams"])}
 
 

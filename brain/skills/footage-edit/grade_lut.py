@@ -2,8 +2,8 @@
 """A gentle colour grade as a 33-point .cube LUT, for make_edit.py's --lut (or edit.json's "lut").
 
 First made for bright snow and sky out of an action camera, which looked a little flat. Each control
-leaves black and white where they are, so bright highlights (snow, sky) don't clip. The defaults are the
-values that worked on that footage; start from them and judge on stills:
+leaves black and white where they are, so bright highlights (snow, sky) don't clip. The defaults are that
+one job's values, and its gamma darkens the mids, so set your own for other footage, and judge on stills:
   gamma       above 1 darkens the mids a touch, bringing back texture in bright areas (default 1.2)
   contrast    a soft S-curve on brightness, 0 (none) to 1 (default 0.1)
   saturation  colour up in the mids, easing off near white so white stays white (default 1.18)

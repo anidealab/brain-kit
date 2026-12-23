@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Plan an edit cut to music: a music bed made of pieces of one or more tracks, and shots whose
-cuts land on chosen bars or beats, so a chosen moment (a jump's landing, a reveal) hits a chosen beat
+cuts land on chosen bars or beats, so a chosen moment (a landing, a door opening) hits a chosen beat
 (the drop, a hook). make_edit.py's --cut-to-beat only shortens shots to the nearest beat; this
 places them.
 
@@ -14,10 +14,10 @@ plan.json (paths relative to it; each track needs <name>.beats.json beside it, f
              {"src": 700.0, "to": 290.0},                               # or at a bed time
              {"land": 521.3, "on_song": [0, 43.886], "to_song": [0, 46.5]}],  # a landing on a hit
    "voice": {"src": 635.0, "len": 2.6, "shot": 2}}   # optional: lift a moment of the clip's own sound
-A shot with "land" has no "src": it starts wherever puts that moment of the clip (a trick's
-landing) on the hit given by "on_song" or "on" (bed seconds): a heavy hit lands best on a landing,
-not on the take-off. Consecutive shots from one take become small jump-forwards; the table prints
-each skip, and a negative skip (footage shown twice) means pick another hit.
+"clip" is the clip every shot comes from; a shot from another one names its own, {"clip": "GX010124", "src": ...}.
+A shot with "land" has no "src": it starts wherever puts that moment of the clip on the hit given
+by "on_song" or "on" (bed seconds). Consecutive shots from one take become small jump-forwards; the
+table prints each skip, and a negative skip (footage shown twice) means pick another hit.
 Each shot starts at its source time and runs to its cut; every cut is snapped to a whole frame so
 the joins never drift off the beat. End the bed with a second of silence so make_edit.py never
 loops it, and end each piece at the track's decoded length or less (ffmpeg's, not the tag's: one
@@ -75,18 +75,19 @@ def main():
         if n <= 0:
             sys.exit(f"shot {i} ({s.get('note')}) ends before it starts")
         length = n / fps
-        segs.append({"clip": plan["clip"], "in": round(s["src"], 3), "out": round(s["src"] + length, 3)})
-        rows.append((i, f_prev / fps, f_end / fps, s["src"], s["src"] + length, s.get("note", "")))
+        clip = s.get("clip") or plan["clip"]
+        segs.append({"clip": clip, "in": round(s["src"], 3), "out": round(s["src"] + length, 3)})
+        rows.append((i, f_prev / fps, f_end / fps, s["src"], s["src"] + length, s.get("note", ""), clip))
         f_prev = f_end
     total = f_prev / fps
     Path(sys.argv[2]).write_text(json.dumps({"segments": segs}, indent=1))
     mm = lambda x: f"{int(x // 60)}:{x % 60:05.2f}"
-    prev_out = None
-    for i, e0, e1, s0, s1, note in rows:
+    prev_out = prev_clip = None
+    for i, e0, e1, s0, s1, note, clip in rows:
         b = min(range(len(bars)), key=lambda j: abs(bars[j] - e1))
-        skip = f"  skip {s0 - prev_out:+.2f}s" if prev_out is not None and abs(s0 - prev_out) < 3 else ""
+        skip = f"  skip {s0 - prev_out:+.2f}s" if clip == prev_clip and abs(s0 - prev_out) < 3 else ""
         print(f"{i:2d} edit {mm(e0)}-{mm(e1)} {e1 - e0:6.2f}s  src {mm(s0)}-{mm(s1)}  bar {b:3d} ({bars[b] - e1:+.3f})  {note}{skip}")
-        prev_out = s1
+        prev_out, prev_clip = s1, clip
     print(f"edit {total:.2f}s ({mm(total)}), bed {bed_len:.2f}s, {len(segs)} shots")
     short = [i for i, e0, e1, *_ in rows if e1 - e0 < 0.5]
     if short:  # make_edit leaves out shots under min_clip (0.5 s by default), which would knock every later cut off the beat

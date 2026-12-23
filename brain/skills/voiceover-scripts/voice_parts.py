@@ -3,8 +3,9 @@ It needs the owner's ELEVENLABS_API_KEY, so it runs in the brain's AI job (.gith
   import os, runpy; os.environ.update(PARTS="<repo path to the parts file>", VOICE="<voice id>"); runpy.run_path("skills/voiceover-scripts/voice_parts.py")
 Each call costs ElevenLabs credits (about one per character on its v2 models; the owner's plan says), so voice only on the owner's go.
 The parts file: one `id|text` a line (blank lines ignored). Env: PARTS and VOICE (required: a voice id from the owner's
-ElevenLabs voices), SEED (default 7: keep one seed for a whole script), ONLY ("03,07" re-takes those), MODEL (default
-eleven_multilingual_v2), OUT (default out/vo), NOCONTEXT (ids voiced without neighbours, e.g. titles).
+ElevenLabs voices), SEED (default 7; another number is another take), ONLY ("03,07" re-takes those), MODEL (default
+eleven_multilingual_v2), STABILITY and SIMILARITY (0 to 1; default 0.5 and 0.75), OUT (default out/vo), NOCONTEXT (ids
+voiced without neighbours, e.g. titles).
 -> OUT/<id>.mp3 and OUT/<id>.json ({"text", "alignment"} with character times)."""
 import base64, json, os, pathlib, requests
 
@@ -17,7 +18,7 @@ ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
 NOCTX = set(filter(None, os.environ.get("NOCONTEXT", "").split(",")))
 out = pathlib.Path(os.environ.get("OUT", "out/vo")); out.mkdir(parents=True, exist_ok=True)
 parts = [l.rstrip("\n").split("|", 1) for l in open(os.environ["PARTS"]) if l.strip()]
-st = {"stability": 0.5, "similarity_boost": 0.75, "use_speaker_boost": True}
+st = {"stability": float(os.environ.get("STABILITY") or 0.5), "similarity_boost": float(os.environ.get("SIMILARITY") or 0.75), "use_speaker_boost": True}
 ctx = True
 for i, (k, t) in enumerate(parts):
     if ONLY and k not in ONLY:
