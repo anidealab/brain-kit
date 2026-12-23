@@ -141,7 +141,7 @@ A folder is listed and there's no runner. Their computer **is** connected: don't
 
 Only what applies to them now, in three short lines. Obsidian waits until they're on their computer (step 4); a brain from the installer has it already, so if they haven't had them, add step 4's "Once it's in" lines.
 - **What waits on them:** the [tasks index](../../knowledge/tasks/README.md), "Waiting on the owner" at the top.
-- **Long chats:** every reply rereads the whole chat, so a long one uses more of their plan. When a chat gets long, the agent saves where things stand in the job's task note and gives them a line to paste into a new chat, ending in "continue" ([handoff](../handoff/SKILL.md)).
+- **Long chats:** every reply rereads the whole chat, so a long one uses more of their plan. When a chat gets long, the agent saves where things stand in the job's task note, the chat shortens itself, and the agent carries on from the note; they do nothing ([handoff](../handoff/SKILL.md)). For a different job, a new chat is best.
 - **Keys** (API keys for services, later): never pasted into a chat. When a job needs one, the agent gives them one command to paste, which opens the page that makes the key, reads it in hidden and saves it in the brain's GitHub secrets ([add-a-key](../add-a-key/SKILL.md)).
 
 A skill they bring is copied in with [copy-skills](../copy-skills/SKILL.md). Adding a key by hand on GitHub is in [keys and accounts](../../knowledge/systems/keys-and-accounts.md); say either only if asked. Blocked sites need no line: when a job hits one, the agent asks to allow it then.
