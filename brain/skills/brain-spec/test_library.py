@@ -285,6 +285,22 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual(lists["Code files in knowledge/"], ["knowledge/ventures/bakery/: till.py"])
         self.assertIn("Untitled.md", lists["Stray files"])
 
+    def test_ignored_folders(self):
+        import shutil
+        import subprocess
+        if not shutil.which("git"):
+            self.skipTest("no git here")
+        subprocess.run(["git", "init", "-q", self.tmp.name], check=True, capture_output=True)
+        for rel, text in ((".gitignore", "my-site/\n"), ("my-site/Untitled.md", ""), ("my-site/notes.md", "[old](history/a.md)\n"),
+                          ("loose/Untitled.md", ""), ("loose/notes.md", "[old](history/a.md)\n")):
+            path = os.path.join(self.tmp.name, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        lists = {title: lines for title, _, lines in library.slipped(self.lib, date(2026, 10, 1))}
+        self.assertEqual(lists["Stray files"], ["loose/: not one of the brain's top-level parts", "loose/Untitled.md"])
+        self.assertEqual([l.split(":")[0] for l in library.history_links(self.lib)], ["loose/notes.md"], "a folder git ignores isn't the brain's")
+
     def test_one_way_decisions(self):
         def write(rel, text):
             with open(os.path.join(self.tmp.name, rel), "w", encoding="utf-8") as fh:

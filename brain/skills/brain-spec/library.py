@@ -618,9 +618,10 @@ def history_links(lib):
     """
     out = []
     marks = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+    skip = ignored(lib)
     for top in (lib.root,):
         for dirpath, dirs, files in os.walk(top):
-            dirs[:] = [d for d in dirs if d not in (".git", ".obsidian", "history")]
+            dirs[:] = [d for d in dirs if d not in (".git", ".obsidian", "history") and lib.rel(os.path.join(dirpath, d)) not in skip]
             for f in files:
                 if not f.endswith(".md"):
                     continue
@@ -686,6 +687,13 @@ def git(lib, *args):
         return subprocess.check_output(["git", "-C", lib.root, *args], stderr=subprocess.DEVNULL).decode("utf-8", "replace")
     except (OSError, subprocess.CalledProcessError):
         return ""
+
+
+def ignored(lib):
+    """The folders and files git ignores (another project's clone, private files kept beside the notes), as paths from
+    the root: they aren't part of the brain, so its checks pass over them. Empty where git can't say."""
+    out = git(lib, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory")
+    return {p.rstrip("/") for p in out.split("\0") if p}
 
 
 def shallow_edge(lib):
@@ -904,11 +912,12 @@ def slipped(lib, since, finished=()):
                 media.setdefault(lib.rel(dirpath) + "/", []).append(os.path.getsize(full))
     media = [f"{d}: {len(ns)} file{'s' if len(ns) != 1 else ''}, {sum(ns) / 1048576:.1f} MB" for d, ns in sorted(media.items())]
     code = [f"{d}: {', '.join(sorted(fs)) if len(fs) <= 3 else f'{len(fs)} code files'}" for d, fs in sorted(code.items())]
+    skip = ignored(lib)
     for f in sorted(os.listdir(lib.root)):
-        if f not in TOP_LEVEL:
+        if f not in TOP_LEVEL and f not in skip:
             stray.append(f"{f}{'/' if os.path.isdir(os.path.join(lib.root, f)) else ''}: not one of the brain's top-level parts")
     for dirpath, dirnames, files in os.walk(lib.root):
-        dirnames[:] = [d for d in dirnames if d != ".git"]
+        dirnames[:] = [d for d in dirnames if d != ".git" and lib.rel(os.path.join(dirpath, d)) not in skip]
         for f in files:
             if f.startswith("Untitled"):
                 stray.append(lib.rel(os.path.join(dirpath, f)))
