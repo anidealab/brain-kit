@@ -1,12 +1,12 @@
 {
   "env": {
     "HYPERFRAMES_NO_TELEMETRY": "1",
-    "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "305000"
+    "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "230000"
   },
   "autoMemoryEnabled": false,
   "enableArtifact": false,
   "disableClaudeAiConnectors": true,
-  "autoCompactWindow": 400000,
+  "autoCompactWindow": 300000,
   "hooks": {
     "SessionStart": [
       {
@@ -53,13 +53,14 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "PreCompact": [
       {
+        "matcher": "auto",
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/skills/handoff/nudge.py\" 2>/dev/null || python \"${CLAUDE_PROJECT_DIR}/skills/handoff/nudge.py\" 2>/dev/null || true",
-            "timeout": 10
+            "timeout": 20
           }
         ]
       }

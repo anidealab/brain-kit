@@ -2,24 +2,23 @@
 """The save-and-carry-on nudge: tells the agent when a conversation has grown long, so it saves its hand-off before the
 chat compacts itself, and hands the note back afterwards.
 
-Claude Code runs it from hooks in .claude/settings.json. After each tool call (PostToolUse), when the agent finishes
-an answer (Stop) and when the person sends a message (UserPromptSubmit), it works out how big the conversation is from
+Claude Code runs it from hooks in .claude/settings.json. After each tool call (PostToolUse) and when the agent finishes
+an answer (Stop; a UserPromptSubmit hook can run it too), it works out how big the conversation is from
 the newest main-thread assistant message in the session's log, and when the size passes a mark it hasn't nudged for
 yet, prints the nudge for Claude Code to hand the agent. At most repeat_most nudges come before each compact: the ones
 in the middle only if the chat hasn't saved since the last (a commit with "Carry on from <path>" in its message), the
 last one always. After a compact (SessionStart, source "compact") it hands the chat the note it saved, and the nudges
-start again. Where the chat compacts is Claude Code's own setting, autoCompactWindow in .claude/settings.json. If a
-brain sets that low enough to compact a sub-agent before its own nudge, agent_compact_at and a PreCompact hook running
-this script hold the sub-agent's back. What the agent then does is in the handoff skill (skills/handoff/SKILL.md).
+start again. Before a sub-agent's own compact (PreCompact) it holds it back until agent_compact_at, so its own nudges
+come first. Where the chat compacts is Claude Code's own setting, autoCompactWindow in .claude/settings.json. What the agent then does is in the handoff skill (skills/handoff/SKILL.md).
 
-A sub-agent gets nudges of its own, the same marks as the main chat's by default, since a
+A sub-agent gets nudges of its own, at later marks than the main chat's, since a
 long agent's work loses detail the same way and its report has to fit back into the chat. Inside one, the hook input carries `agent_id`, and after each
 of its tool calls the script measures that sub-agent's own conversation, from its own log:
 `agent_transcript_path` if the input gives it, or else the log Claude Code keeps beside the
 main transcript, <dir>/<session>/subagents/agent-<agent_id>.jsonl for <dir>/<session>.jsonl,
 where every line is marked `isSidechain`. At agent_at it tells the sub-agent to finish its step,
-report back and stop, and again at each agent_repeat_every after if it carries on, urgent from
-agent_urgent_at. It remembers its marks in a state file of the sub-agent's own, so
+report back and stop, and again at each agent_repeat_every after if it carries on, agent_repeat_most
+times in all, urgent from agent_urgent_at. If it compacts and grows long again, they start again. It remembers its marks in a state file of the sub-agent's own, so
 it never uses up the main chat's nudge, and the main chat's nudges never go to a sub-agent.
 
 The policy lives in nudge.json beside this script, not in the code, so a brain can change
@@ -33,6 +32,7 @@ its marks without touching the script. The settings:
   agent_at            tokens in a sub-agent's own conversation at its first nudge,
                       agent_message; 0 means never
   agent_repeat_every  tokens between a sub-agent's later nudges; 0 means one only
+  agent_repeat_most   a sub-agent's nudges at most before each compact; 0 means no end to them
   agent_urgent_at     from this size on, a sub-agent's nudges use agent_urgent_message; 0 means never
   agent_compact_at    a sub-agent's own automatic compact is held until this size; 0 means never held
   tell_person         true also shows the message to the person in Claude Code
@@ -62,15 +62,16 @@ from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(HERE, "nudge.json")
 DEFAULTS = {
-    "first_at": 300000,
+    "first_at": 225000,
     "repeat_every": 15000,
     "repeat_most": 3,
     "urgent_at": 0,
-    "every_prompt_after": 500000,
+    "every_prompt_after": 0,
     "agent_at": 300000,
-    "agent_repeat_every": 25000,
-    "agent_urgent_at": 400000,
-    "agent_compact_at": 0,
+    "agent_repeat_every": 15000,
+    "agent_repeat_most": 3,
+    "agent_urgent_at": 330000,
+    "agent_compact_at": 350000,
     "tell_person": False,
     "state_dir": "",
     "message": ("Save-and-carry-on nudge: this conversation is about {size} tokens, past the {mark} mark. It will "
@@ -250,21 +251,23 @@ def agent_log(hook, agent):
 
 
 def agent_nudge(hook, conf, session, agent):
-    """A sub-agent's nudge, at agent_at tokens of its own conversation and each agent_repeat_every after, urgent from
-    agent_urgent_at: what to print, and the state to save."""
-    at, every = tokens(conf["agent_at"]), tokens(conf["agent_repeat_every"])
+    """A sub-agent's nudge, at agent_at tokens of its own conversation and each agent_repeat_every after, agent_repeat_most
+    times at most, urgent from agent_urgent_at: what to print, and the state to save."""
+    at, every, most = tokens(conf["agent_at"]), tokens(conf["agent_repeat_every"]), tokens(conf["agent_repeat_most"])
     if not at:
         return None, None
     path = state_file(conf, f"{session}.agent-{agent}")  # its own file, so the main chat's nudge is never used up
     state = load_state(path)
     last = tokens(state.get("last_mark"))
-    if not every and last >= at:
-        return None, None  # it has had its one nudge
     log = agent_log(hook, agent)
     size = conversation_size(log, side=True) if log else None
     if not size:
         return None, None
+    if last and size < at:  # it has compacted since its last nudge: its nudges start again
+        return None, (path, dict(state, last_mark=0, size=size, at=stamp()))
     mark = mark_for(size, conf, "agent_at", "agent_repeat_every")
+    if every and most:
+        mark = min(mark, at + every * (most - 1))
     if mark <= last:
         return None, None
     urgent = tokens(conf["agent_urgent_at"])
