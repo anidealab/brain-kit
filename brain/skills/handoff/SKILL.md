@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "How any agent in this brain hands work on. To a fresh chat: the job's task note, kept up to date as the work goes (it took the place of the session hand-off at brain update 6), brought up to date at the end of a stage or at the hand-off nudge, and its path given to the owner to paste only when a new chat is due (the nudge, a chat stopping, or they ask), not at every stage, never a card. To an agent: a brief, and a report back (at the end of its work, or at its own nudge), on the hand-offs shelf. Saving what's lasting first, what to do at the nudge, and how to start from a task note or an old hand-off. Use whenever you hand a job on, brief an agent, report back, get the nudge, or are given a task's or hand-off's path."
+description: "How any agent in this brain hands work on. To a fresh chat: the job's task note, kept up to date as the work goes (it took the place of the session hand-off at brain update 6), brought up to date at the end of a stage or at the size nudge (after which the chat compacts itself and carries on), and its path given to the owner to paste only when a new chat is due (a chat stopping, or they ask), not at every stage, never a card. To an agent: a brief, and a report back (at the end of its work, or at its own nudge), on the hand-offs shelf. Saving what's lasting first, what to do at the nudge, and how to start from a task note or an old hand-off. Use whenever you hand a job on, brief an agent, report back, get the nudge, or are given a task's or hand-off's path."
 ---
 
 # Hand-offs
@@ -36,7 +36,8 @@ There's no length limit and no checker: some jobs need more written down than ot
 - **When a stage or a piece that works is finished:** rewrite Where it stands and Next, and add one Progress line, in the same push as the work.
 - **When the owner decides something or changes the ask:** their words go in then, not at the end.
 - **When something starts waiting,** on the owner, an agent or a timer, or stops waiting.
-- **Before you stop, whatever the reason:** the end of the chat, the size nudge, the owner's plan running out, the owner leaving. Add The last messages if the talk is mid-way.
+- **At the size nudge,** before the chat compacts itself ([how](#at-the-nudge)).
+- **Before you stop, whatever the reason:** the end of the chat, the owner's plan running out, the owner leaving. Add The last messages if the talk is mid-way.
 - **When it's done or dropped:** the status, a last Progress line, and what was learned saved to the library.
 - **Not** after every reply or tool call. A job finished in one go needs no task note at all.
 
@@ -62,25 +63,30 @@ A big job runs in stages ([guide mode](../guide-mode/SKILL.md)). At the end of e
 4. **Tell the owner** in a few plain lines where things stand. No carry-on line here: the stage's end updates the note quietly, and the line comes only when a new chat is due (below).
 
 ## At the nudge
-In Claude Code, a hook tells you when the conversation has grown long enough to hand off, and again if it carries on; later ones are urgent. Until it comes, there's nothing to watch or tell the owner about the conversation's size: the nudge is the only word on it, and saying how much room is left only pulls attention onto it. Then:
-1. **Finish what you're doing.** It's a nudge, not a hard stop. Bring the step you're on to a safe point (a change that works, a message sent, an answer the owner is waiting for), but don't start a new piece. When it's urgent, stop at the first safe point.
-2. **Save what's lasting,** and **bring the task note up to date,** with the last messages word for word. If the job has no task note yet, make one now. If the conversation covers more than one job, update each one's note.
-3. **Commit and push** it.
-4. **Tell the owner,** in a few plain lines: where things stand, why a fresh chat helps (it goes further on their plan and keeps the detail), and how to carry on in a new chat: the task note's path to paste into it with "continue" or whatever they want to say. Give it ready to paste, the way "Telling the owner" below says:
-   ```
-   knowledge/tasks/shop-website.md continue
-   ```
-   A working chat under a project chat reports up instead of giving the line: one message to the chat above, which starts the next one ([the agent tree](../agent-tree/sessions.md#a-project-chat-over-working-chats)).
-5. **Then it's their call:** start the new chat, or carry on here. If you carry on, keep the task note up to date as usual, and push it at the next nudge and before the chat ends.
+In Claude Code, a hook tells you when the conversation has grown long. It isn't time for a new chat: the chat compacts itself soon after, by itself, and you carry on in it from the task note. Until the nudge comes, there's nothing to watch or tell the owner about the conversation's size: the nudge is the only word on it, and saying how much room is left only pulls attention onto it. Then:
+1. **Finish the step you're on,** to a safe point.
+2. **Save what's lasting, and rewrite the job's task note** so it's true now, as at a stage's end. Put in what only this conversation holds: anything the owner said that the job still depends on, in their words, and any agent or command still running. Rewrite, don't add on, and move old Progress lines out, so the note stays small however often this happens. If the job has no task note yet, make one. If the chat covers more than one job, update each one's note.
+3. **Commit it with "Carry on from <the note's path>" in the message,** and push. That line is how the right note is handed back to you, so name the job you're on now.
+4. **Go straight on with the work, in the same turn.** A chat that stops here has nothing to wake it. If the owner is owed an answer, give it in full. If everything left waits on them or on something still running, finish as usual: their message, or the agent or command finishing, starts you again.
+
+**There can be up to three nudges before each compact:** the second only if you haven't saved yet, the last always, for anything said or done since your save.
+
+**After the compact,** a message names your note. Read it before your next step. Where it and the summary differ, the note is right. If it says nothing was saved, bring the note up to date from the summary first. This isn't picking up a task afresh: no new "Picked up" line, and a note past its size waits for the end of the stage.
+
+**A new chat is still right** for a different job, or when the owner asks for one. **Where no hook runs** (another AI tool, an agent with no hooks), nothing hands the note back: save the same way, then give the owner [the line to paste](#telling-the-owner) ([the signs to go by](nudge-settings.md#by-hand-where-no-hook-runs)).
 
 ### Telling the owner
-**When to give it:** only when a new chat is actually due: at the nudge, when a chat has to stop with work left (the owner leaving, a usage limit coming), when a job ends with something left for a later chat, when it's a brief they'll run themselves, or when they ask. Not at every check-in or the end of every stage: the task note is still brought up to date there, quietly, and the line waits until it's needed, so the owner isn't asked to start a new chat over and over.
+**When to give it:** only when a new chat is actually due: when a chat has to stop with work left (the owner leaving, a usage limit coming), when a job ends with something left for a later chat, when it's a brief they'll run themselves, or when they ask. Not at every check-in or the end of every stage: the task note is still brought up to date there, quietly, and the line waits until it's needed, so the owner isn't asked to start a new chat over and over.
 
 **The line, never a card.** Claude's desktop app lets an agent put a card in the chat that starts a new chat at a click. Don't use it for a hand-off: a chat started from a card nests under the chat that put it up, is archived with it, and can't be moved to the top level by an agent ([the agent tree](../agent-tree/sessions.md#not-a-card-for-a-hand-off)). The pasted line gives a chat of its own, in any tool. Give it at the times above, and also when a job finishes and a next task follows from it: that task's path, for the best next job, not a menu.
 
 **Rename this chat when you give the line,** where the tool lets you. The app named it from its first message, before anyone knew what it would do; by now you know, and a true name is what the owner looks for in their list of chats later. In Claude's desktop app, load `mcp__ccd_session_mgmt__set_session_title` with the tool search (it's hidden until asked for) and call it with `session_id` "self" and the new `title`: the project or area, a colon, then what the chat did, in plain words under about 50 characters ("Brain: weekly tidy-up and two fixes", "Shop: pricing page live"). Where that tool isn't there, the agent tree's table has the next one to look for ([which tool, by job](../agent-tree/sessions.md#which-tool-by-job)). Skip it if the name already says that, or the owner named the chat themselves.
 
-Whenever you tell the owner a fresh chat can carry on from a file, give the line as a code block on its own, like the one above: the file's path from the brain's top folder as plain text, then "continue". The chat app puts a copy button on a code block, so it pastes straight into a new chat. Never a link, a clickable file reference or a path inside a sentence: a link only opens the file, which doesn't start anything.
+Whenever you tell the owner a fresh chat can carry on from a file, give the line as a code block on its own: the file's path from the brain's top folder as plain text, then "continue", like this:
+```
+knowledge/tasks/shop-website.md continue
+```
+The chat app puts a copy button on a code block, so it pastes straight into a new chat. Never a link, a clickable file reference or a path inside a sentence: a link only opens the file, which doesn't start anything.
 
 The agent never moves the owner to a new chat by itself, and nothing starts up on its own: the owner pastes the path. The pasted path says exactly which job, even with several chats going.
 

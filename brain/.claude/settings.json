@@ -1,10 +1,12 @@
 {
   "env": {
-    "HYPERFRAMES_NO_TELEMETRY": "1"
+    "HYPERFRAMES_NO_TELEMETRY": "1",
+    "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "305000"
   },
   "autoMemoryEnabled": false,
   "enableArtifact": false,
   "disableClaudeAiConnectors": true,
+  "autoCompactWindow": 400000,
   "hooks": {
     "SessionStart": [
       {
@@ -14,6 +16,16 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/skills/brain-spec/reminders.py\" 2>/dev/null || python \"${CLAUDE_PROJECT_DIR}/skills/brain-spec/reminders.py\" 2>/dev/null || true",
             "timeout": 90
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/skills/handoff/nudge.py\" 2>/dev/null || python \"${CLAUDE_PROJECT_DIR}/skills/handoff/nudge.py\" 2>/dev/null || true",
+            "timeout": 20
           }
         ]
       }

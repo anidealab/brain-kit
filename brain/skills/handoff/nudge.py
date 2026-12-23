@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""The hand-off nudge: tells the agent when a conversation has grown long enough to hand off.
+"""The save-and-carry-on nudge: tells the agent when a conversation has grown long, so it saves its hand-off before the
+chat compacts itself, and hands the note back afterwards.
 
-Claude Code runs it from hooks in .claude/settings.json, after each tool call (PostToolUse)
-and when the agent finishes an answer (Stop); a UserPromptSubmit hook can run it too. It
-reads the hook's JSON on stdin, works out how big the conversation is from the newest
-main-thread assistant message in the session's log (the transcript), and when the size
-passes a mark it hasn't nudged for yet, it prints the nudge for Claude Code to hand the
-agent. What the agent then does is in the handoff skill (skills/handoff/SKILL.md).
+Claude Code runs it from hooks in .claude/settings.json. After each tool call (PostToolUse), when the agent finishes
+an answer (Stop) and when the person sends a message (UserPromptSubmit), it works out how big the conversation is from
+the newest main-thread assistant message in the session's log, and when the size passes a mark it hasn't nudged for
+yet, prints the nudge for Claude Code to hand the agent. At most repeat_most nudges come before each compact: the ones
+in the middle only if the chat hasn't saved since the last (a commit with "Carry on from <path>" in its message), the
+last one always. After a compact (SessionStart, source "compact") it hands the chat the note it saved, and the nudges
+start again. Where the chat compacts is Claude Code's own setting, autoCompactWindow in .claude/settings.json. If a
+brain sets that low enough to compact a sub-agent before its own nudge, agent_compact_at and a PreCompact hook running
+this script hold the sub-agent's back. What the agent then does is in the handoff skill (skills/handoff/SKILL.md).
 
 A sub-agent gets nudges of its own, the same marks as the main chat's by default, since a
 long agent's work loses detail the same way and its report has to fit back into the chat. Inside one, the hook input carries `agent_id`, and after each
@@ -22,6 +26,7 @@ The policy lives in nudge.json beside this script, not in the code, so a brain c
 its marks without touching the script. The settings:
   first_at            tokens at the first nudge; 0 turns the nudge off
   repeat_every        tokens between later nudges; 0 means one nudge only
+  repeat_most         nudges at most before each compact, the last with last_message; 0 means no end to them
   urgent_at           from this size on, nudges use urgent_message; 0 means never
   every_prompt_after  from this size on, every message the person sends gets prompt_message
                       (needs a UserPromptSubmit hook); 0 means never
@@ -29,11 +34,14 @@ its marks without touching the script. The settings:
                       agent_message; 0 means never
   agent_repeat_every  tokens between a sub-agent's later nudges; 0 means one only
   agent_urgent_at     from this size on, a sub-agent's nudges use agent_urgent_message; 0 means never
+  agent_compact_at    a sub-agent's own automatic compact is held until this size; 0 means never held
   tell_person         true also shows the message to the person in Claude Code
   state_dir           where it remembers which nudges a session has had; "" means the
                       system's temp folder
-  message, urgent_message, prompt_message, agent_message, agent_urgent_message
+  message, last_message, urgent_message, prompt_message, agent_message, agent_urgent_message
                       what it says; {size} and {mark} are filled in, like "312,000"
+  compacted_message, unsaved_message
+                      what a chat is told after a compact, saved or not; {note} is filled in
 Anything left out of nudge.json takes the default below.
 
 It never breaks a session: on any error, a missing transcript or bad settings it prints
@@ -55,19 +63,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(HERE, "nudge.json")
 DEFAULTS = {
     "first_at": 300000,
-    "repeat_every": 0,
+    "repeat_every": 15000,
+    "repeat_most": 3,
     "urgent_at": 0,
-    "every_prompt_after": 0,
+    "every_prompt_after": 500000,
     "agent_at": 300000,
     "agent_repeat_every": 25000,
     "agent_urgent_at": 400000,
+    "agent_compact_at": 0,
     "tell_person": False,
     "state_dir": "",
-    "message": ("Hand-off nudge: this conversation is about {size} tokens, past the {mark} mark. It's a nudge, "
-                "not a hard stop: finish what you're doing first. Then follow the handoff skill "
-                "(skills/handoff/SKILL.md): save what's lasting to the library, write a session hand-off on "
-                "the hand-offs shelf (knowledge/handoffs/), commit and push, and tell the person its path to "
-                "paste into a new chat with \"continue\"."),
+    "message": ("Save-and-carry-on nudge: this conversation is about {size} tokens, past the {mark} mark. It will "
+                "compact itself soon, and you'll carry on from the job's task note. Save what was decided and learned "
+                "where it belongs, rewrite the task note so it's true now, commit it with \"Carry on from <the note's "
+                "path>\" in the message, push, and go straight on with the work (skills/handoff/SKILL.md)."),
+    "last_message": ("Save-and-carry-on nudge, the last before it compacts: this conversation is about {size} tokens, "
+                     "past the {mark} mark. Add anything said, decided or done since your last save to the job's task "
+                     "note, commit it with \"Carry on from <the note's path>\" in the message, push, and go straight on."),
+    "compacted_message": ("This chat was just compacted. Its hand-off is {note}: read it before your next step, and where "
+                          "it and the summary differ, the note is right. Then carry on with the work."),
+    "unsaved_message": ("This chat was just compacted, and nothing was saved first. If a job is under way, bring its task "
+                        "note ({note}) up to date from the summary and commit it before your next step. Then carry on."),
     "urgent_message": ("Hand-off nudge, urgent: this conversation is about {size} tokens, past {mark}. Long "
                        "conversations get slower, cost more and lose detail. Finish the step you're on, then "
                        "hand off now, the way the handoff skill (skills/handoff/SKILL.md) says, and tell the "
@@ -84,6 +100,9 @@ DEFAULTS = {
                              "\"Briefs and reports\") says, with what's done, what's left and where everything is, push "
                              "what you have, and stop. The session that started you picks up from your report."),
 }
+OLD = -1                 # a message from before the chat last compacted: its size is the old conversation's
+SAVED = re.compile(r"Carry on from\s+[`'\"]?(knowledge/[^\s`'\"]+?\.md)")
+NOTE = re.compile(r"knowledge[\\/]+tasks[\\/]+([a-z0-9][a-z0-9-]*)\.md")
 CHUNK = 64 * 1024        # bytes read at a time, from the end of the transcript
 MOST = 64 * 1024 * 1024  # bytes it reads back at most, so a huge log can't stall a hook
 
@@ -106,9 +125,9 @@ def tokens(value):
         return 0
 
 
-def size_of(line, side=False):
+def size_of(line, side=False, since=""):
     """The conversation's size from one transcript line, if it's an assistant message with usage: a main-thread one,
-    or with side true any, since every line in a sub-agent's own log is a sidechain one."""
+    or with side true any, since every line in a sub-agent's own log is a sidechain one. OLD if it's from before since."""
     if b'"assistant"' not in line or b'"usage"' not in line:
         return None
     try:
@@ -117,13 +136,16 @@ def size_of(line, side=False):
         return None
     if not isinstance(entry, dict) or entry.get("type") != "assistant" or (entry.get("isSidechain") and not side):
         return None
+    if since and str(entry.get("timestamp") or "") < since:
+        return OLD
     usage = (entry.get("message") or {}).get("usage") or {}
     total = sum(tokens(usage.get(k)) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
     return total or None  # a stand-in message (an error, say) has no usage: keep looking
 
 
-def conversation_size(path, side=False):
-    """Tokens in the conversation as of its newest assistant message (main-thread, unless side), read from the end of the log."""
+def conversation_size(path, side=False, since=""):
+    """Tokens in the conversation as of its newest assistant message (main-thread, unless side), read from the end of the log.
+    None if that message is from before since, when the chat last compacted."""
     with open(path, "rb") as fh:
         fh.seek(0, os.SEEK_END)
         pos = fh.tell()
@@ -136,10 +158,43 @@ def conversation_size(path, side=False):
             lines = (fh.read(step) + rest).split(b"\n")
             rest = lines.pop(0)  # may be the end of a line that starts further back
             for line in reversed(lines):
-                n = size_of(line, side)
+                n = size_of(line, side, since)
                 if n:
-                    return n
-        return size_of(rest, side) if pos == 0 else None
+                    return None if n == OLD else n
+        n = size_of(rest, side, since) if pos == 0 else None
+        return None if n == OLD else n
+
+
+def notes_named(path, since=""):
+    """From the chat's own log: the note it named in a save ("Carry on from <path>" in a commit) after since, and the
+    note to hand back: the last it named, else the last task note it wrote or committed. A chat can touch several task
+    notes, so what it named comes first."""
+    saved = named = wrote = None
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if '"tool_use"' not in line or "knowledge" not in line:
+                continue
+            try:
+                entry = json.loads(line)
+                parts = entry["message"]["content"]
+            except (ValueError, KeyError, TypeError):
+                continue
+            if entry.get("isSidechain") or not isinstance(parts, list):
+                continue
+            for part in parts:
+                given = part.get("input") if isinstance(part, dict) and part.get("type") == "tool_use" else None
+                if not isinstance(given, dict):
+                    continue
+                command = str(given.get("command") or "")
+                told = SAVED.findall(command) if "git" in command else []
+                if told:
+                    named = told[-1]
+                    if str(entry.get("timestamp") or "") >= since:
+                        saved = named
+                if part.get("name") in ("Edit", "Write") or "git commit" in command:
+                    found = [n for n in NOTE.findall(str(given.get("file_path") or command))]
+                    wrote = f"knowledge/tasks/{found[-1]}.md" if found else wrote
+    return saved, named or wrote
 
 
 def state_file(conf, name):
@@ -166,7 +221,7 @@ def save_state(path, state):
 
 
 def stamp():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"  # as the transcript writes it
 
 
 def mark_for(size, conf, first_key="first_at", every_key="repeat_every"):
@@ -220,10 +275,41 @@ def agent_nudge(hook, conf, session, agent):
     return out, (path, dict(state, agent_id=agent, last_mark=mark, size=size, event="PostToolUse", at=stamp()))
 
 
+def compacted(hook, conf, session):
+    """The chat has just compacted: hand it its note back, and start its nudges again."""
+    path = state_file(conf, session)
+    state = load_state(path)
+    note = saved = None
+    log = os.path.expanduser(str(hook.get("transcript_path") or ""))
+    if os.path.isfile(log):
+        saved, note = notes_named(log, str(state.get("compacted_at") or ""))
+    text = str(conf["compacted_message"] if saved else conf["unsaved_message"])
+    text = text.replace("{note}", saved or note or "in knowledge/tasks/")
+    out = {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}
+    return out, (path, {"compacted_at": stamp(), "compacts": tokens(state.get("compacts")) + 1, "note": saved or note})
+
+
+def hold_compact(hook, conf):
+    """autoCompactWindow applies to sub-agents too, and would compact them before their own nudge. So hold a sub-agent's
+    automatic compact until agent_compact_at. One below first_at is on a model with a small window: never hold that."""
+    until = tokens(conf["agent_compact_at"])
+    if not until or not hook.get("agent_id") or hook.get("trigger") != "auto":
+        return None
+    log = agent_log(hook, str(hook["agent_id"]))
+    size = conversation_size(log, side=True) if log else None
+    if size and tokens(conf["first_at"]) <= size < until:
+        return {"decision": "block", "reason": "A sub-agent's compact waits for its own nudge."}
+    return None
+
+
 def decide(hook, conf):
     """What to print for this hook call, as a dict, or None; and the state to save, or None."""
     event = hook.get("hook_event_name")
     session, transcript = hook.get("session_id"), hook.get("transcript_path")
+    if event == "PreCompact":
+        return hold_compact(hook, conf), None
+    if event == "SessionStart" and hook.get("source") == "compact" and session and not hook.get("agent_id"):
+        return compacted(hook, conf, str(session))
     if event not in ("PostToolUse", "Stop", "UserPromptSubmit") or not session:
         return None, None
     if hook.get("agent_id"):
@@ -237,25 +323,32 @@ def decide(hook, conf):
     state = load_state(path)
     last = tokens(state.get("last_mark"))
     first, every, prompt_after = tokens(conf["first_at"]), tokens(conf["repeat_every"]), tokens(conf["every_prompt_after"])
-    if (not first or (not every and last >= first)) and not (event == "UserPromptSubmit" and prompt_after):
+    most = tokens(conf["repeat_most"])
+    final = first + every * (most - 1) if every and most else 0 if every else first
+    if (not first or (final and last >= final)) and not (event == "UserPromptSubmit" and prompt_after):
         return None, None  # nothing left to say this session: skip reading the log
     transcript = os.path.expanduser(str(transcript))
     if not os.path.isfile(transcript):
         return None, None
-    size = conversation_size(transcript)
+    size = conversation_size(transcript, since=str(state.get("compacted_at") or ""))
     if not size:
         return None, None
     mark = mark_for(size, conf)
+    if final:
+        mark = min(mark, final)
     message, new_state = None, None
     if mark > last:
         urgent = tokens(conf["urgent_at"])
-        message = fill(conf["urgent_message"] if urgent and mark >= urgent else conf["message"], size, mark)
-        new_state = dict(state, last_mark=mark, size=size, event=event, at=stamp())
+        kind = "urgent_message" if urgent and mark >= urgent else "last_message" if every and mark == final else "message"
+        # One in the middle is only for a chat that hasn't saved since the last nudge; the last always comes.
+        if not (kind == "message" and last and notes_named(transcript, str(state.get("at") or ""))[0]):
+            message = fill(conf[kind], size, mark)
+        new_state = dict(state, last_mark=mark, size=size, event=event, at=stamp() if message else state.get("at"))
         new_state["marks"] = sorted(set(state.get("marks", [])) | {mark})
     elif event == "UserPromptSubmit" and prompt_after and size >= prompt_after:
         message = fill(conf["prompt_message"], size, prompt_after)
     if not message:
-        return None, None
+        return None, (path, new_state) if new_state else None
     if event == "Stop":
         out = {"decision": "block", "reason": message}
     else:
@@ -276,9 +369,9 @@ def main(argv):
     if not isinstance(hook, dict):
         return
     out, save = decide(hook, settings(conf_path))
+    if save:
+        save_state(*save)  # remember it first, so a failed save can't nudge on every call
     if out:
-        if save:
-            save_state(*save)  # remember it first, so a failed save can't nudge on every call
         sys.stdout.write(json.dumps(out) + "\n")
 
 

@@ -26,6 +26,9 @@ nudge = f'python3 "{b}/skills/handoff/nudge.py" 2>/dev/null || true'
 add("PostToolUse", nudge, "*")
 add("Stop", nudge)
 add("UserPromptSubmit", nudge)
+add("SessionStart", nudge, "compact")
+s.setdefault("autoCompactWindow", 400000)
+s.setdefault("env", {}).setdefault("CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS", "305000")
 if n > 1:
     add("SessionStart", f'python3 "{b}/skills/brain-spec/reminders.py" 2>/dev/null || true', "startup")
 json.dump(s, open(path, "w"), indent=2)
