@@ -22,7 +22,7 @@ The rules it keeps:
 - The tripwire: if more than 10% of a folder's files (and at least 200) changed or vanished since the last
   backup, which is what ransomware looks like, that folder is left alone and the run ends with code 2.
 - Nothing private in the job's log: counts and folder names only. File-by-file lists stay on the drive, in
-  <computer>/_backup-log/<date>/.
+  <computer>/_backup-log/<date>/, with a copy of the job's log beside them (_summary.txt), in case that is lost.
 - It never formats a drive. A drive that isn't exFAT (the one format Windows and Macs can both write) stops the
   run with code 4, and the agent tells the owner what that means and what they can do.
 
@@ -60,11 +60,23 @@ GOOD_FORMAT = "exfat"
 TRIP_SHARE, TRIP_MIN = 0.10, 200
 
 summary, warnings, failures = [], [], []
+summary_file = ""  # _summary.txt in this run's log folder on the drive, once there is one; a dry run has none
 
 
 def say(text):
     print(text, flush=True)
     summary.append(text)
+    save_summary(text)
+
+
+def save_summary(text):
+    """Each line as it's said, so a run whose job log is lost, or that is stopped halfway, still leaves its summary."""
+    if summary_file:
+        try:
+            with open(summary_file, "a", encoding="utf-8") as f:
+                f.write(text + "\n")
+        except OSError:
+            pass  # the job's own log still has the line
 
 
 def warn(text):
@@ -480,6 +492,7 @@ def read_list():
 
 
 def run(args):
+    global summary_file
     drive = pick_drive(args.drive)
     try:
         here_dev = os.stat(os.path.expanduser("~")).st_dev
@@ -497,6 +510,8 @@ def run(args):
     logdir = os.path.join(mine, "_backup-log", stamp)
     if not args.dry_run:
         os.makedirs(logdir, exist_ok=True)
+        summary_file = os.path.join(logdir, "_summary.txt")
+        save_summary("\n".join(summary))  # what was said before the folder was there
         with open(os.path.join(root, "README.txt"), "w", encoding="utf-8") as f:
             f.write("Your brain's cold storage backup, made by its weekly tidy-up.\n\n"
                     "brain/<name>/   one full git copy of your brain, and of each repo you added, every commit, kept up to\n"
@@ -505,7 +520,7 @@ def run(args):
                     "<computer>/     one folder for each computer, by its own name, holding the folders you chose on it,\n"
                     "                by the names you gave them, and its own:\n"
                     "  _older-versions/<date>/   the old copy of any file that changed, from that backup\n"
-                    "  _backup-log/<date>/       what each backup copied, file by file\n"
+                    "  _backup-log/<date>/       what each backup copied, file by file, and its _summary.txt\n"
                     "Nothing here is ever deleted or overwritten by the backup. Keep the drive unplugged between backups.\n")
     repos, folders = read_list()
     if args.no_brain:

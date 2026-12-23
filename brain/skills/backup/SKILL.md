@@ -76,7 +76,7 @@ Commit it, and push it before the job starts: the job runs the owner's copy of t
 
 `--drive auto` takes the one external drive plugged in; with more than one, it lists them and stops, so run it again with `--drive E:\` or `--drive "/Volumes/<name>"`. `--dry-run` says what it would copy, and whether each repo can be reached, and changes nothing; `--brain-only` does the brain and the repos and skips the folders. `python3 backup.py drives` lists the drives it sees, with each one's format.
 
-**Read the summary** at the end of the job log: a line for the brain, each repo and each folder (new, changed, the same, gone from the computer and kept), then the drive's free space. Exit codes: 0 done (maybe with warnings), 1 something failed, 2 the tripwire stopped a folder, 3 no drive, 4 the drive isn't exFAT ([above](#the-drives-format)). The first backup copies everything and can take an hour or more for big folders; later ones copy only what changed. Then tell the owner it's done and they can unplug the drive, with any warning in a line.
+**Read the summary** at the end of the job log: a line for the brain, each repo and each folder (new, changed, the same, gone from the computer and kept), then the drive's free space. If the log is lost, the same lines are on the drive, in that run's `_backup-log/<date>/_summary.txt`; one that doesn't end with the drive's free space was cut short. Exit codes: 0 done (maybe with warnings), 1 something failed, 2 the tripwire stopped a folder, 3 no drive, 4 the drive isn't exFAT ([above](#the-drives-format)). The first backup copies everything and can take an hour or more for big folders; later ones copy only what changed. Then tell the owner it's done and they can unplug the drive, with any warning in a line.
 
 ## What's on the drive
 Everything goes in `Brain backup/` on the drive:
@@ -87,7 +87,8 @@ Brain backup/
   <computer>/          one folder per computer, by the computer's own name (DESKTOP-7Q2KF, Sallys-MacBook-Air)
     <to>/              each folder chosen on that computer, by the name in `to`
     _older-versions/<date>/   the old copy of any file that changed, from that backup
-    _backup-log/<date>/       what each backup copied, file by file (the job's own log has counts and names only)
+    _backup-log/<date>/       what each backup copied, file by file (the job's own log has counts and names only),
+                              and _summary.txt, the job's own log of it
     _backup-state.json        what each folder held last time, for that computer's tripwire
   README.txt           how to restore, for someone with no agent to hand
 ```
