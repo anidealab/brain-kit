@@ -8,6 +8,10 @@ An owner's files arrive unsorted: years of documents, several projects mixed tog
 
 A few files need little of this: the "Small" row below is all it takes.
 
+**What will the owner do with it afterwards?** Settle that before the method. This page is written for one kind of pile: mixed documents becoming notes the brain can be asked about. Two others come out differently:
+- **They want one thing to read or send** (a table, an answer, a list of what's owed): that's the result, not notes. What the agents find is working, kept in the work folder, and the coordinator writes the result from it. The survey, the split and an outcome for every file still hold.
+- **Many files of one kind** (a form, a quote, a statement): split them into batches, not subjects, and settle the columns on a handful first, odd ones included, so every agent's rows join up. The coordinator joins them and checks the counts and totals, in the links agent's place.
+
 ## The steps
 1. **Look first,** before reading anything: run the survey over the pile, then turn its documents into text ([below](#the-look-first-step)). It costs almost none of the owner's plan, and tells you how many files there are, what kinds, which folders hold what, which are copies, and how much reading there is.
 2. **Pick the method** from [the table](#picking-the-method), by the survey's numbers and what's in the pile.
@@ -39,7 +43,7 @@ By kind, whatever the size:
 |---|---|
 | Documents with text (PDF, Word, Excel, PowerPoint, email, web pages, plain text) | Turned into text, read, and made into notes |
 | Exact copies | Found by the survey and left out; the list says which file each is a copy of |
-| Versions of one document (a draft and a final, an old quote and a new one) | Both read. The note takes the newest as true, and says what the older one said where it differs |
+| Versions of one document (a draft and a final, an old quote and a new one) | Both read. The note takes [the one that counts](#a-subject-agents-brief) as true, usually the newest, and says what the other said where it differs |
 | Scans and photos of documents (a PDF with no text) | A few: the agent opens them itself, if it can read images. Many: text recognition on the PC with a free tool, as a job, with the owner's yes to installing it. Otherwise listed |
 | Old formats (.doc, .ppt, .rtf) | Listed with what they seem to be. If they matter, the owner opens and saves them in the newer format, or a job on the PC converts them |
 | Photos, video and audio | Listed, not read: what's there, where, how many and from when. Transcribing or describing them is a job of its own on the PC, if the owner asks |
@@ -55,7 +59,7 @@ By kind, whatever the size:
 python3 skills/file-intake/intake.py survey <folder or file>... --work <work folder>
 python3 skills/file-intake/intake.py convert --work <work folder>
 ```
-- **`survey`** walks the paths and writes `files.txt`, one row per file, and `survey.md`: counts by kind and by folder, copies, repos, the biggest files.
+- **`survey`** walks the paths and writes `files.txt`, one row per file, and `survey.md`: counts by kind and by folder, copies, repos, the biggest files. It passes over folders named like a code project's or the system's (`build`, `dist`; the script's `SKIP_DIRS`) and names them there. Read that line: a folder of the owner's own called "Build" is one, and nothing later would miss it. `--also build` walks it.
 - **`convert`** writes each document's text to `text/<id>.md`, and adds how much reading there is, and the method that points to, to `survey.md`. Plain text needs nothing. PDF, Word, Excel, PowerPoint and email need [MarkItDown](https://github.com/microsoft/markitdown) (Microsoft's, free, MIT licence): `python -m pip install "markitdown[all]"`. Tell the owner you're installing it. It's safe to run again, and skips what's done.
 - **In a session on the owner's computer,** run them directly.
 - **In a cloud session,** the files are on the PC, so run both as one job ([my-pc](../my-pc/SKILL.md)) with `checkout` on and `artifact` set to the work folder, then download the artifact into a scratch folder: that copy is your work folder, and the agents you brief read the text from it. If the PC has no Python (the PC's note says), a job installs it first (`winget install --silent Python.Python.3.12`), and the runner restarts before the next job, as the my-pc skill says.
@@ -112,7 +116,7 @@ A brief is a hand-off with `kind: brief`, in the [handoff skill's](../handoff/SK
 - **The rules that keep it accurate:**
   - Write only what a file says. Date every fact and name the file it came from, by its file name, in the note: `check` looks for the name. Mark anything you worked out as a guess.
   - A note says what's known, not everything in the file: the figures, dates, names, terms and decisions someone would need next year, and where the file is for the rest.
-  - Where two files disagree, take the newest as true and say what the older one said. Where a file disagrees with a note already in the brain, say both, with their dates, and put it in the report's questions: don't overwrite what the owner told the brain with what an old file says.
+  - Where two files disagree, say both, with their dates, and which you took as true. That's usually the newest, but something signed, issued or paid outranks a later draft or mention of it. If you can't tell which counts, it's a question for the report. Where a file disagrees with a note already in the brain, say both, with their dates, and put it in the report's questions: don't overwrite what the owner told the brain with what an old file says.
   - Never copy a password, PIN, key or card number into a note: say which file holds it (the core's secrets gate).
   - Something a document shows the owner decided is written as what the document shows, with its date and file, never as a new decision of theirs (the core's "the owner's voice").
   - In chats with an AI assistant, keep the owner's words and decisions apart from the assistant's advice: "the assistant advised…", with the chat's name and date. That advice is history, not the answer (the core's "judgements age"), and something the assistant made is a loose sign of what the owner liked, often a colour, a feel or how it works rather than the design: never a template.

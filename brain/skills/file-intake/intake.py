@@ -6,7 +6,9 @@ outside the repo (on the PC: _intake\\<name> in the brain's folder), and the fil
 has one row for every file found, so nothing is quietly missed.
 
     intake.py survey PATH... --work DIR      walk the paths and write files.txt and survey.md.
-                                             Changes nothing in the pile.
+                                             Changes nothing in the pile. Folders named like a code
+                                             project's or the system's (SKIP_DIRS) are passed over and
+                                             named in survey.md; --also build,dist walks those names.
     intake.py convert --work DIR             turn each document into text, text/<id>.md, with MarkItDown
                                              where it's installed (pip install "markitdown[all]"); plain
                                              text needs nothing. Safe to run again: it skips what's done.
@@ -117,8 +119,9 @@ def fingerprint(path, size):
     return h.hexdigest()
 
 
-def walk(top):
-    """Every file under top as (kind, path). A folder with a .git in it is one 'repo' row, and isn't walked."""
+def walk(top, skip_dirs, passed):
+    """Every file under top as (kind, path). A folder with a .git in it is one 'repo' row, and isn't walked.
+    A folder named in skip_dirs isn't walked either, and its path is added to passed."""
     if os.path.isfile(top):
         yield kind_of(top), top
         return
@@ -137,8 +140,10 @@ def walk(top):
                 if e.is_symlink():
                     continue
                 if e.is_dir():
-                    if e.name.lower() not in SKIP_DIRS:
+                    if e.name.lower() not in skip_dirs:
                         todo.append(e.path)
+                    else:
+                        passed.append(e.path)
                 elif e.is_file() and e.name.lower() not in SKIP_FILES and not e.name.startswith("~$"):
                     yield kind_of(e.name), e.path
             except OSError:
@@ -150,13 +155,14 @@ def survey(args):
     if not paths:
         sys.exit("Nothing to survey: give the paths of the files or folders.")
     os.makedirs(args.work, exist_ok=True)
-    rows, missing = [], []
+    rows, missing, passed = [], [], []
+    skip_dirs = SKIP_DIRS - {n.strip().lower() for n in args.also.split(",")}
     for top in paths:
         top = os.path.abspath(top)
         if not os.path.exists(top):
             missing.append(top)
             continue
-        for kind, path in walk(top):
+        for kind, path in walk(top, skip_dirs, passed):
             try:
                 st = os.stat(path)
             except OSError:
@@ -189,6 +195,8 @@ def survey(args):
     write_rows(args.work, rows)
     with open(os.path.join(args.work, "paths.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(paths) + "\n")
+    with open(os.path.join(args.work, "passed-over.txt"), "w", encoding="utf-8") as fh:
+        fh.write("".join(p + "\n" for p in passed))
     write_survey(args.work, rows, missing)
     print(open(os.path.join(args.work, "survey.md"), encoding="utf-8").read())
 
@@ -224,6 +232,16 @@ def write_survey(work, rows, missing=()):
     exts = collections.Counter(os.path.splitext(r["path"])[1].lower() or "(none)" for r in docs)
     if exts:
         out += ["", "Documents by type: " + ", ".join(f"{e} {n}" for e, n in exts.most_common(15)) + "."]
+    passed_file = os.path.join(work, "passed-over.txt")
+    passed = open(passed_file, encoding="utf-8").read().splitlines() if os.path.isfile(passed_file) else []
+    if passed:
+        first = {}
+        for p in passed:
+            first.setdefault(os.path.basename(p).lower(), p)
+        names = collections.Counter(os.path.basename(p).lower() for p in passed)
+        out += ["", f"{len(passed)} folders passed over by name, their files not counted anywhere here: "
+                + "; ".join(f"{n} {name} (such as `{first[name]}`)" for name, n in names.most_common())
+                + ". If one holds the pile's own files, run survey again with --also and its name."]
     out += ["", "## By folder", "| Folder | Files | Documents | Text (tokens) | Size |", "|---|---|---|---|---|"]
     folders = collections.defaultdict(list)
     for r in live:
@@ -465,6 +483,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("survey")
     p.add_argument("paths", nargs="*")
+    p.add_argument("--also", default="", help="folder names to walk that are usually passed over, such as build,dist")
     p = sub.add_parser("convert")
     p = sub.add_parser("split")
     p = sub.add_parser("check")
