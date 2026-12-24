@@ -13,6 +13,7 @@ A song that agents make by writing short scripts. Each line is a move the owner 
 - **It isn't on the computer until the owner asks for music.** This folder is only the instructions: the studio is a 6 MB download, and about 500 MB once it's set up, most of it Python's sound and number packages. Say so in a line before the first set-up, and wait for their OK.
 - **Where it goes:** a `music-studio` folder beside the brain's folder on the owner's computer, never inside the brain: songs and their sound files are too big for it. Put a line about it in the note about their computer, on the systems shelf.
 - **Work on the owner's computer,** so they can watch and listen: a session there ([getting-started](../getting-started/SKILL.md) says how). A window started by a job from the [my-pc](../my-pc/SKILL.md) runner closes when the job ends. A cloud session makes music just as well, but the owner hears it only from the files it hands over.
+- **Something new goes to a fresh maker** with a short brief and the manual, kept off this brain's old notes on music: [handoff](../handoff/SKILL.md#new-creative-work-the-maker-reads-only-the-brief) says how, and when to skip it.
 - **Several agents at once:** [agent-tree](../agent-tree/SKILL.md) says when it's worth it.
 
 ## Set it up (once)
@@ -39,11 +40,13 @@ It needs no other programs: the MP3s are made without ffmpeg.
 ## Run a job
 1. **Settle the brief in a few lines:** the kind of music, the speed, the key if they care, how long, and a track they like the feel of. Work out what makes that kind of music move (where the kick and snare fall, how busy the hats are, what the bass does between kicks) and say it back.
 2. **Open the window before the first line** and give the owner the address.
-3. **Drums and bass first.** Get eight bars that hold up by themselves before anything goes on top.
-4. **Small steps:** one or two changes, render, read the numbers against the last render, look at the picture.
-5. **Get their ears early.** After the first loop, and at each fork, give them something to play and ask one plain question: "Is the kick too soft, or right?" Never say it sounds good: you don't know. Say what you were after and what the numbers show.
-6. Keep the good renders (`s.keep`), so there's always one to go back to.
-7. **Finish it:** the manual's "Getting loud", then `python -m studio save <session> <name>` for a WAV and an MP3, `--parts` for each track by itself.
+3. **First, something they can judge.** For most music that's a small whole idea: a few bars with chords, a bass, a tune and a plain beat, on ordinary sounds, standing on a chord loop that's known to work (the manual's "Chords, bass and tune"). Two or three different ones beat one. Music that is its drums (techno, drum and bass) can start with drums and bass.
+4. **Then build on the one they like, a part at a time,** with the rest left the same: the bass's sound, then the drums, and so on. A few takes of that part, at the same loudness, for them to rank. Don't say which you'd pick: you can't hear them, and it leans on their answer.
+5. **Small steps between:** one or two changes, render, read the numbers against the last render, look at the picture.
+6. **Get their ears early and often,** with one plain question: "Is the kick too soft, or right?" Never say it sounds good: you don't know. Say what you were after and what the numbers show. If they turn an idea down, start another rather than polishing it.
+7. **Before you call a tune theirs, ask whether it's already a song.** Plain tunes on plain chords often are, and nothing in the studio checks.
+8. Keep the good renders (`s.keep`), so there's always one to go back to.
+9. **Finish it:** the manual's "Getting loud", then `python -m studio save <session> <name>` for a WAV and an MP3, `--parts` for each track by itself.
 
 **With several agents:** one a track or a pair of tracks (drums, bass, chords and lead), one on the mix, each with its own `by` and role, and the manual to read. None of them can hear the others, but `python -m studio news` and each render's numbers say who changed what, and which tracks are fighting. Settle the key, the speed and who has the low end before they start.
 

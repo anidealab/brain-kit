@@ -13,6 +13,7 @@ A 3D set that agents build by writing short scripts. Each line that changes the 
 - **It isn't on the computer until the owner asks for a set or a film.** This folder is only the instructions: the studio is a 4 MB download, and about 60 MB once it's set up (150 MB more if it has to fetch a browser to draw with). Say so in a line before the first set-up, and wait for their OK.
 - **Where it goes:** a `film-studio` folder beside the brain's folder on the owner's computer, never inside the brain: sets and films are too big for it. Put a line about it in the note about their computer, on the systems shelf, and finished films where the owner keeps their videos.
 - **Work on the owner's computer,** so they can watch: a session there ([getting-started](../getting-started/SKILL.md) says how). A window started by a job from the [my-pc](../my-pc/SKILL.md) runner closes when the job ends, so the runner is for looks and films, not the window. A cloud session can build and look, slowly, and hands over an `export`.
+- **Something new goes to a fresh maker** with a short brief and the manual, kept off this brain's old notes on films: [handoff](../handoff/SKILL.md#new-creative-work-the-maker-reads-only-the-brief) says how, and when to skip it.
 - **Several agents at once:** [agent-tree](../agent-tree/SKILL.md) says when it's worth it.
 
 ## Set it up (once)
