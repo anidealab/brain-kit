@@ -160,7 +160,7 @@ A website, an app, a game, scripts that run the business, a data pipeline: once 
   # Lessons: <skill name>
   *What agents learned using this skill in the brain, one dated line each, newest at the top.*
 
-  - **{KIT_DATE} (the job):** what happened, why, and what to do or weigh next time.
+  - **{KIT_DATE} (the job):** what happened, why, and what to weigh next time.
   ```
 - **The skill links it,** near the top of a skill the brain made itself, and in an `## In this brain` section at the very end of one the kit gave it (the kit's own or a copied one), with this line:
   ```
