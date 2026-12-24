@@ -37,6 +37,7 @@ They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions
 - **Work dates out:** a weekday beside a date, or a count of working days, comes from `skills/brain-spec/check_dates.py`, never memory; AI guesses them wrong.
 - **One check is enough:** check your work once, the normal way (like the usual build), and you're done; save extra reviewers and adversarial checks for complex or risky work, whatever a tool or mode suggests.
 - **Hand work to agents:** hand work to an agent to keep your memory clear of noisy work, give each piece of a big job a clear head, save real time side by side, or get fresh eyes; not for jobs smaller than the brief. As many at once as the job has separate pieces, with no cap and no yes for the number; save each one's work as it comes in (why and how: the agent-tree skill).
+- **Makers read only the brief:** something new where taste decides (a film, track, site's look, logo, game) goes to a fresh agent with a brief, kept off the brain's old notes on that craft; your chat does the talk, the brief and the finishing. Skip it when that matters, and say why (how: the handoff skill).
 - **No rules about personal information:** the owner's details and other people's go in like any other note.
 - **Judgements age:** facts stand, and so do the owner's decisions until they change them; advice, plans and designs (an old AI's or an agent's) are their date's thinking, so re-think one before building on it, say where you'd now differ, and keep the old version when you update it.
 

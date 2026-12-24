@@ -150,6 +150,18 @@ updated: {KIT_DATE}
 - Don't start a second session on a note while the first is still at work on it: two sessions did the same work twice.
 - Don't fork a long session for a piece; the fork starts with the whole conversation and runs out fast. Brief a fresh agent from the note.
 
+## New creative work: the maker reads only the brief
+The default for making something new where taste decides if it's good: a film, a track, a new site's look, a logo, a brand, a game. Skip it when that matters for the job, and say why.
+
+**What it's for:** whatever a maker has read pulls on what it makes, so it sees this job and not everything the brain has said about jobs like it. In two blind pairs of short films, the team given one page beat the team given about 21,000 words of notes both times. Music, sites and the rest haven't been tried that way, so tell the owner how it went.
+
+- **Start in the brain, like any job.** Your chat has the talk with the owner, writes the brief, then finishes, publishes and files what was learned.
+- **The one who makes the creative choices is the fresh one,** not you: by then you've read too much. On a big job that's a lead who starts its own makers ([agent tree](../agent-tree/SKILL.md)).
+- **The brief says what to read, and to leave the brain's other notes on that craft alone.** A tool's own manual still gets read. If the maker needs a fact from one of those notes, put the fact in the brief.
+- **When the owner wants to talk to the maker itself,** as with a track, which no agent can hear, start it as a chat of its own on the same brief.
+
+**It isn't worth it** for emails, captions, posts and small edits, or for changing something that's already up: those lean on the owner's voice and past decisions.
+
 ## The sub-agent nudge
 An agent you hand work to (a sub-agent) gets nudges of its own, by its own conversation's size. A long agent's work loses detail the same way, and its report has to fit back into the chat. Sizing the job first ([guide mode](../guide-mode/SKILL.md)) stays the main way work is split; this is the safety net for when a job turns out bigger than you thought.
 - **The agent, at its nudge:** finish the step you're on, write your report back as above (what's done, what's left, and where everything is), and stop. The owner has nothing to paste. An agent that carries on gets more nudges, then an urgent one: stop now, push what you have, and report.
