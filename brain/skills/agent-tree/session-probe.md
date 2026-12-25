@@ -26,7 +26,7 @@ Give each result word for word. If a call stops for the person's approval, say s
 - **A card:** `mcp__ccd_session__start_session` with `initiation` "own_initiative", `title` "Probe card (don't start)", `context` "fresh", `prompt` "Reply with the word pong and stop.", `background` "A throwaway card from the session probe, to see whether this kind of session can put one up. If started, it only replies pong and stops." If that tool isn't there but `spawn_task` is, try that the same way.
 - **Read yourself:** `get_session` for this session (the app's with "self", or the cloud's with no id), and `get_usage` with "self" if it exists.
 - **List:** the sessions this one started (`list_sessions` with `linked: true`, or the cloud's with `children: true`).
-- **Don't** rename this chat, message any chat that isn't yours, or archive anything (confirmed: the rules table).
+- **Don't** rename this chat, message any chat that isn't yours, or archive anything.
 
 ## 4. One throwaway chat under you
 Only if step 2 found a tool that starts a session outright (the cloud's `create_session`, or the app's `start_session` with "user_asked"). The person asked for this by starting the probe.

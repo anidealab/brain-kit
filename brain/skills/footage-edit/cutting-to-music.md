@@ -17,7 +17,6 @@
 - **Slowing one moment pushes every later cut late.** The frames it gains can come out of the shot before, sped up a little so it ramps into the slow part. Trimming the shot before instead left a visible skip at the join, on no beat.
 - **A jump just before a moment can cut off its start.** Leave its run-up in.
 - **A preview that grows into the whole edit** keeps its cuts where they were seen only if the music starts on the same frame grid. A moment the owner liked keeps its frames and its note: fit the footage round it.
-- **Shots under half a second** are left out by make_edit unless `"min_clip": 0`, and then every later cut comes early.
 - **An edit to two songs:** keep each song's grid, hits and plan apart. One agent syncing both in one go lost track of which grid was which; an agent a song, each with its own side of the footage, is one way round it.
 
 ## Finding a moment to the frame

@@ -14,7 +14,7 @@ Some of these skills were written for Claude's apps. Any agent can do the same w
 | Present a file to the owner (`SendUserFile`, `present_files`) | Whatever your app has for sending the owner a file as a download; without one, give its path on their PC. Never a GitHub link instead |
 | Connectors, or "suggest a connector" | Use whatever tool you have for that app, and tell the owner in words which app to connect |
 | Ask with choice cards | Ask in plain text, with numbered options |
-| Spawn subagents | Do the steps yourself, keeping long output short, or hand a big piece to a fresh session with a hand-off as its brief |
+| Spawn subagents | Use your tool's own agents; with none, do the steps yourself, keeping long output short, or hand a big piece to a fresh session with a hand-off as its brief |
 | Set up a scheduled task | A row in routines (`knowledge/systems/routines.md`); a scheduled AI job needs the owner's yes |
 | Claude's memory, a `CLAUDE.md` memory or `TASKS.md` | The brain's own notes: the knowledge library (`knowledge/README.md`), with tasks on its tasks shelf |
 | Claude in Chrome, the built-in browser, computer use | Your own browser or desktop tool, or a job on the owner's PC ([my-pc](../my-pc/SKILL.md)) |

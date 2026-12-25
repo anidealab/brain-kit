@@ -24,7 +24,7 @@ import library  # noqa: E402  (read_card, the finished statuses)
 
 BASE = ["CLAUDE.md", "knowledge/tasks/README.md", "skills/guide-mode/SKILL.md",
         "skills/handoff/SKILL.md", "skills/agent-tree/SKILL.md"]
-FLAG = 40_000    # a task's own read past this is listed, and gets tidied first (AnIdeaLab's brain, 12 Dec 2026)
+FLAG = 40_000    # a task's own read past this is listed, and gets tidied first
 BIG = library.BIG_TASK  # a task note past this size (14 KB) is listed too: the other line the handoff skill's "Tidy first" names
 ENTRY = 600      # one entry in a repo's CLAUDE.md past this many words is more than a pointer needs
 LINK = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)")

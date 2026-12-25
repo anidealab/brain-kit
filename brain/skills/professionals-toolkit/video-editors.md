@@ -1,6 +1,6 @@
 # Video editors
 
-What AnIdeaLab's page for video editors shows the brain doing, and a loose way to do each ([the toolkit](SKILL.md)). It never edits, cuts, grades or renders footage, or moves, renames or deletes it: it works beside the owner's editing app.
+What AnIdeaLab's page for video editors shows the brain doing, and a loose way to do each ([the toolkit](SKILL.md)). It works beside the owner's editing app, and never moves, renames or deletes footage; asked for a cut, [footage-edit](../footage-edit/SKILL.md) makes one.
 
 ## 1. "Same as last time": a new job set up like the last
 - **Shown:** new footage in; four words, and the job is set up like the client's last: grade, captions, fonts, export sizes, delivery, last round's notes, with a transcript, a caption draft and a job sheet. Footage untouched.

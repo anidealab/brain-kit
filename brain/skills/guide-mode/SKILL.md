@@ -34,7 +34,7 @@ Say how complex the job is, never a count of what it will use. That swings too m
 |---|---|---|
 | Quick | A question, an explanation, one small edit | Just do it |
 | Small | One clear thing: a note, a short document, a small fix, one job on the PC | A one-line plan, then do it |
-| Medium | Several steps or files: a simple web page, research with sources, a script, a set of notes | A plan, and one check-in midway |
+| Medium | Several steps or files: a simple web page, research with sources, a script, a set of notes | A plan, and a check-in where it helps |
 | Big | Many parts: a website or app, a long video, anything with new accounts, payments or other people | Split into stages that are each useful on their own; plan the first, check in and update the task note after each |
 | Too big for one session | A whole business, an app with users and logins, "build me X" with nothing pinned down | Don't start building. Shape it with the owner first ([superpowers-brainstorming](../superpowers-brainstorming/SKILL.md) or [addyosmani-idea-refine](../addyosmani-idea-refine/SKILL.md)), then plan the smallest first version |
 
@@ -51,7 +51,7 @@ Ways to keep a job smaller, worth telling the owner when they fit:
 - Check in at the planned points: what's done, what's next, anything that surprised you. A few lines.
 - If the job turns out bigger than you said, stop at the next sensible point, say so and what it's likely to take, and let the owner choose: carry on, cut it down, or stop here.
 - Don't add things they didn't ask for. Suggest them at the end instead.
-- **Start from what they already approved.** Asked for something new in a style or setup they've signed off, start from the closest thing they passed and change only what was asked. Copy its conditions too, not just its numbers (the same settings on a different background or angle can look worse): list what it sat in and check each.
+- **Asked for the same style or setup again,** start from the closest thing they passed and change only what was asked; something new starts fresh. Copy its conditions too, not just its numbers (the same settings on a different background or angle can look worse): list what it sat in and check each.
 - **Build a choice they may change as a setting,** keeping the last one, so when they change their mind on seeing it (they often do), the change takes minutes, not a rebuild.
 - **At the end of each stage, bring the job's task note up to date,** the way the [handoff skill](../handoff/SKILL.md) says: save what's lasting, rewrite the note's status (where it stands, next, waiting on, where everything is), add a progress line, commit and push it, and tell the owner in a few lines. The task note is the hand-off: there's no separate session hand-off to write. The next stage starts from it: in this session, with an agent you hand it to as a brief, or in a fresh session started from the task's path when this one has to stop. Give the owner the line for that fresh session as a code block to copy (the path, then "continue"), never a link, and never a card that starts the chat: a chat started from a card nests under this one ([why](../agent-tree/sessions.md#not-a-card-for-a-hand-off)). Bring the note up to date at the nudge too (it's the only word on a chat's size), and give the line only when a new chat is due: a session stopping, or the owner asks, not at every stage or at the nudge, where this chat carries on by itself. Don't have the owner copy briefs into new chats to run work side by side; hand work to agents yourself.
 

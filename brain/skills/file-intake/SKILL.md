@@ -44,13 +44,13 @@ By kind, whatever the size:
 | Documents with text (PDF, Word, Excel, PowerPoint, email, web pages, plain text) | Turned into text, read, and made into notes |
 | Exact copies | Found by the survey and left out; the list says which file each is a copy of |
 | Versions of one document (a draft and a final, an old quote and a new one) | Both read. The note takes [the one that counts](#a-subject-agents-brief) as true, usually the newest, and says what the other said where it differs |
-| Scans and photos of documents (a PDF with no text) | A few: the agent opens them itself, if it can read images. Many: text recognition on the PC with a free tool, as a job, with the owner's yes to installing it. Otherwise listed |
+| Scans and photos of documents (a PDF with no text) | A few: the agent opens them itself, if it can read images. Many: text recognition with a free tool, wherever the files are; on the owner's computer, with their yes to installing it. Otherwise listed |
 | Old formats (.doc, .ppt, .rtf) | Listed with what they seem to be. If they matter, the owner opens and saves them in the newer format, or a job on the PC converts them |
-| Photos, video and audio | Listed, not read: what's there, where, how many and from when. Transcribing or describing them is a job of its own on the PC, if the owner asks |
+| Photos, video and audio | Listed: what's there, where, how many and from when. Where they're the point of the pile, looked at or transcribed too |
 | Spreadsheets of data | The note says what the data is, its columns, its dates and its totals; the data stays in the file |
 | Chats with an AI assistant (an export from ChatGPT, Claude or another) | First split into one file per chat with [chats.py](chats.py) ([below](#ai-chat-exports)), then read like documents, one subject agent per topic for a big export. The owner's own words and decisions are kept apart from the assistant's advice ([below](#a-subject-agents-brief)) |
 | Code repos | Learned where they are, never moved or copied: its README, `CLAUDE.md`, docs, `git log` and the files that matter, into a project note on the ventures shelf (what it is, where it lives, where it stands, its decisions, how to build and run it, a map of its code); one agent each if they're big. The survey lists a repo as one row and doesn't walk it |
-| Zips and other archives | Listed. Ask the owner before unpacking one; unpacked, it's surveyed like any folder |
+| Zips and other archives | Unpacked into the work folder, the original untouched, and surveyed like any folder |
 | Apps' and the system's files | Skipped by the survey, and counted |
 
 ## The look-first step

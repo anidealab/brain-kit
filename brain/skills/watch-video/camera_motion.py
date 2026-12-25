@@ -481,7 +481,7 @@ def main():
     d.add_argument("--context", type=float, default=6.0, help="seconds of words before and after to include")
     d.add_argument("--quick", type=float, default=0.25, help="pan/tilt or zoom speed a second above which every frame is gridded")
     wd = sub.add_parser("words"); wd.add_argument("video"); wd.add_argument("-o", "--out", required=True)
-    wd.add_argument("--model", default="small"); wd.add_argument("--language", default="en")
+    wd.add_argument("--model", default="small"); wd.add_argument("--language", help="such as en (default: Whisper guesses)")
     a = ap.parse_args()
     {"cuts": cmd_cuts, "dense": cmd_dense, "words": cmd_words}[a.cmd](a)
 

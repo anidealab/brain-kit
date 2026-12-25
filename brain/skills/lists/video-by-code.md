@@ -12,12 +12,14 @@ Skills for making video from code: HeyGen's HyperFrames, which writes a video as
 
 **Money.** HeyGen sign-in is free, and every need in hyperframes-media-use has a free path. HeyGen's credits, paid plans and cloud renders are spending, so they need the owner's go, though the skill says to plan for the best result without naming prices.
 
+**HyperFrames' taste is a default, not a rule.** Keep its contract, and fix what `check` calls an error. Its three storylines, its banned looks, its numbers for framing, cuts and pace, and 1920×1080 give way to the brief and the maker's own idea. Its preview opens only on the computer it runs on, so an owner anywhere else gets a rendered file to look at.
+
 **Making a new short film,** whatever with: [one page for any short film](../film-studio/any-short-film.md) goes to the maker with the brief.
 
 - [hyperframes](../hyperframes/SKILL.md): read first, for any video made, edited, animated or rendered with HyperFrames: the rules each video keeps, the work loop from check to render, and which reference to read for each kind of video.
 - [hyperframes-cli](../hyperframes-cli/SKILL.md): the HyperFrames command line: start a project, check it, take snapshots, preview, render and share, read its JSON output, and recover when a command fails.
 - [hyperframes-media-use](../hyperframes-media-use/SKILL.md): get or make the media a video needs (music, sound effects, pictures, icons, logos, voiceover, a presenter or avatar, generated video, transcripts, cut-outs and colour grades), free or with HeyGen, and mix the sound once it's placed. A generated clip's prompt for a named video model (Seedance, Veo, MiniMax H3, Wan, LTX) is written with the squarezero-video-prompting skill, in the [media list](media.md).
-- [hyperframes-registry](../hyperframes-registry/SKILL.md): about 450 ready-made blocks (transitions, titles, moving type, captions, charts, map overlays, 3D, camera moves) to add to a video as editable code; look here before building any named effect by hand.
+- [hyperframes-registry](../hyperframes-registry/SKILL.md): about 450 ready-made blocks (transitions, titles, moving type, captions, charts, map overlays, 3D, camera moves) to add to a video as editable code; worth a look before building a named effect by hand.
 - [hyperframes-figma](../hyperframes-figma/SKILL.md): bring a Figma design, frame, logo or brand into a video, when the owner asks for that, not whenever a Figma link turns up.
 - [hyperframes-slideshow](../hyperframes-slideshow/SKILL.md): a slideshow to present live, with reveals, clickable branches and speaker notes, or an existing page turned into one: for a deck rather than a rendered video.
 - [hyperframes-reverse-any-video](../hyperframes-reverse-any-video/SKILL.md): rebuild a video file as an editable HyperFrames project, checked against the original frame by frame: to copy or remake one video.

@@ -27,7 +27,7 @@ The drive has to be **exFAT**, the one format Windows and Macs can both read and
 ## Running it
 [backup.py](backup.py) does it: Python 3 and git, which the computer has (on Windows the job below installs Python for the owner's account the first time, without admin rights).
 
-**The first time, set up what it saves, with the owner.** It isn't a backup of everything they own: it's the brain, their working projects and the documents they've been working on, the essentials, and only what they ask for, so it never feels like the agent is going through all their files (AnIdeaLab, 25 Nov 2026: "This isn't a backup of everything the person owns ... Just essential things. It's not a everything folder"; "It's like ones that they've asked for"). So:
+**The first time, set up what it saves, with the owner.** It isn't a backup of everything they own: it's the brain, their working projects and the documents they've been working on, the essentials, and only what they ask for, so it never feels like the agent is going through all their files. So:
 1. **The brain is always in.** Say so; there's nothing to choose.
 2. **Other repos:** ask whether there are other repos they'd like a copy of too, like a project's or a website's code on GitHub. Each goes in `repos` by `owner/name` (a bare name means the brain's own owner), as a full copy with all its history. If you can see their repos, you can list them to choose from.
 3. **Then only what they ask for:** ask whether there are folders or files on this computer they'd like kept as well, things they're working on. Add only what they name. Don't go looking through their folders to suggest things, by size, type or anything else. If they're not sure where something is, look for that one thing by its name.

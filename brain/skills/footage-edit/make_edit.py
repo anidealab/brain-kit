@@ -62,7 +62,7 @@ GYRO_OUT = "{ 'codec': 'H.264/AVC', 'bitrate': 100, 'use_gpu': %s, 'audio': true
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".avi", ".m4v"}
 DEFAULTS = {
     "trim": [0.0, 0.0],     # seconds cut from the start and end of each clip
-    "min_clip": 0.5,        # shots shorter than this after trimming are left out
+    "min_clip": None,       # shots shorter than this are left out; default 0.5 for whole clips, and none of your own segments
     "transition": 0.0,      # crossfade seconds between shots; 0 = straight cut
     "fade": 0.5,            # fade in from and out to black (and the sound), seconds
     "fade_out": None,       # a different fade at the end, seconds; default the same as fade
@@ -223,13 +223,14 @@ def shots(clips, o):
         t0, t1 = o["trim"]
         for c in clips:
             out.append((c, t0, probe(c)["duration"] - t0 - t1, 1.0))
-    kept = [s for s in out if s[2] >= o["min_clip"]]
-    o["_shot_audio"] = ([lv for s, lv in zip(out, levels) if s[2] >= o["min_clip"]]
+    low = o["min_clip"] if o["min_clip"] is not None else (0.001 if o["segments"] else 0.5)
+    kept = [s for s in out if s[2] >= low]
+    o["_shot_audio"] = ([lv for s, lv in zip(out, levels) if s[2] >= low]
                         if any(lv is not None for lv in levels) else None)
-    o["_shot_fx"] = ([f for s, f in zip(out, fx) if s[2] >= o["min_clip"]]
+    o["_shot_fx"] = ([f for s, f in zip(out, fx) if s[2] >= low]
                      if any(fx) else None)
     for c, _, d, _ in out:
-        if d < o["min_clip"]:
+        if d < low:
             print(f"  leaving out {c.name}: only {d:.1f}s")
     if not kept:
         sys.exit("No usable shots.")
@@ -635,7 +636,8 @@ def process(root, name, cli, stab_mode, preset):
         if not o["music"] and not o["beats"]:
             sys.exit("--cut-to-beat needs --music (or --beats).")
         beats, every, beats_from = beat_grid(o, work)
-        picked, _ = fit_to_beats(picked, beats, every, o["transition"], o["min_clip"])
+        picked, _ = fit_to_beats(picked, beats, every, o["transition"],
+                                 0.5 if o["min_clip"] is None else o["min_clip"])
     has_audio = [probe(c)["audio"] for c, _, _, _ in picked]
 
     main = out / f"{name} - edit.mp4"

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """A gentle colour grade as a 33-point .cube LUT, for make_edit.py's --lut (or edit.json's "lut").
 
-First made for bright snow and sky out of an action camera, which looked a little flat. Each control
-leaves black and white where they are, so bright highlights (snow, sky) don't clip. The defaults are that
-one job's values, and its gamma darkens the mids, so set your own for other footage, and judge on stills:
-  gamma       above 1 darkens the mids a touch, bringing back texture in bright areas (default 1.2)
-  contrast    a soft S-curve on brightness, 0 (none) to 1 (default 0.1)
-  saturation  colour up in the mids, easing off near white so white stays white (default 1.18)
+Each control leaves black and white where they are, so bright highlights (snow, sky) don't clip. With
+none set it changes nothing: choose them for your footage, and judge on stills:
+  gamma       above 1 darkens the mids, bringing back texture in bright areas; below 1 lifts them (default 1)
+  contrast    a soft S-curve on brightness, 0 (none) to 1 (default 0)
+  saturation  above 1 brings colour up in the mids, easing off near white so white stays white (default 1)
   cool        pushes shadows a little blue, 0 for none
 Check a grade on stills first: ffmpeg -i still.jpg -vf lut3d=file=look.cube graded.jpg
-Usage: python grade_lut.py look.cube [--gamma 1.2] [--contrast 0.1] [--saturation 1.18] [--cool 0]
+One example, for bright snow that looked a little flat: --gamma 1.2 --contrast 0.1 --saturation 1.18
+Usage: python grade_lut.py look.cube [--gamma 1] [--contrast 0] [--saturation 1] [--cool 0]
 Needs numpy.
 """
 import argparse
@@ -20,9 +20,9 @@ import numpy as np
 def main():
     ap = argparse.ArgumentParser(description="A gentle colour grade as a .cube LUT; see the docstring.")
     ap.add_argument("out")
-    ap.add_argument("--gamma", type=float, default=1.2)
-    ap.add_argument("--contrast", type=float, default=0.1)
-    ap.add_argument("--saturation", type=float, default=1.18)
+    ap.add_argument("--gamma", type=float, default=1.0)
+    ap.add_argument("--contrast", type=float, default=0.0)
+    ap.add_argument("--saturation", type=float, default=1.0)
     ap.add_argument("--cool", type=float, default=0.0)
     a = ap.parse_args()
     n = 33

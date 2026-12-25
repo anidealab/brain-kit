@@ -21,7 +21,7 @@ A photo works if the object is alone on a plain background, and for a real thing
 - a plain, flat, light-grey studio background (for a white or pale-grey object, a plain colour it doesn't have: the cut-out goes by colour): no ground, scenery, fog or text; soft, even light, gentle shadows;
 - the parts that move, if any, shown plainly (a hinge, a lid partly open), since the model guesses what it can't see.
 
-When the look is still open, make a few that differ in one thing, show them on one labelled sheet, and let the owner pick.
+When the look is still open, make a few that really differ, show them side by side, labelled, and let the owner pick.
 
 ## 2. Cut the background out
 In the AI job, or anywhere with Python:

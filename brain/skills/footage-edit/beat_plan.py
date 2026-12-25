@@ -89,9 +89,6 @@ def main():
         print(f"{i:2d} edit {mm(e0)}-{mm(e1)} {e1 - e0:6.2f}s  src {mm(s0)}-{mm(s1)}  bar {b:3d} ({bars[b] - e1:+.3f})  {note}{skip}")
         prev_out, prev_clip = s1, clip
     print(f"edit {total:.2f}s ({mm(total)}), bed {bed_len:.2f}s, {len(segs)} shots")
-    short = [i for i, e0, e1, *_ in rows if e1 - e0 < 0.5]
-    if short:  # make_edit leaves out shots under min_clip (0.5 s by default), which would knock every later cut off the beat
-        print(f"WARNING: shots {short} are under 0.5 s: put \"min_clip\": 0 in the job's edit.json")
     v = plan.get("voice")
     if v:
         r = rows[v["shot"]]

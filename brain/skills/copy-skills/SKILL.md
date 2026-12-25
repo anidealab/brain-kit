@@ -12,7 +12,7 @@ The brain starts with the kit's skills. When the owner wants another, where it c
 
 A skill someone sends as a link to one file ("apply <link>"), from AnIdeaLab or anyone, is saved with [apply-a-skill](../apply-a-skill/SKILL.md), which also says the shape such a file takes.
 
-No skill for the job: write one from the tool's official docs, the way [saving a way of working](../brain-spec/saving-a-way-of-working.md) says.
+No skill for the job: work from the tool's official docs, and [save](../brain-spec/saving-a-way-of-working.md) what cost something to find out.
 
 ## Copying one in
 1. **Get the source at a fixed commit:** clone it shallowly into a temporary folder outside the brain, and note the commit (`git rev-parse --short HEAD`).
