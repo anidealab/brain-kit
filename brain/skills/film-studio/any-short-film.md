@@ -17,3 +17,4 @@ The viewer always knows where they are and what they're watching. Every shot giv
 A maker sees what they meant, not what's there.
 - Someone who hasn't seen an earlier plan picks the shots, from the story and the place.
 - A stranger who has seen no plan watches the rough cut and says what they saw.
+- On your own? Write down what each frame shows before you look back at the plan, then compare the two. Say in your report that nobody fresh has seen it.

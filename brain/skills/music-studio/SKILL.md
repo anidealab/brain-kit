@@ -51,18 +51,19 @@ It needs no other programs: the MP3s are made without ffmpeg.
 - **Ask early, with something they can judge.** One part by itself is hard to like or fault, and it can fix the wrong idea in place. A few bars with enough in them to be music is easier, and two or three different ones tell you more than one. How much is enough depends on the music: drums and bass for techno, the piano alone for a piano piece.
 - **When they compare two versions,** change one thing between them and match the loudness, or their answer won't point at anything. Don't say which you'd pick: it leans on their answer.
 - **An idea they turn down** is quicker to replace than to polish.
-- **You can't tell if a tune works, either.** The manual's "Chords, bass and tune" has chord loops that are known to, and a check of a tune against its chords.
+- **It has drums, basses, synths and an electric piano, all made for electronic music.** There's no recorded piano, guitar, strings or voice. If the music needs one, tell the owner before you start: the manual's "Adding a sound" says how to put one in, and a recording brings its own terms and sometimes a credit.
+- **You can't tell if a tune works, either.** The manual's "Chords, bass and tune" has well-used chord loops, minor and major, and a check of a tune against its chords.
 - **Before you call a tune theirs, ask whether it's already a song.** Plain tunes on plain chords often are, and nothing in the studio checks.
 - **Render after a change or two,** and read the numbers against the last render, so you know what did what. `s.keep` holds on to the good ones, so there's always one to go back to.
 - **The window plays the song from its first line and keeps itself up to date,** so give the owner its address as you start.
-- **Finishing:** the manual's "Getting loud", then `python -m studio save <session> <name>` for a WAV and an MP3, `--parts` for each track by itself.
+- **Finishing:** the manual's "Getting loud" if it's meant to hit hard, or one light limiter if it isn't, then `python -m studio save <session> <name>` for a WAV and an MP3, `--parts` for each track by itself.
 
 **With several agents,** each needs to know who has which tracks and who has the mix, its own `by` and role, and the manual to read. Settle the key, the speed and who has the low end first. None of you can hear the others, but `python -m studio news` and each render's numbers say who changed what, and which tracks are fighting.
 
 **A video of the making:** open the window full screen and record the screen while it replays, or `python -m studio export <session> <folder>` for a folder that replays it, sound and all, on any computer.
 
 ## The sounds, and what you may do with the music
-Every sound is made by code, or starts from the drum recordings in `studio/sounds/kit/`. Those are all CC0, given away for any use, and each one's source is listed in that folder's `README.md`. So nothing in the studio stops the owner releasing or selling what they make. To use drum hits of their own, that same page says how; then their own files' terms apply.
+Every sound is made by code, or starts from the drum recordings in `studio/sounds/kit/`. Those are all CC0, given away for any use, and each one's source is listed in that folder's `README.md`. So nothing in the studio stops the owner releasing or selling what they make. To use drum hits of their own, that same page says how. Any recording you or they add brings its own terms, so check them first.
 
 ## If something goes wrong
 | What you see | What it is |
