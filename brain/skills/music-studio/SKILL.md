@@ -9,7 +9,7 @@ A song that agents make by writing short scripts. Each line is a move the owner 
 
 **Its manual is `README.md` in the studio's own folder, once it's set up: read all of it before you make anything.** This page is only how to set it up, and what's worth knowing before a job in it.
 
-## In this brain
+## How it fits the brain
 - **It isn't on the computer until the owner asks for music.** This folder is only the instructions: the studio is a 6 MB download, and about 500 MB once it's set up, most of it Python's sound and number packages. Say so in a line before the first set-up, and wait for their OK.
 - **Where it goes:** a `music-studio` folder beside the brain's folder on the owner's computer, never inside the brain: songs and their sound files are too big for it. Put a line about it in the note about their computer, on the systems shelf.
 - **Work on the owner's computer,** so they can watch and listen: a session there ([getting-started](../getting-started/SKILL.md) says how). A window started by a job from the [my-pc](../my-pc/SKILL.md) runner closes when the job ends. A cloud session makes music just as well, but the owner hears it only from the files it hands over.
@@ -18,7 +18,7 @@ A song that agents make by writing short scripts. Each line is a move the owner 
 
 ## Set it up (once)
 1. **Python 3.11 or newer** (`python3 --version`, or `python --version` on Windows); on an Intel Mac, 3.11, 3.12 or 3.13. The one that comes with a Mac is too old. If there's none that fits, install 3.13 from https://python.org with the owner's go.
-2. **Get the studio:** download https://anidealab.com/skills/agent-studios.zip and unzip it somewhere temporary. The studio is `music-studio/app` in it: copy that folder to where "In this brain" says, as `music-studio`. Everything you make is kept inside it (`sessions/`, `work/`), and a newer copy goes over the old one without touching those two.
+2. **Get the studio:** download https://anidealab.com/skills/agent-studios.zip and unzip it somewhere temporary. The studio is `music-studio/app` in it: copy that folder to where "How it fits the brain" says, as `music-studio`. Everything you make is kept inside it (`sessions/`, `work/`), and a newer copy goes over the old one without touching those two.
 3. In that folder, on a Mac or Linux:
    ```bash
    python3 -m venv .venv && .venv/bin/pip install -r requirements.txt

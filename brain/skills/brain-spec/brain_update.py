@@ -1150,8 +1150,8 @@ def do_finish(args):
 FILLED = ("CLAUDE.md", "README.md", "skills/README.md", "skills/lists/", "knowledge/")
 # The owner's settings, and the copied skills' map, which skill_updates.py rewrites when they add skills: counted, not held to the kit.
 SETTINGS = (".obsidian/", ".gitignore", "skills/sources/upstream.json")
-IN_THIS_BRAIN = re.compile(rb"(?m)^#+ In this brain")  # the section a brain adds at the end of a copied skill, for its lessons
-LESSONS_LINK = re.compile(rb"(?m)^Lessons from using this skill in (?:the|this) brain: \[LESSONS\.md\]\(LESSONS\.md\)\.?[ \t]*\n")  # the line the brain spec gives
+IN_THIS_BRAIN = re.compile(rb"(?m)^#+ In this brain")  # the section a brain adds at the end of a skill the kit gave it, for its own fixes
+LESSONS_LINK = re.compile(rb"(?m)^Lessons from using this skill in (?:the|this) brain: \[LESSONS\.md\]\(LESSONS\.md\)\.?[ \t]*\n")  # the line the brain spec gave until update 21, when lessons went in that file
 SKILL_LINK = re.compile(r"\]\(\.\./([a-z0-9-]+)/SKILL\.md\)")
 LEAD_LINK = re.compile(r"\s*- \[[^\]]*\]\(\.\./([a-z0-9-]+)/SKILL\.md\)")  # a list's line that starts with a skill's link: that skill's own line
 SOURCE_LINE = re.compile(r"From \[[^\]]+\]\(https://github\.com/[^)\s]+\), commit `[0-9a-f]{7,40}`")
@@ -1271,8 +1271,8 @@ def as_it_came(rel, data):
 
 
 def with_section(mine, new):
-    """The kit's copy of a copied skill's SKILL.md with this brain's "In this brain" section, which links its lessons,
-    put back at the end: skill_updates.py update keeps it too."""
+    """The kit's copy of a copied skill's SKILL.md with this brain's "In this brain" section put back
+    at the end: skill_updates.py update keeps it too."""
     m = IN_THIS_BRAIN.search(mine)
     if not m or IN_THIS_BRAIN.search(new):
         return new
@@ -1493,7 +1493,7 @@ def compare(n=None):
             row["same"] += 1
         elif (aside is None and theirs is not None and len(parts) == 3 and parts[0] == "skills" and parts[2] == "SKILL.md"
               and not IN_THIS_BRAIN.search(theirs) and IN_THIS_BRAIN.split(ours)[0].rstrip() == theirs.rstrip()):
-            sectioned.append(p)  # the lessons this brain folded into a kit skill, where the brain spec says they go
+            sectioned.append(p)  # this brain's fixes to a kit skill, where the brain spec says they go
         else:
             (row["changed"] if aside is None else aside.setdefault(skill, [])).append(p)
 
@@ -1583,7 +1583,7 @@ def compare(n=None):
         out.append("  missing: " + files(k["missing"]))
     if sectioned:
         out.append("  The kit's own skills that match the kit but for the \"In this brain\" section at their end, which is this brain's "
-                   "own (its lessons, where the brain spec says they go). Nothing to do for these: " + files(sectioned))
+                   "own (its fixes, where the brain spec says they go). Nothing to do for these: " + files(sectioned))
     if ahead:
         out.append("  Copied skills this brain has brought up to date from their sources itself, so they differ from the kit's as they should. "
                    "Leave them, and never take the kit's copies back: " + "; ".join(

@@ -11,7 +11,7 @@ One note per hand-off, in the format the [handoff skill](../../skills/handoff/SK
 - **Two kinds,** in the card's `kind`: `brief` (to an agent) and `report` (back from one). `session` (to a fresh chat) is on notes from before brain update 6.
 - **Statuses:** `open` until someone starts from it, `picked-up` while they work from it, `done` once the work is finished or carried on in a newer hand-off. `before` names the hand-off before it, so a chain can be followed back.
 - **The board:** the index below lists the open and picked-up ones, newest first. A coordinator reads it, not every hand-off.
-- **What's lasting isn't kept here.** Decisions, facts, lessons and tasks go on their shelves first, and a hand-off points to them. The weekly tidy-up folds what's left into the brain, and moves done hand-offs to `history/`, kept as the raw record.
+- **What's lasting isn't kept here.** Decisions, facts and tasks go on their shelves first, a lesson into its skill, and a hand-off points to them. The weekly tidy-up folds what's left into the brain, and moves done hand-offs to `history/`, kept as the raw record.
 - **File names** start with the date: `{KIT_ISO}-what-it-is.md`.
 
 <!-- index:start -->

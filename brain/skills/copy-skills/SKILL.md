@@ -37,5 +37,5 @@ No topic fits: start a new list in `skills/lists/`, with a heading and a line sa
 
 **Gone at the source** is a question for the owner, which the weekly tidy-up asks: keep it frozen as it is, replace it with what the source has now, or delete it. Nothing is deleted or replaced before they say which. A skill they keep is marked at the end of its line in [lists/sources.md](../lists/sources.md), ``: frozen at `abc1234`, 9 Dec 2026, at the owner's word``, written by `skill_updates.py freeze <name> --commit <the commit check prints>`; the mark lives only there, so `map` rewriting `skills/sources/upstream.json` can't lose it. A frozen skill is left out of `map`, `check` and `update`, and `check` names them in one line so they stay in sight. `skill_updates.py unfreeze <name>` takes the mark off (or delete it by hand), then run `map`. AnIdeaLab's own brain learned this the hard way: a source retired most of a set it had copied, and the brain went on using the stale copies for weeks, since nothing turned "not found" into a question.
 
-## Lessons on a copied skill
-A copied skill's text stays as it came. When one lets you down, the lesson goes in a `LESSONS.md` in its folder, linked from an `## In this brain` section at the end of its `SKILL.md` ([how skills learn](../brain-spec/SKILL.md#how-skills-learn)).
+## When a copied skill lets you down
+Its text stays as it came. The fix goes in an `## In this brain` section at the very end of its `SKILL.md`, which updates leave alone ([how skills learn](../brain-spec/SKILL.md#how-skills-learn)).
