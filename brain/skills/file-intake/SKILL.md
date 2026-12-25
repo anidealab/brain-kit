@@ -143,4 +143,4 @@ python3 skills/file-intake/intake.py check --work <work folder> --record knowled
 - **A huge pile's rounds:** at the end of each round, run `check --record` as it stands. The record says "not finished", and its list is what the next chat starts from: copy it into the new work folder as `files.txt`, and `convert` makes the text again.
 
 ## When it lets you down
-Add a dated line to a `LESSONS.md` in this folder (the brain spec's "How skills learn"), above all when the table's numbers were wrong for a pile: how many documents and tokens it had, the method used, and what it should have been.
+Fix it, by the brain spec's "How skills learn". Where the table's numbers were wrong for a pile, say what the pile was (documents, tokens, how tangled), the method used, and what it should have been.

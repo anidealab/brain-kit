@@ -4,13 +4,13 @@ Read this before you write or rewrite a skill, or save how a job was done ("make
 
 **The goal:** an agent starting cold, on a job unlike this one, does it better for having read the page, and does it its own way. It's a capable agent, and the next will be more so. What it can't have is what only this job showed you. Write down every step instead, and agents follow the page rather than look at the job, so each one comes out like the first.
 
-**Does it need a skill?** Not if a capable agent would do the job as well from a good brief: save only the facts that cost something to find out, in the nearest skill's `LESSONS.md`. Yes, if the next agent would have to work it out from scratch again.
+**Does it need a skill?** Not if a capable agent would do the job as well from a good brief: save only the facts that cost something to find out, in the nearest skill ([where in it](SKILL.md#how-skills-learn)). Yes, if the next agent would have to work it out from scratch again.
 
 ## What goes in
 **The test for every line: would a capable agent get this wrong without it?**
 - **The goal:** what a good result is, for whoever it's for. Say it of the result, not the way there.
 - **The lines in the sand:** money, safety, secrets, truth, the law, someone's work or data lost, a sign-off the owner asked for, a rule they've confirmed. There are only a few; say what goes wrong without each.
-- **Facts to look up:** commands, prices, settings, limits and traps, dated. Past a handful, they go in a note beside the skill, to open when they're needed.
+- **Facts to look up:** commands, prices, settings, limits and traps, dated, and a number with what it was measured on. Past a handful, they go in a note beside the skill, to open when they're needed.
 - **Something to weigh,** where a choice is easy to get wrong: what to look at, and what pulls each way. "Pick a length that suits the reader" says nothing. Whether they'll read it on a phone between jobs, or go through it at a desk before signing, does.
 - **An exact order only where a wrong step breaks something:** a backup, a payment run, putting a site live. Say what each step protects.
 

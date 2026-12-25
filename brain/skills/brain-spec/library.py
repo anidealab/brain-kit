@@ -22,7 +22,7 @@ Usage: python3 skills/brain-spec/library.py COMMAND [options]
                             one line per matching note, as path: about
   check [--strict]          report problems; exit 1 with --strict if there are any
   audit --since DATE        notes changed a lot since their card was checked, tasks
-                            finished since DATE, every skill with a LESSONS.md, and
+                            finished since DATE, every old LESSONS.md, and
                             later decisions pointing at an earlier one that doesn't
                             point back, and what slipped through: swollen status,
                             answers and lessons left in tasks, replaced decisions still
@@ -67,7 +67,6 @@ MAX_INDEX = 60   # entries in an index
 MAX_CORE = 8 * 1024  # CLAUDE.md, which every agent reads first: 8 KB since 31 Oct 2026, the kit's own included
 MAX_SKILLS_LIST = 8 * 1024  # skills/README.md, which agents read next: 8 KB since brain update 13, and the kit's own stays under 6 KB, leaving owners 2 KB; past it, move skills into topic lists
 MAX_SKILL_LINES = 500  # Anthropic's skill-creator: "Keep SKILL.md under 500 lines"
-MAX_LESSONS = 20  # in a skill's LESSONS.md, before the audit must merge them
 LESSONS_LINK = re.compile(r"\]\((?:\./)?LESSONS\.md\)")
 IN_MATTS_BRAIN = re.compile(r"^#+ In this brain", re.M)  # skill_updates.py ignores this section of a copied skill
 SOURCE_LINE = re.compile(r"From \[[^\]]+\]\(https://github\.com/[^)\s]+\), commit `[0-9a-f]{7,40}`")  # skill_updates.py reads these in sources.md
@@ -571,7 +570,7 @@ def count_lessons(text):
 
 
 def skill_shape(lib):
-    """The brain's own skills stay under MAX_SKILL_LINES, and every LESSONS.md is linked from its skill and kept short."""
+    """The brain's own skills stay under MAX_SKILL_LINES, and an old LESSONS.md and its skill's link to it go together."""
     out, own = [], set(own_skills(lib))
     for name in all_skills(lib):
         text = skill_text(lib, name)
@@ -579,7 +578,7 @@ def skill_shape(lib):
         rel = f"skills/{name}/SKILL.md"
         lines = text.count("\n")
         if name in own and lines > MAX_SKILL_LINES:
-            out.append(f"{rel}: {lines} lines, over {MAX_SKILL_LINES}; fold its lessons tighter, or move detail into a file it links")
+            out.append(f"{rel}: {lines} lines, over {MAX_SKILL_LINES}; take lines out, or move detail into a file it links")
         plain = FENCE.sub("", text)
         link = LESSONS_LINK.search(plain)
         if lessons_md is None:
@@ -587,26 +586,24 @@ def skill_shape(lib):
                 out.append(f"{rel}: links LESSONS.md, but there isn't one; drop the link")
             continue
         if not link:
-            out.append(f"skills/{name}/LESSONS.md: {rel} doesn't link it; add the line the brain spec gives")
+            out.append(f"skills/{name}/LESSONS.md: {rel} doesn't link it, so nobody opens it; put what earns its place into the skill, and delete it")
         elif name not in own:
             section = IN_MATTS_BRAIN.search(plain)
             if not section or link.start() < section.start():
                 out.append(f"{rel}: a copied skill links LESSONS.md outside an \"In this brain\" section at its end, so it shows as changed")
-        n = count_lessons(lessons_md)
-        if n > MAX_LESSONS:
-            out.append(f"skills/{name}/LESSONS.md: {n} lessons, past {MAX_LESSONS}; merge them, or fold them in")
     return out
 
 
 def lessons(lib):
-    """Every skill with a LESSONS.md, copied or not: the weekly audit folds them all in."""
+    """Every skill with a LESSONS.md, copied or not. Lessons went there until brain update 21; now the skill itself is
+    fixed, so the weekly audit works each file in once and deletes it."""
     rows = []
     for name in all_skills(lib):
         text = skill_text(lib, name, "LESSONS.md")
         if text is None:
             continue
         n = count_lessons(text)
-        rows.append(f"skills/{name}/LESSONS.md: {n} lesson{'s' if n != 1 else ''} (fold in)")
+        rows.append(f"skills/{name}/LESSONS.md: {n} lesson{'s' if n != 1 else ''}")
     return sorted(rows)
 
 
@@ -943,7 +940,7 @@ def slipped(lib, since, finished=()):
         ("Superseded decisions on live shelves", "move them to the folder's history/ with move.py and reword live links; merge a chain or two into one current note",
          [f"{d}: {n} superseded" for d, n in sorted(retired.items())]),
         ("The owner's answers left in tasks", "move each to the project's decisions answers.md (or a note of its own), and link it from the task", decided),
-        ("Watch-outs in tasks finished since then", "a lesson about a kind of job goes to that skill's LESSONS.md; the rest stays", watch),
+        ("Watch-outs in tasks finished since then", "one about how to do a kind of job goes into that skill; the rest stays", watch),
         ("Current decisions that say they replace another current one", f"mark the older superseded or partly-superseded and fix what cites it; a pair that's only a reference goes in {CHECKED_LINKS}", clash),
         ("Notes citing a superseded decision", "point them at the decision that replaced it, or reword", cites),
         ("Graduated ideas still a full plan", "move the detail to its project, cut the idea to a pointer", graduated),
@@ -1001,7 +998,7 @@ def main(argv=None):
         for f_ in finished:
             print("  " + f_)
         waiting = lessons(lib)
-        print(f"Skills with lessons: {len(waiting)}")
+        print(f"Old LESSONS.md files: {len(waiting)}" + (" (put what earns its place into the skill, then delete the file and its link)" if waiting else ""))
         for w in waiting:
             print("  " + w)
         pairs = one_way_decisions(lib)

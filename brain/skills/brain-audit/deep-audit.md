@@ -13,7 +13,7 @@ The brain has two levels of audit. The [weekly tidy-up](SKILL.md) is cheap: scri
    - Does the core still say what the decisions say?
 2. **Hunt down removed rules.** For each rule removed or replaced since the last deep audit, search the knowledge library and the brain's own skills for its wording, and for its idea in other words ("signs off", "approves every", "must", "never"). Fix what survived.
 3. **Fix the clear cases:** mark a replaced decision `status: superseded`, with a line at its top linking the newer one; add a dated pointer line to an older note a newer one changes; reword a skill line that states a removed rule. When it isn't clear which of two notes stands, ask the owner, quoting both, and leave them until they answer. Never guess for them.
-4. **Leave copied skills as they came,** apart from folding in their lessons, as the tidy-up does.
+4. **Leave copied skills as they came,** apart from their "In this brain" sections.
 
 ## 2. Rules not checked with the owner
 Agents write rules as they go, and a guess written as a rule fences in every agent after it. So each rule that limits what agents can do is kept only once the owner confirms it, in [the rules table](../../knowledge/decisions/rules.md).
@@ -23,9 +23,9 @@ Agents write rules as they go, and a guess written as a rule fences in every age
 4. **Do what they say.** Kept: its row says "Confirmed <date>" with their words (a new row if it wasn't listed), and "(confirmed: the rules table)" goes beside the rule where it lives. Cut: delete the rule from where it lives, and its row if it had one.
 
 ### Skills that push every job one way
-The sweep above finds a "never". It doesn't find a list of steps, or one job's choice written as how it's done, and those fence agents in just as much. Skills are saved to avoid it ([saving a way of working](../brain-spec/saving-a-way-of-working.md)), but it creeps back a line at a time, with each lesson and correction.
+The sweep above finds a "never". It doesn't find a list of steps, or one job's choice written as how it's done, and those fence agents in just as much. Skills are saved to avoid it ([saving a way of working](../brain-spec/saving-a-way-of-working.md)), but it creeps back a line at a time, with each fix and correction.
 - **Read in full only the skills this brain made itself** that are new or much changed since the last deep audit: `git log --since=<that date> --stat --format= -- 'skills/*/SKILL.md'` lists what changed (in a shallow clone, run `git fetch --unshallow origin main` first). Leave out the copied ones, which have a line in [lists/sources.md](../lists/sources.md), and the kit's own, which are in [the kit's skills folder](https://github.com/AnIdeaLab/brain-kit/tree/main/brain/skills): `brain_update.py compare` names the ones that aren't the kit's, under "Not in the kit".
-- **And the lessons:** every line added since then to a `LESSONS.md` (the same command with `'skills/*/LESSONS.md'`) or to an "## In this brain" section, in the kit's skills and the copied ones too. That's where one job's choice is first written as a rule.
+- **And the "## In this brain" sections** of the kit's skills and the copied ones (`grep -l "^## In this brain" skills/*/SKILL.md` finds them). A fix made after one job is where that job's choice is first written as a rule.
 - **Ask of each line:** would a capable agent get this wrong without it, and would it still be right for a job unlike the one it came from? The owner's words, a look or template they asked for, and facts stay.
 - **And anything that sends a maker to old work first,** for something new where taste decides: it undoes [makers read only the brief](../handoff/SKILL.md#new-creative-work-the-maker-reads-only-the-brief). Have it say what the brief takes from those notes (the owner's rules, the facts), and leave the reading to whoever writes the brief.
 - **Fix a line or two on the spot.** A skill that needs more is put to the owner, with the lines quoted and what you'd change, and nothing in it is rewritten until they say.

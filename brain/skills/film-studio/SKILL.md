@@ -9,7 +9,7 @@ A 3D set that agents build by writing short scripts. Each line that changes the 
 
 **Its manual is `README.md` in the studio's own folder, once it's set up: read all of it before you build anything.** This page is only how to set it up and how to run a job in it.
 
-## In this brain
+## How it fits the brain
 - **It isn't on the computer until the owner asks for a set or a film.** This folder is only the instructions: the studio is a 4 MB download, and about 60 MB once it's set up (150 MB more if it has to fetch a browser to draw with). Say so in a line before the first set-up, and wait for their OK.
 - **Where it goes:** a `film-studio` folder beside the brain's folder on the owner's computer, never inside the brain: sets and films are too big for it. Put a line about it in the note about their computer, on the systems shelf, and finished films where the owner keeps their videos.
 - **Work on the owner's computer,** so they can watch: a session there ([getting-started](../getting-started/SKILL.md) says how). A window started by a job from the [my-pc](../my-pc/SKILL.md) runner closes when the job ends, so the runner is for looks and films, not the window. A cloud session can build and look, slowly, and hands over an `export`.
@@ -18,7 +18,7 @@ A 3D set that agents build by writing short scripts. Each line that changes the 
 
 ## Set it up (once)
 1. **Node 22.15 or newer** (`node --version`). If it's missing or older, install it from https://nodejs.org with the owner's go.
-2. **Get the studio:** download https://anidealab.com/skills/agent-studios.zip and unzip it somewhere temporary. The studio is `film-studio/app` in it: copy that folder to where "In this brain" says, as `film-studio`. Everything you make is kept inside it (`sessions/`, `work/`), and a newer copy goes over the old one without touching those two.
+2. **Get the studio:** download https://anidealab.com/skills/agent-studios.zip and unzip it somewhere temporary. The studio is `film-studio/app` in it: copy that folder to where "How it fits the brain" says, as `film-studio`. Everything you make is kept inside it (`sessions/`, `work/`), and a newer copy goes over the old one without touching those two.
 3. In that folder:
    ```bash
    npm ci

@@ -90,7 +90,7 @@ class LibraryTest(unittest.TestCase):
                                     "[a task](../../knowledge/tasks/send-pack.md)\n",
             "skills/long/SKILL.md": "# Long\n" + "A step.\n" * 520,
             "skills/copied/SKILL.md": "# Copied\nSee [LESSONS.md](LESSONS.md).\n## In this brain\n",
-            "skills/copied/LESSONS.md": "- a lesson.\n" * 21,
+            "skills/copied/LESSONS.md": "- a lesson.\n" * 3,
             "skills/tidy/SKILL.md": "# Tidy\nSteps.\n## In this brain\n"
                                     "Lessons from using this skill in the brain: [LESSONS.md](LESSONS.md).\n",
             "skills/tidy/LESSONS.md": "- **21 Oct 2026:** one.\n",
@@ -166,7 +166,6 @@ class LibraryTest(unittest.TestCase):
         self.assertIn("skills/other/LESSONS.md: skills/other/SKILL.md doesn't link it", problems,
                       "a link in a code block doesn't count")
         self.assertIn("skills/copied/SKILL.md: a copied skill links LESSONS.md outside", problems)
-        self.assertIn("skills/copied/LESSONS.md: 21 lessons, past 20", problems)
         self.assertIn("skills/ghost/SKILL.md: links LESSONS.md, but there isn't one", problems)
         self.assertIn("skills/plain: no line in a topic list", problems, "a link outside a list item isn't a line")
         self.assertIn("skills/lists/work.md: a source's \"From\" line", problems)
@@ -179,10 +178,10 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual(library.own_skills(self.lib), ["brain-spec", "long", "mine", "other", "plain"], "every skill sources.md doesn't name")
         self.assertEqual(library.copied_skills(self.lib), {"copied", "tidy", "ghost"})
         self.assertEqual(library.lessons(self.lib), [  # every skill's, copied too
-            "skills/brain-spec/LESSONS.md: 2 lessons (fold in)",
-            "skills/copied/LESSONS.md: 21 lessons (fold in)",
-            "skills/other/LESSONS.md: 1 lesson (fold in)",
-            "skills/tidy/LESSONS.md: 1 lesson (fold in)",
+            "skills/brain-spec/LESSONS.md: 2 lessons",
+            "skills/copied/LESSONS.md: 3 lessons",
+            "skills/other/LESSONS.md: 1 lesson",
+            "skills/tidy/LESSONS.md: 1 lesson",
         ])
 
     def test_handoffs(self):

@@ -1,6 +1,6 @@
 # Business, marketing and money
 
-The brain's own skills come first, under "The brain's own": written for this brain, and changed freely. The rest are copied, kept as they came; where each came from, its commit and its licence are in [sources.md](sources.md). A new skill on this topic gets a line here saying when to use it, in its group.
+The brain's own skills come first, under "The brain's own": written for this brain. The rest are copied, kept as they came; where each came from, its commit and its licence are in [sources.md](sources.md). A new skill on this topic gets a line here saying when to use it, in its group.
 
 ## The brain's own
 - [professionals-toolkit](../professionals-toolkit/SKILL.md): what AnIdeaLab's site shows the brain doing for a profession (web designers, video editors, AI creators, online sellers, small businesses, teams and more), and a loose way to do each: use when the owner asks for one in a few words ("same as last time", a client's change, a shot on their drives, an invoice) or says they saw it on the site.

@@ -53,7 +53,7 @@ SKIP_DIRS = {"node_modules", "__pycache__", ".venv", "venv", ".git", "$recycle.b
 SKIP_FILES = {"thumbs.db", "desktop.ini", ".ds_store"}
 MAX_CONVERT = 50 * 1024 * 1024   # bytes: a bigger document is listed, not read
 AGENT_TOKENS = 150_000           # about what one agent can read of a subject and still write its notes with a clear head
-# The method table's lines (SKILL.md): documents, and tokens of their text. Starting guesses; lessons tune them.
+# The method table's lines (SKILL.md): documents, and tokens of their text. Starting guesses.
 SIZES = [("small", 30, 100_000), ("medium", 150, 300_000), ("big", 1500, 2_000_000)]
 
 

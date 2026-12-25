@@ -1,6 +1,6 @@
 # AI, Claude and skills
 
-The brain's own skills come first, under "The brain's own": written for this brain, and changed freely. The rest are copied, kept as they came; where each came from, its commit and its licence are in [sources.md](sources.md). A new skill on this topic gets a line here saying when to use it, in its group.
+The brain's own skills come first, under "The brain's own": written for this brain. The rest are copied, kept as they came; where each came from, its commit and its licence are in [sources.md](sources.md). A new skill on this topic gets a line here saying when to use it, in its group.
 
 ## The brain's own
 - [copy-skills](../copy-skills/SKILL.md): copy a skill in from its source, and keep copied skills up to date.

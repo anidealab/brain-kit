@@ -51,7 +51,7 @@ updated: {KIT_DATE}
 | **Waiting on** | What only the owner can answer or do, one line each with your suggested answer; anything waiting on an agent, someone else or a timer | Rewritten in place; an answered line moves to Decisions |
 | **Where everything is** | The repo and branch and whether it's pushed, the files and notes, commits and pull requests, and anything outside the repo: a folder on the owner's PC, a preview's address, a job on the PC runner, an agent still running, its brief | Rewritten in place |
 | **Decisions** | Links to the owner's answers on the decisions shelf (their line in the project's `answers.md`, or a decision note), saved there first; the agent's own calls, marked as that | Only grows |
-| **Watch-outs** | About this job: what was tried and didn't work, what's easy to get wrong, what not to redo. One about how to do a kind of job goes in that skill's `LESSONS.md` | Only grows |
+| **Watch-outs** | About this job: what was tried and didn't work, what's easy to get wrong, what not to redo. One about how to do a kind of job goes into that skill | Only grows |
 | **The last messages** | Only when a chat stops mid-conversation: the last exchanges with the owner, word for word, so "yes, send it" still makes sense | Replaced each time; deleted once they're acted on |
 | **Progress** | One dated line per stage or chat, signed with the session's link, newest last | Grows; past 10 lines, all but the last 5 move to `history/` (below) |
 

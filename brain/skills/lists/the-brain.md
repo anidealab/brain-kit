@@ -1,6 +1,6 @@
 # The brain and your PC
 
-The brain's own skills for running this brain: its first session, how to work with an owner new to agents, where things go, hand-offs, the weekly tidy-up, the PC runner and keys. All are the brain's own: written for this brain, and changed freely. A new skill on this topic gets a line here saying when to use it; a copied one goes under a "Copied" heading below them.
+The brain's own skills for running this brain: its first session, how to work with an owner new to agents, where things go, hand-offs, the weekly tidy-up, the PC runner and keys. All are the brain's own. A new skill on this topic gets a line here saying when to use it; a copied one goes under a "Copied" heading below them.
 
 ## The brain's own
 - [getting-started](../getting-started/SKILL.md): the first session in a new brain: who the owner is, their first notes, connecting their computer, and a tour.
