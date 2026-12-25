@@ -7,13 +7,14 @@ description: "Build a 3D film set from code and shoot it, while the owner watche
 
 A 3D set that agents build by writing short scripts. Each line that changes the set is a move the owner sees your pointer make in the window, with your reason beside it. You look at real pictures of the set as you go, then put cameras in it and film it.
 
-**Its manual is `README.md` in the studio's own folder, once it's set up: read all of it before you build anything.** This page is only how to set it up and how to run a job in it.
+**Its manual is `README.md` in the studio's own folder, once it's set up: read all of it before you build anything.** This page is only how to set it up, and what's worth knowing before a job in it.
 
 ## In this brain
 - **It isn't on the computer until the owner asks for a set or a film.** This folder is only the instructions: the studio is a 4 MB download, and about 60 MB once it's set up (150 MB more if it has to fetch a browser to draw with). Say so in a line before the first set-up, and wait for their OK.
 - **Where it goes:** a `film-studio` folder beside the brain's folder on the owner's computer, never inside the brain: sets and films are too big for it. Put a line about it in the note about their computer, on the systems shelf, and finished films where the owner keeps their videos.
 - **Work on the owner's computer,** so they can watch: a session there ([getting-started](../getting-started/SKILL.md) says how). A window started by a job from the [my-pc](../my-pc/SKILL.md) runner closes when the job ends, so the runner is for looks and films, not the window. A cloud session can build and look, slowly, and hands over an `export`.
 - **Something new goes to a fresh maker** with a short brief and the manual, kept off this brain's old notes on films: [handoff](../handoff/SKILL.md#new-creative-work-the-maker-reads-only-the-brief) says how, and when to skip it.
+- **[One page for any short film](any-short-film.md)** goes to that maker with the brief: what a good one is, and the few things that hold whatever it's about or made with.
 - **Several agents at once:** [agent-tree](../agent-tree/SKILL.md) says when it's worth it.
 
 ## Set it up (once)
@@ -26,7 +27,7 @@ A 3D set that agents build by writing short scripts. Each line that changes the 
    ```bash
    node studio run examples/first-set.mjs --look
    ```
-   It prints where a picture is. Open it: a red vending machine at night, mirrored in wet ground. That's the whole studio working.
+   It prints where a picture is. Open it: a red vending machine at night, mirrored in wet ground. That's the whole studio working. It's only a test, not a look to copy.
 4. **If it says there's no browser to draw with:** it uses Playwright's Chromium, or else the Chrome or Edge that's on the computer. This fetches Chromium, once:
    ```bash
    npx playwright install chromium
@@ -35,16 +36,25 @@ A 3D set that agents build by writing short scripts. Each line that changes the 
 
 `ffmpeg` is needed for mp4 files only: the film itself, and films of the window. Without it everything else works.
 
-## Run a job
-1. **Say what you'll build in a few lines** and what it's for: the frame's shape (a phone video, a wide film), the mood, the time of day, what the camera ends on. Ask for a picture they like, if there is one: put beside your own view with `picture:`, it's the best brief there is.
-2. **Open the window before the first line**, so the owner sees it start, and give them the address. It keeps itself up to date.
-3. **Block it out first.** The world and the light, one fixed view, grey boxes at the right size and place. Look. Then replace the boxes one at a time.
-4. **Look after every change, and open the picture.** Numbers can't tell you it looks right. Judge what's there, not what you meant.
-5. **Spend the last third on light.** A plain set lit well beats a detailed one lit flat: one main light, something glowing that belongs in the place, dark left dark.
-6. `node studio check <session>` finds what floats, sinks, overlaps or costs too much. `s.take("...")` keeps a moment for the film of the making.
-7. **Show the owner before you film.** Then shots, a cut, sound, `node studio film <session>`.
+## Running a job
+**How you build it is yours:** what goes up first, the look, the light, the cameras, how many of you there are. All of it comes from what this one is for. A bottle on a white table, a sunny kitchen and a wet street at night need almost opposite things.
 
-**With several agents:** give each one a part by place and name before they start (one has the world and the lights, one the buildings, one the props, one the cameras), its own `by` and role, and the manual to read. They see each other's work as it lands and can talk with `s.say`. Two to four is plenty for one set.
+**A good one:**
+- Anyone can tell where they are and what they're looking at, at the size it'll be watched.
+- It looks like one place, made on purpose, in a light that suits it.
+- What the owner wants people to remember is what they remember.
+- The owner saw it go up, and had their say while a change was still cheap.
+
+**Worth knowing before you start:**
+- **Only the pictures tell you if it looks right.** The numbers don't, and nor does `node studio check <session>`, which finds what floats, sinks, overlaps or costs too much. Open them, and judge what's there, not what you meant. Look at a shot moving, too: one that's right as a still can tell its story backwards.
+- **Some things are dear to change late:** the frame's shape (a phone video, a wide film), how long it runs, what it's for. Settle those with the owner first. A picture they like is the best brief there is: `picture:` puts it beside your own view.
+- **The window plays the build from its first line and keeps itself up to date,** so give the owner its address as you start.
+- **A wrong size or place shows in rough shapes,** before anything's been made well, and rough shapes let other agents work round them.
+- **Light changes a set more than detail does,** and it's what gets squeezed out at the end, so leave it room.
+- **A look takes seconds and a film takes minutes** (hours, without a graphics card), so let the owner see looks before you film. Then it's shots, a cut, sound, `node studio film <session>`.
+- `s.take("...")` keeps a moment for the film of the making.
+
+**With several agents,** each needs to know who has which part, by place and by name (one of you has the world and the lights), its own `by` and role, and the manual to read. They see each other's work as it lands and can talk with `s.say`. As many as the set has separate parts.
 
 **A video of the making:** `node studio record <session> --pace fast` films the window from the first line to the last, tall or wide. `node studio export <session> <folder>` makes a folder that replays the set on any computer.
 

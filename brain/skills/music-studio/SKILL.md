@@ -7,7 +7,7 @@ description: "Make a track from code while the owner watches and listens in a wi
 
 A song that agents make by writing short scripts. Each line is a move the owner sees your pointer make in the window: a note placed, a knob turned, an effect added, with your reason beside it. **You can't hear it.** You work from numbers and pictures of the sound, and the owner is the ears, so render often and ask.
 
-**Its manual is `README.md` in the studio's own folder, once it's set up: read all of it before you make anything.** This page is only how to set it up and how to run a job in it.
+**Its manual is `README.md` in the studio's own folder, once it's set up: read all of it before you make anything.** This page is only how to set it up, and what's worth knowing before a job in it.
 
 ## In this brain
 - **It isn't on the computer until the owner asks for music.** This folder is only the instructions: the studio is a 6 MB download, and about 500 MB once it's set up, most of it Python's sound and number packages. Say so in a line before the first set-up, and wait for their OK.
@@ -32,23 +32,32 @@ A song that agents make by writing short scripts. Each line is a move the owner 
    ```bash
    .venv/bin/python -m studio run examples/first_loop.py
    ```
-   It prints a line of numbers for eight bars of garage. The first run takes ten seconds or more while the sounds compile; after that it's one or two.
+   It prints a line of numbers for eight bars of garage. The first run takes ten seconds or more while the sounds compile; after that it's one or two. It's only a test, not a sound to copy.
 5. Open the window for the owner: `python -m studio window first-loop`. The song goes up from the first line, and the space bar plays it.
 
 It needs no other programs: the MP3s are made without ffmpeg.
 
-## Run a job
-1. **Settle the brief in a few lines:** the kind of music, the speed, the key if they care, how long, and a track they like the feel of. Work out what makes that kind of music move (where the kick and snare fall, how busy the hats are, what the bass does between kicks) and say it back.
-2. **Open the window before the first line** and give the owner the address.
-3. **First, something they can judge.** For most music that's a small whole idea: a few bars with chords, a bass, a tune and a plain beat, on ordinary sounds, standing on a chord loop that's known to work (the manual's "Chords, bass and tune"). Two or three different ones beat one. Music that is its drums (techno, drum and bass) can start with drums and bass.
-4. **Then build on the one they like, a part at a time,** with the rest left the same: the bass's sound, then the drums, and so on. A few takes of that part, at the same loudness, for them to rank. Don't say which you'd pick: you can't hear them, and it leans on their answer.
-5. **Small steps between:** one or two changes, render, read the numbers against the last render, look at the picture.
-6. **Get their ears early and often,** with one plain question: "Is the kick too soft, or right?" Never say it sounds good: you don't know. Say what you were after and what the numbers show. If they turn an idea down, start another rather than polishing it.
-7. **Before you call a tune theirs, ask whether it's already a song.** Plain tunes on plain chords often are, and nothing in the studio checks.
-8. Keep the good renders (`s.keep`), so there's always one to go back to.
-9. **Finish it:** the manual's "Getting loud", then `python -m studio save <session> <name>` for a WAV and an MP3, `--parts` for each track by itself.
+## Running a job
+**How you make it is yours:** what comes first, the sounds, how it's built up, how many of you there are. All of it comes from the kind of music and what it's for. A techno track, a piano piece and a quiet bed under a voice start in different places.
 
-**With several agents:** one a track or a pair of tracks (drums, bass, chords and lead), one on the mix, each with its own `by` and role, and the manual to read. None of them can hear the others, but `python -m studio news` and each render's numbers say who changed what, and which tracks are fighting. Settle the key, the speed and who has the low end before they start.
+**A good one:**
+- The owner likes it. Theirs is the only ear here.
+- It does the job it's for: it carries a video, or stays out of a voice's way, or stands by itself, for as long as it has to.
+- It moves the way its kind of music moves. Work out what does that (a groove, a change of chord, a tune, a slow swell, a silence) and say it back to the owner before you build on it.
+- It's theirs to use: the tune isn't somebody's song already.
+
+**Worth knowing before you start:**
+- **You can't hear it, so never say it sounds good.** Say what you were after and what the numbers show, then ask one plain question: "Is the kick too soft, or right?"
+- **Ask early, with something they can judge.** One part by itself is hard to like or fault, and it can fix the wrong idea in place. A few bars with enough in them to be music is easier, and two or three different ones tell you more than one. How much is enough depends on the music: drums and bass for techno, the piano alone for a piano piece.
+- **When they compare two versions,** change one thing between them and match the loudness, or their answer won't point at anything. Don't say which you'd pick: it leans on their answer.
+- **An idea they turn down** is quicker to replace than to polish.
+- **You can't tell if a tune works, either.** The manual's "Chords, bass and tune" has chord loops that are known to, and a check of a tune against its chords.
+- **Before you call a tune theirs, ask whether it's already a song.** Plain tunes on plain chords often are, and nothing in the studio checks.
+- **Render after a change or two,** and read the numbers against the last render, so you know what did what. `s.keep` holds on to the good ones, so there's always one to go back to.
+- **The window plays the song from its first line and keeps itself up to date,** so give the owner its address as you start.
+- **Finishing:** the manual's "Getting loud", then `python -m studio save <session> <name>` for a WAV and an MP3, `--parts` for each track by itself.
+
+**With several agents,** each needs to know who has which tracks and who has the mix, its own `by` and role, and the manual to read. Settle the key, the speed and who has the low end first. None of you can hear the others, but `python -m studio news` and each render's numbers say who changed what, and which tracks are fighting.
 
 **A video of the making:** open the window full screen and record the screen while it replays, or `python -m studio export <session> <folder>` for a folder that replays it, sound and all, on any computer.
 

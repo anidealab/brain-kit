@@ -1,17 +1,22 @@
-"""Join voiced parts (from voice_parts.py) into one track with set gaps (the voiceover-scripts skill).
-usage: python join_parts.py <parts file> <folder with id.mp3> <out.mp3> [default gap s] [id=gap ...]
-A gap is the silence AFTER that part (default 0.35 s); e.g. 01=1.2 for a held beat after part 01. Needs ffmpeg.
-Each part's own lead-in and tail silence is trimmed first (ElevenLabs pads each call with about 0.6 s at the end),
-so the gaps are the real pauses. KEEP_PAD=1 skips the trim.
+"""Join voiced parts (from voice_parts.py) into one track, with the pauses you choose (the voiceover-scripts skill).
+usage: python3 join_parts.py <parts file> <folder with id.mp3> <out.mp3> [gap for every part, s] [id=gap ...]
+A gap is the silence AFTER that part, and every one is yours to set: 0.2 for all of them, 01=1.2 for a held beat after
+part 01, 04=0 to run straight on. START_GAP below is only a starting point, used where you give nothing: a first join to
+listen to, so you can hear which pauses the story wants. It isn't a house pace.
+Needs ffmpeg. Each part's own lead-in and tail silence is trimmed first (ElevenLabs pads each call with about 0.6 s at
+the end). The trim leaves about 0.1 s in all, so a real pause is about 0.1 s longer than its gap. KEEP_PAD=1 skips it.
 It also drops a stray sound at a part's very end after a pause (ElevenLabs, given the next line as context, sometimes
-starts that line's first sound, like the "s" of "Six", and the file cuts off mid-hiss).
+starts its first sound, like the "s" of "Six", and the file cuts off mid-hiss).
 Also writes <out>.times.json: each part's start and end in the joined track, for shots and captions."""
 import array, json, math, os, pathlib, subprocess, sys, tempfile
 
+START_GAP = 0.15  # a starting point only (it was 0.35, which with the voice's own pauses came out slow)
 pf, folder, out = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
-dflt = float(sys.argv[4]) if len(sys.argv) > 4 else 0.35
-gaps = {a.split("=")[0]: float(a.split("=")[1]) for a in sys.argv[5:]}
+gaps = {a.split("=")[0]: float(a.split("=")[1]) for a in sys.argv[4:] if "=" in a}
+given = [float(a) for a in sys.argv[4:] if "=" not in a]
+dflt = given[0] if given else START_GAP
 ids = [l.split("|", 1)[0] for l in open(pf) if l.strip()]
+if set(gaps) - set(ids): print("no such part, so its gap is unused:", ", ".join(sorted(set(gaps) - set(ids))))
 tmp = pathlib.Path(tempfile.mkdtemp())
 def run(*a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 def dur(f): return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout)
@@ -44,4 +49,6 @@ for k in ids:
 lst = tmp / "list.txt"; lst.write_text("".join(f"file '{p}'\n" for p in seq))
 run("-f", "concat", "-safe", "0", "-i", str(lst), "-b:a", "192k", out)
 pathlib.Path(out + ".times.json").write_text(json.dumps(times, indent=1))
-print(f"joined {len(ids)} parts, {t:.2f} s -> {out}")
+quiet = sum(max(0, gaps.get(k, dflt)) for k in ids)
+print(f"joined {len(ids)} parts, {t:.2f} s ({t - quiet:.2f} s of voice, {quiet:.2f} s of gaps) -> {out}")
+if not given and set(ids) - set(gaps): print(f"gaps you didn't set are {START_GAP} s, a starting point only: listen, then set your own")

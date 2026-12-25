@@ -153,7 +153,7 @@ updated: {KIT_DATE}
 ## New creative work: the maker reads only the brief
 The default for making something new where taste decides if it's good: a film, a track, a new site's look, a logo, a brand, a game. Skip it when that matters for the job, and say why.
 
-**What it's for:** whatever a maker has read pulls on what it makes, so it sees this job and not everything the brain has said about jobs like it. In two blind pairs of short films, the team given one page beat the team given about 21,000 words of notes both times. Music, sites and the rest haven't been tried that way, so tell the owner how it went.
+**What it's for:** whatever a maker has read pulls on what it makes, so it sees this job and not everything the brain has said about jobs like it. In two blind pairs of short films, the team given one page beat the team given about 21,000 words of notes both times. [One page for any short film](../film-studio/any-short-film.md) is the general half of that page. Music, sites and the rest haven't been tried that way, so tell the owner how it went.
 
 - **Start in the brain, like any job.** Your chat has the talk with the owner, writes the brief, then finishes, publishes and files what was learned.
 - **The one who makes the creative choices is the fresh one,** not you: by then you've read too much. On a big job that's a lead who starts its own makers ([agent tree](../agent-tree/SKILL.md)).
