@@ -22,7 +22,7 @@
   if ($LASTEXITCODE -ne 0) {
     # No double quotes inside the description: Windows PowerShell 5.1 doesn't pass them on to a program, and
     # the words between them arrive as arguments of their own.
-    & $gh repo create $template --public --description 'Your own second brain for working with AI agents, from the AnIdeaLab brain kit. Press Use this template to make yours.'
+    & $gh repo create $template --public --description 'A free second brain for Claude and other AI agents, with nothing to install. Press Use this template to make your own private copy.'
     if ($LASTEXITCODE -ne 0) { Write-Host "Couldn't make $template. Is gh signed in as an owner of AnIdeaLab? (gh auth status)" -ForegroundColor Red; return }
   } else { Write-Host "$template is already there." }
 

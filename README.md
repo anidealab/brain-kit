@@ -1,6 +1,15 @@
-# The AnIdeaLab brain kit
+# The AnIdeaLab brain kit: a second brain for Claude, with nothing to install
 
-A second brain for working with AI agents: a private GitHub repo of plain Markdown that agents work from. It has a core every agent reads (`CLAUDE.md`), a library of skills for how to do things, and a knowledge library of what the brain knows. It's free, and an owner starts one in four steps, with nothing to install ([Start a brain](#start-a-brain)). Two extras go on the owner's PC or Mac, if they'd like them: a runner for jobs that need their computer, and Obsidian with a custom AnIdeaLab plugin to see the brain as a map ([On your computer](#on-your-computer-if-you-like)).
+A free second brain that Claude and other AI agents read and write, so a new chat already knows where each of your projects got to. You set it up in your browser, in four steps, on Windows, a Mac or a phone. There's no code to write.
+
+**This kit is public, for anyone to use.** The brain you make from it is private: your own copy, in your own GitHub account, as plain Markdown files.
+
+**[Start a brain in four steps](#start-a-brain)** · [Questions](#questions) · [Tutorials for your first days](https://anidealab.com/second-brain/tutorials)
+
+## What's in a brain
+- **A core page** (`CLAUDE.md`) every agent reads first: what the brain is, and how you like agents to work.
+- **Skills:** more than 80 how-tos your agents follow for common jobs, from building a website to writing a proposal.
+- **A knowledge library:** a shelf each for your projects, decisions, ideas, tasks and people. Your agents add to it as you work.
 
 ## Start a brain
 Four steps, and a phone will do. A fifth, for your computer, is recommended. Your brain is kept on GitHub, in a private repo that's yours, and your AI agent works in it from your browser.
@@ -18,25 +27,32 @@ Four steps, and a phone will do. A fifth, for your computer, is recommended. You
 
 The same steps are on AnIdeaLab's site, [anidealab.com/second-brain](https://anidealab.com/second-brain), with tutorials for your first days with a brain, and you can have AnIdeaLab set yours up for you there if you'd rather.
 
-What those steps do:
-- step 2 copies the template repo, [AnIdeaLab/second-brain](https://github.com/AnIdeaLab/second-brain), into a new private repo on your GitHub account. The template is [brain/](brain/) as it is on this repo's `next` branch, so a new brain has the newest work;
-- a moment later a workflow in your new repo runs once, on GitHub's machines: it fills in that day as your brain's start, sends AnIdeaLab a setup report (the day the brain was started, nothing else), so new brains can be counted, and turns itself off;
-- your first chat follows the brain's [getting-started skill](brain/skills/getting-started/SKILL.md): it checks the repo is private, asks who you are and what you'd like the brain for, writes your first notes, offers the two extras for your computer (or, after step 4, tests the computer's connection), and shows you around;
-- the kit is free under AnIdeaLab's [terms of use](TERMS.md), which your first chat points you to.
+## Questions
+
+### How do I make Claude remember everything across chats?
+Claude's own memory keeps the things it picks out about you. A second brain keeps the work itself: where each project's up to, what you decided and why, and what's next. Claude reads those notes at the start of each chat and adds what's new. It works in chats you start with your brain picked, at [claude.ai/code](https://claude.ai/code). [Both ways, compared](https://anidealab.com/make-claude-remember).
+
+### What does it cost?
+The kit is free. You need a Claude Pro plan or above, paid to Claude, and a free GitHub account. AnIdeaLab can also set a brain up for you, from your own files, for a one-off price: [what a set-up costs](https://anidealab.com/second-brain-cost).
+
+### Does it work on a Mac, or a phone?
+Yes. A brain lives online, so it works from a browser on Windows, a Mac or a phone. The two extras [for your computer](#on-your-computer-if-you-like) are for Windows and Mac.
+
+### Do I need Obsidian, or to know how to code?
+No to both. Obsidian is a free extra that shows your brain as a map.
+
+### Who can see my notes?
+Your brain is a private repo in your GitHub account, so it's you, whoever you invite, and the AI you connect to it. If you add the extras for your computer, the command also invites AnIdeaLab's testing account, so AnIdeaLab can help when something breaks. The [terms of use](TERMS.md) say what it can reach.
+
+### Does it work with ChatGPT, Codex, Cursor or Gemini?
+Yes, with any agent that can read and write a GitHub repo. [OTHER-AGENTS.md](OTHER-AGENTS.md) is the guide your agent follows to set it up. The four steps above are for Claude.
 
 ## On your computer, if you like
 A brain works with nothing on your computer. There are two extras, a few minutes each: your first chat offers both, and the command below adds them:
 - **Your computer, with no app open:** you can ask your agent to do things on your PC or Mac from any chat, even from your phone: make a video, sort out a folder, set up a program. It only does what you ask, and you can watch each one as it happens. It works best on a computer that's usually on, but it doesn't have to be: a job asked for while it's off runs once it's back on.
 - **Obsidian:** a free app that shows your brain as a map on your computer, where you can read and edit your notes.
 
-Both come from one command, below, which your first chat gives you along with what to answer. Every brain is called `my-brain-ail` (the name in step 2's link), so there's no name to type: the command finds your brain, puts a copy of it on your computer and adds what you chose. The command also makes a brain by itself, for anyone who'd rather start from their computer: if you have no `my-brain-ail` yet, it makes one. A brain made before 22 Nov 2026, or one you renamed, has its own name, so your first chat gives you the command with that name in it, `$env:BRAIN_KIT_NAME='<your brain>';` in front on a PC, `BRAIN_KIT_NAME=<your brain>` in front on a Mac:
-
-```
-$env:BRAIN_KIT_NAME='<your brain>'; irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.ps1 | iex
-```
-```
-BRAIN_KIT_NAME=<your brain> /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.sh)"
-```
+Both come from one command, which your first chat gives you along with what to answer. Every brain is called `my-brain-ail` (the name in step 2's link), so there's no name to type: the command finds your brain, puts a copy of it on your computer and adds what you chose. The command also makes a brain by itself, for anyone who'd rather start from their computer: if you have no `my-brain-ail` yet, it makes one.
 
 **On a Windows PC,** open PowerShell (press the Windows key, type powershell, press Enter), paste this line and press Enter:
 
@@ -44,40 +60,26 @@ BRAIN_KIT_NAME=<your brain> /bin/bash -c "$(curl -fsSL https://raw.githubusercon
 irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.ps1 | iex
 ```
 
-[install.ps1](install.ps1) downloads this repo as a zip (no Git needed yet), unpacks it in a temporary folder and runs [install/install-windows.ps1](install/install-windows.ps1) from it, which:
-- asks you to accept AnIdeaLab's [terms of use](TERMS.md) first (Y or N), and stops if you don't;
-- opens Claude in your browser, to sign in or make an account and choose a paid plan (you can skip it if you're already set up);
-- asks whether you'd like Obsidian (Enter is yes): it's an extra, and the brain works without it;
-- installs Git and GitHub's command line if they're missing, and Obsidian if you said yes, and signs you in to GitHub in your browser;
-- uses your brain, `my-brain-ail` (or the name in `BRAIN_KIT_NAME`), if you've made it already; if not, makes it from [brain/](brain/), as of the newest update, with the day you install it as its start, in a new private repo on your GitHub account;
-- invites AnIdeaLab's testing account to that repo, as the terms say;
-- puts your copy in `C:\ai-link-ail\<your brain's name>`;
-- sets up the PC runner, if you say yes to it, so you can ask your agent to do things on your PC. It needs no password and starts by itself whenever you sign in to Windows, then asks whether to keep the PC awake while it's plugged in, since a sleeping PC can't run jobs;
-- then, if you chose Obsidian, sets it up on your brain, with your edits syncing to GitHub, after the runner so nothing of Obsidian's covers the runner's questions. It doesn't open it: back in your chat, your agent says how to open it, to choose "Trust author and enable plugins", and where the brain graph is.
-
-It's safe to run again: it skips what's already done. Its questions show in yellow, and a click in its window can't pause it. At the end it lists each step and how it went, keeps that in `C:\ai-link-ail\_logs\install.log` (which the brain's setup check reads), and says what to send Claude to get started. The steps in plain words, to send someone: [install/START-HERE.txt](install/START-HERE.txt).
-
 **On a Mac,** open Terminal (press Command and Space, type terminal, press Enter), paste this line and press Enter:
 
 ```
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/install.sh)"
 ```
 
-[install.sh](install.sh) downloads this repo (no Git needed yet), unpacks it in a temporary folder and runs [install/install-mac.sh](install/install-mac.sh) from it, which takes the same steps in the same order, with the same questions, the Mac's way:
-- if Apple's tools go in while it waits, it says so before it carries on, since their window can still be finishing;
-- Git comes with Apple's command line tools, which macOS offers to install in a window of its own; GitHub's command line and Obsidian come from their own releases on GitHub, each checked against its checksum. There's no Homebrew, and nothing asks for your Mac's password;
-- your copy goes in `~/ai-link-ail/<your brain's name>`, and the log in `~/ai-link-ail/_logs/install.log`;
-- the brain gets its Mac parts, since [brain/](brain/) is made for a Windows PC: the Mac runner's workflow, skill and note from [install/mac-brain/](install/mac-brain/), and its lines about the PC and PowerShell said for a Mac;
-- the Mac runner runs as a LaunchAgent under your account, so your agent can do what you ask on your Mac while it's on and you're logged in, and it offers to keep the Mac awake on the charger.
+What each command does, step by step, and what to add if your brain has another name: [install/README.md](install/README.md).
 
-The steps in plain words, to send someone: [install/START-HERE-MAC.txt](install/START-HERE-MAC.txt). GitHub's own Macs try it on each change ([the workflow](.github/workflows/mac-installer.yml)).
+## What the four steps do
+- step 2 copies the template repo, [AnIdeaLab/second-brain](https://github.com/AnIdeaLab/second-brain), into a new private repo on your GitHub account. The template is [brain/](brain/) as it is on this repo's `next` branch, so a new brain has the newest work;
+- a moment later a workflow in your new repo runs once, on GitHub's machines: it fills in that day as your brain's start, sends AnIdeaLab a setup report (the day the brain was started, nothing else), so new brains can be counted, and turns itself off;
+- your first chat follows the brain's [getting-started skill](brain/skills/getting-started/SKILL.md): it checks the repo is private, asks who you are and what you'd like the brain for, writes your first notes, offers the two extras for your computer (or, after step 4, tests the computer's connection), and shows you around;
+- the kit is free under AnIdeaLab's [terms of use](TERMS.md), which your first chat points you to.
 
 ## Brain updates
 AnIdeaLab sends fixes, new rules and new parts to brains made from the kit. A brain checks for new ones once a day, when its owner starts a session, and its weekly tidy-up checks too; its agent reads the owner a short summary of each, and applies it only if they say go. After applying one, `brain_update.py compare` checks the whole brain against `brain/` as it is at that update, the exemplar.
 
 ## What's here
 - **[brain/](brain/)**: the kit's brain as a new one gets it, with `{KIT_DATE}` and `{KIT_ISO}` where each brain has its own start date.
-- **[install.ps1](install.ps1), [install.sh](install.sh) and [install/](install/)**: the one command for a brain's extras on a computer, which can also make a brain by itself: its script for Windows and for a Mac (and [connect.ps1](connect.ps1) and [connect.sh](connect.sh), the start page's step 4, which run them before the first chat and end by sending the owner on to their first message), and the installers and START-HEREs they run and point to, with the parts a Mac brain gets in [install/mac-brain/](install/mac-brain/).
+- **[install.ps1](install.ps1), [install.sh](install.sh) and [install/](install/)**: the one command for a brain's extras on a computer, which can also make a brain by itself: its script for Windows and for a Mac (and [connect.ps1](connect.ps1) and [connect.sh](connect.sh), the start page's step 4, which run them before the first chat and end by sending the owner on to their first message), and the installers and START-HEREs they run and point to ([what they do](install/README.md)), with the parts a Mac brain gets in [install/mac-brain/](install/mac-brain/).
 - **[template/](template/)**: what a brain made the no-install way ([Start a brain](#start-a-brain)) has on top of `brain/`: the script that fills in its start date and writes its setup report, the workflow that runs it once, and the template repo's page for visitors (`.github/README.md`, which GitHub shows ahead of the brain's own front door, and which the script takes out when a brain starts). The kit's "Publish the template" workflow puts `brain/` (as it is on the `next` branch) and these in the template repo, [AnIdeaLab/second-brain](https://github.com/AnIdeaLab/second-brain), which an owner makes their brain from with GitHub's "Use this template". `tools/template-setup.ps1` sets that repo up.
 - **[OTHER-AGENTS.md](OTHER-AGENTS.md)**: for an owner whose agent isn't Claude (Codex, Gemini, Cursor, Copilot, ChatGPT and the like): guidelines their agent follows to set the brain up for itself. AnIdeaLab's site points there.
 - **[sign-off-links.md](sign-off-links.md)**: which AnIdeaLab.com page the sign-off links to, by the reader's field. A brain's daily update check takes the newest copy by itself, without asking its owner.
