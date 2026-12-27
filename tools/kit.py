@@ -307,6 +307,14 @@ def scan_check():
         if any("hunter2" in open(os.path.join(d, f), encoding="utf-8").read() for d, _, fs in os.walk(work) for f in fs):
             problems.append("The computer scan kept a password's text.")
         run("--more")
+        put("Documents/Old job/review.txt", "Not for reading.")
+        put("Old job/contract.txt", "Not for reading either.")
+        got = run("--skip", "old JOB", "--skip", os.path.join(home, "Documents", "plan.txt"), "--skip", "Misspelt")
+        want("skip", got, ["lease.txt"], ["plan.txt"])
+        if {"review.txt", "contract.txt", "plan.txt"} & set(got):
+            problems.append("The computer scan listed something it was asked to leave out.")
+        if got and "nothing was left out for: `Misspelt`" not in open(os.path.join(work, "index.md"), encoding="utf-8").read():
+            problems.append("The computer scan should say when a name to leave out wasn't found.")
         want("map", run("--map"), ["plan.txt"], ["lease.txt", "passwords.txt", "list.txt"])
         want("plan", run("--plan", plan), ["lease.txt"], ["plan.txt"])
     finally:

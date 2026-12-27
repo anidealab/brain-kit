@@ -27,6 +27,8 @@ Nothing on the computer is changed, moved or copied: only the work folder is wri
     python index-computer.py --work <work folder> --plan <plan.txt>  # stage 2: read what the plan picks
     python index-computer.py --work <work folder> --more [--minutes N]  # read what a time limit left
     python index-computer.py --work <work folder> [--months 12] [folders...]  # map and read it all, as before
+    --skip <path or name>, as often as wanted, in any mode but --more: leave this folder or file out. A bare name
+    (Divorce, "Old job", letter.docx) leaves out every folder and file called that, in any case.
 
 --map writes files.txt (the candidate documents, none read), folders.md (them by folder, for picking) and index.md.
 A plan is plain text, a line each, # for notes:
@@ -544,6 +546,7 @@ def main():
     ap.add_argument("--months", type=float, default=12)
     ap.add_argument("--map", action="store_true", help="stage 1: map the computer and list the candidates; read nothing")
     ap.add_argument("--plan", help="stage 2: read what this plan picks")
+    ap.add_argument("--skip", action="append", default=[], help="a folder or file to leave out: its path, or just its name")
     ap.add_argument("--more", action="store_true", help="read what a time limit left, in the same work folder")
     ap.add_argument("--minutes", type=float, help="stop reading after this long (a plan's minutes: line otherwise)")
     args = ap.parse_args()
@@ -582,13 +585,26 @@ def main():
                  os.environ.get("INDEX_BRAIN_ROOT", "")):
         if root and os.path.isdir(root):
             never.add(norm(os.path.realpath(root)))
-    skips = {norm(os.path.realpath(s)) for s in plan["skip"]}
+    plan["skip"] += [s.strip() for s in args.skip if s.strip()]
+    wanted = [os.path.expanduser(s) for s in plan["skip"]]
+    skips = {norm(os.path.realpath(s)) for s in wanted if os.path.dirname(s)}
+    skip_names = {s.lower() for s in wanted if not os.path.dirname(s)}
     never |= skips
+    met = set()     # the skips that matched something, so one with a typo is told, not passed over
+
+    def skipped(path):
+        """Is this a folder or file the owner or the plan left out?"""
+        name = os.path.basename(path).lower()
+        hit = {n for n in (name, os.path.splitext(name)[0]) if n in skip_names} | ({norm(path)} & skips)
+        met.update(hit)
+        return bool(hit)
     explicit = {norm(os.path.realpath(f)) for f in plan["file"] if os.path.isfile(f)}
     if plan["read"] or plan["file"]:
         tops = tidy(plan["read"], never, chosen=True) + [os.path.realpath(f) for f in plan["file"] if os.path.isfile(f)]
     else:
         tops = tidy(args.folders or default_folders(home), never)
+    if skip_names:
+        tops = [t for t in tops if not skipped(t)]
     left = collections.Counter()
     walked = [0]
     found = [0]
@@ -596,6 +612,7 @@ def main():
     phase = "Mapping your computer" if args.map else "Finding your documents"
 
     secrets = []    # what looks like it holds passwords, for telling the owner (never read or kept)
+    blocked = []    # folders near the top that the computer wouldn't let it open: on a Mac, usually its privacy question
     older = set()   # with no plan: documents from before the time, taken in after the rest if there's room
 
     def keep(kind, path):
@@ -676,6 +693,9 @@ def main():
             try:
                 entries = sorted(os.scandir(folder), key=lambda e: e.name.lower())
             except OSError:
+                if depth < 2:
+                    blocked.append(folder)
+                left["folders the computer wouldn't let it open"] += 1
                 continue
             if any(e.name == ".git" for e in entries):
                 repos.append(folder)
@@ -692,9 +712,10 @@ def main():
                         continue
                     if e.is_dir():
                         low = e.name.lower()
-                        if norm(e.path) in never:
-                            if norm(e.path) in skips:
-                                left["folders the plan left out"] += 1
+                        if skipped(e.path):
+                            left["folders asked to be left out"] += 1
+                        elif norm(e.path) in never:
+                            pass
                         elif BACKUP.search(e.name):
                             BACKUPS.append(e.path)
                             left["backups' folders (left out whole)"] += 1
@@ -707,10 +728,10 @@ def main():
                             programs.append(e.path)
                     elif e.is_file() and e.name.lower() not in intake.SKIP_FILES and not e.name.startswith("~$"):
                         kind = intake.kind_of(e.name)
-                        mapped(top, folder, kind, e.stat())
-                        if skips and norm(e.path) in skips:
-                            left["files the plan left out"] += 1
+                        if skipped(e.path):
+                            left["files asked to be left out"] += 1
                             continue
+                        mapped(top, folder, kind, e.stat())
                         if keep(kind, e.path):
                             yield kind, e.path
                 except OSError:
@@ -724,6 +745,10 @@ def main():
     write_map(work, tops, fmap, programs, repos, clouds, intake.today())
     saved = {"left": {}, "tops": tops, "since": since, "months": months, "computer": computer, "system": system,
              "walked": walked[0], "mode": "map" if args.map else ("plan" if args.plan else "all"), "plan": plan,
+             "blocked": sorted(set(blocked)),
+             # by path: also found where the folder is a top one, which the walk never meets
+             "unmet": [s for s in plan["skip"] if (s.lower() not in met if not os.path.dirname(os.path.expanduser(s))
+                       else not os.path.exists(os.path.expanduser(s)))],
              "backups": sorted(set(BACKUPS)), "secrets": [] if args.map or args.plan else sorted(set(secrets))}
     if args.map:
         rows = intake.read_rows(work)
@@ -759,7 +784,15 @@ def finish(work, rows, left, saved, started, intake):
     out += [f"- `{t}`" for t in saved["tops"]]
     plan = saved.get("plan") or {}
     if plan.get("skip"):
-        out += ["", "## Left out by the plan"] + [f"- `{s}`" for s in plan["skip"]]
+        out += ["", "## Asked to be left out"] + [f"- `{s}`" for s in plan["skip"]]
+        if saved.get("unmet"):
+            out += ["", "**Not found, so nothing was left out for: " + ", ".join(f"`{s}`" for s in saved["unmet"])
+                    + ".** Check the name before anyone opens the text: it may be spelt another way."]
+    if saved.get("blocked"):
+        out += ["", "## Not allowed in", "The computer wouldn't let the scan open these, so what's in them is missing:"]
+        out += [f"- `{b}`" for b in saved["blocked"]]
+        if saved["system"] == "Mac":
+            out.append("On a Mac: System Settings, Privacy & Security, Files and Folders, turn them on for the app that ran it, then scan again.")
     out += ["", "## In"]
     if mapping:
         out.append(f"- {len(docs)} documents found, none read yet (`folders.md` has them by folder, `files.txt` each one)")

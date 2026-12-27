@@ -2,14 +2,14 @@
 # set-up command), as a file from the kit's folder, with -Root C:\ai-link-ail: the map, nothing read. Then the
 # set-up's agent runs it as a job on the owner's runner with -Plan (what to read) and -Minutes, and -More for the rest.
 # It also runs on its own, anywhere (no -Map or -Plan: map and read it all):
-#   powershell -ExecutionPolicy Bypass -File set-up\index-computer.ps1 -Root C:\ai-link-ail [-Map | -Plan <file> | -More] [-Minutes 45]
+#   powershell -ExecutionPolicy Bypass -File set-up\index-computer.ps1 -Root C:\ai-link-ail [-Map | -Plan <file> | -More] [-Minutes 45] [-Skip '<folder or file>;<another>']
 #   (as a runner job: download it to a file first, set $env:INDEX_KIT_REF to the kit commit, and run it with -Root;
 #   away from the kit's folder it downloads its Python files from the kit at that commit.)
 # It gets uv (Astral's, MIT/Apache) into a folder of its own, and uv a Python and MarkItDown (Microsoft's,
 # MIT), then runs index-computer.py with the brain's file-intake tool, and takes uv and the rest off again.
 # The work folder, _intake\computer in the root, holds files.txt, survey.md, index.md and text\. Nothing else on
 # the PC is changed. Exits 0 when the index is made. Works in Windows PowerShell 5.1.
-param([string]$Root = '', [switch]$Map, [string]$Plan = '', [switch]$More, [int]$Minutes = 0)
+param([string]$Root = '', [switch]$Map, [string]$Plan = '', [switch]$More, [int]$Minutes = 0, [string]$Skip = '')
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
@@ -64,6 +64,8 @@ param([string]$Root = '', [switch]$Map, [string]$Plan = '', [switch]$More, [int]
   $modeArgs = @()
   if ($Map) { $modeArgs += '--map' } elseif ($More) { $modeArgs += '--more' } elseif ($Plan) { $modeArgs += @('--plan', $Plan) }
   if ($Minutes -gt 0) { $modeArgs += @('--minutes', "$Minutes") }
+  # No trailing \: Windows PowerShell would pass its closing quote on as part of the path.
+  foreach ($s in ($Skip -split ';')) { $s = $s.Trim().TrimEnd('\'); if ($s) { $modeArgs += @('--skip', $s) } }
   # The map reads nothing, so it needs no MarkItDown: only uv's Python.
   $withArgs = if ($Map) { @() } else { @('--with', $markitdown) }
   if ($Map) { Write-Output 'Mapping the computer: where things are, nothing read. A big computer takes a few minutes.' }

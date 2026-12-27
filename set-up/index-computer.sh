@@ -3,7 +3,7 @@
 # set-up command), as a file from the kit's folder, with --root ~/ai-link-ail: the map, nothing read. Then the
 # set-up's agent runs it as a job on the owner's runner with --plan (what to read) and --minutes, and --more for the
 # rest. It also runs on its own (no --map or --plan: map and read it all):
-#   bash set-up/index-computer.sh --root ~/ai-link-ail [--map | --plan <file> | --more] [--minutes 45]
+#   bash set-up/index-computer.sh --root ~/ai-link-ail [--map | --plan <file> | --more] [--minutes 45] [--skip "<folder or file>"]...
 #   (as a runner job: download it to a file first, set INDEX_KIT_REF to the kit commit, and run it with --root;
 #   away from the kit's folder it downloads its Python files from the kit at that commit.) In a terminal, its
 #   progress is a bar that updates in place.
@@ -12,6 +12,7 @@
 # _intake/computer in the root. macOS's own bash 3.2.
 main() {
   local base="$PWD" mode="" plan="" minutes=""
+  local skip=()
   while [ $# -gt 0 ]; do
     case "$1" in
       --root) base="$2"; shift ;;
@@ -19,6 +20,7 @@ main() {
       --more) mode=more ;;
       --plan) mode=plan; plan="$2"; shift ;;
       --minutes) minutes="$2"; shift ;;
+      --skip) skip+=(--skip "$2"); shift ;;
     esac
     shift
   done
@@ -48,6 +50,7 @@ main() {
   set --
   case "$mode" in map) set -- --map ;; more) set -- --more ;; plan) set -- --plan "$plan" ;; esac
   if [ -n "$minutes" ]; then set -- "$@" --minutes "$minutes"; fi
+  if [ ${#skip[@]} -gt 0 ]; then set -- "$@" "${skip[@]}"; fi
   # The map reads nothing, so it needs no MarkItDown: only uv's Python.
   local with="--with=$markitdown"
   if [ "$mode" = map ]; then with=""; echo "Mapping the computer: where things are, nothing read. A big computer takes a few minutes."
