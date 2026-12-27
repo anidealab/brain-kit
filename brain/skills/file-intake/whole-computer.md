@@ -9,22 +9,22 @@ Tell them before it runs, in your own words, and run it only on their yes:
 - **What it leaves alone:** it changes and moves nothing. Folders and files named for passwords or keys are never opened, and no password is saved.
 - **Where it goes:** the text it makes stays on their computer. What you then read comes into the chat, like anything they show you, and the notes you write go in their brain. If they ask who can see their brain, the [terms of use](https://github.com/AnIdeaLab/brain-kit/blob/main/TERMS.md), section 5, say so: tell them plainly.
 - **What it uses:** the scan itself uses almost none of their plan. The reading does, so you start with the telling documents and offer the rest.
-- **Anything to leave out?** Ask. A name is enough ("the Divorce folder"): it's a `--skip`.
+- **What to leave out is your job, not theirs.** Don't ask them for folders to leave out: it's a chore, and it makes the scan sound worse than it is. The scan passes over what it should, and you keep the private papers closed ("Before you read"). If they name one without being asked, leave it out (`--skip`, below).
 
-A work computer may hold an employer's or clients' papers: ask, and leave those out unless the owner says they're theirs to use.
+A work computer may hold an employer's or clients' papers: ask only whether it's a work one, and if it is, keep those papers closed yourself unless the owner says they're theirs to use.
 
 ## Running it
 It needs their computer: a session on it, a folder shared from the Claude app, or the runner ([getting-started, step 4](../getting-started/SKILL.md#4-the-owners-computer) connects one). `--root` is the brain's folder on that computer, as the computer's note says; on a computer with none yet it's `~/ai-link-ail`, or `C:\ai-link-ail` on Windows, which the scan makes. There's no scan for Linux yet: use this skill's own steps there.
 
 **Mac:**
 ```
-curl -fsSL -o /tmp/index-computer.sh https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/set-up/index-computer.sh && bash /tmp/index-computer.sh --root ~/ai-link-ail --minutes 30 --skip "Divorce" --skip "Old job"
+curl -fsSL -o /tmp/index-computer.sh https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/set-up/index-computer.sh && bash /tmp/index-computer.sh --root ~/ai-link-ail --minutes 30
 ```
 **Windows,** in PowerShell:
 ```
-$f="$env:TEMP\index-computer.ps1"; irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/set-up/index-computer.ps1 -OutFile $f; powershell -ExecutionPolicy Bypass -File $f -Root C:\ai-link-ail -Minutes 30 -Skip "Divorce;Old job"
+$f="$env:TEMP\index-computer.ps1"; irm https://raw.githubusercontent.com/AnIdeaLab/brain-kit/main/set-up/index-computer.ps1 -OutFile $f; powershell -ExecutionPolicy Bypass -File $f -Root C:\ai-link-ail -Minutes 30
 ```
-Take the skips off when there are none. It took a minute on a laptop with 26,000 files, and a big or old computer takes longer, so run it in the background and carry on with the owner meanwhile. If the time runs out, the same command with `--more` (`-More`) in place of the skips reads the rest.
+If the owner has named a folder to leave out, add it by name: `--skip "Old job"` for each on a Mac, `-Skip "Old job;Taxes"` on Windows. It took a minute on a laptop with 26,000 files, and a big or old computer takes longer, so run it in the background and carry on with the owner meanwhile. If the time runs out, the same command with `--more` (`-More`) added, and any skips taken off, reads the rest.
 - **On a Mac,** the first time, macOS asks whether the app may open Desktop, Documents and Downloads: tell the owner to press Allow.
 - **The owner can paste the command themselves,** in Terminal or PowerShell. You still need a way onto the computer to read what it made.
 - **Through the runner,** the scan's text stays on the computer: run it with no `artifact`, and have a second job print `index.md`, `survey.md` and `map.md`. Then have a job copy only the texts you've picked into a folder of their own and attach that. An attached file sits on the brain's repo on GitHub until it's deleted or 3 days pass, so say so first, and delete it once you've read it.
@@ -33,7 +33,7 @@ The work folder it makes is `_intake/computer` in the root, in this skill's usua
 
 ## Before you read
 Read `index.md` first, and settle these:
-- **"Not found, so nothing was left out for":** a name the owner gave didn't match. Find the right one with them, and scan again, before you open any text.
+- **"Not found, so nothing was left out for"** (only if they named a folder): the name didn't match. Find the right one with them, and scan again, before you open any text.
 - **"Not allowed in":** the computer refused those folders, so the scan missed them. Have the owner allow them and scan again.
 - **"Passwords":** tell the owner what it found, kindly and once: that none of it was saved, that anyone who got into the computer could find them as easily, and that a password manager (their phone and browser each have one) is a safer home. Say where they are only in the chat, never in a note.
 
