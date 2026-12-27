@@ -274,6 +274,7 @@ def scan_check():
         put("Documents/Kit/Keys/c.wav", "")
         put("Documents/Kit/Keys/chords.txt", "The chords, in words.")
         put("Documents/my passwords/list.txt", "nothing")
+        put("Documents/Kit/Secret Code.txt", "Left out, but nothing to tell the owner about.")
         put("Documents/router.txt", "Password: hunter2\nPIN: 1234\n")
         plan = os.path.join(home, "plan-file")
         put("plan-file", "read: " + os.path.join(home, "Documents", "old") + "\nmonths: 60\n")

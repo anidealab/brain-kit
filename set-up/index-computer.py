@@ -101,7 +101,10 @@ SECRET_TEXT = [
 # of what's inside are looked at anyway.
 SECRET_FOLDER = re.compile(
     r"pass\s*words?\b|passwd|\bpwds?\b|credentials?\b|\bcreds\b|recovery[\s._-]*(codes?|keys?|phrases?)|seed[\s._-]*phrases?|"
-    r"private[\s._-]*keys?|api[\s._-]*keys?|ssh[\s._-]*keys?|\blogins\b|\bwallets?\b", re.I)
+    r"private[\s._-]*keys?|api[\s._-]*keys?|ssh[\s._-]*keys?|\blogins\b|\bwallets?\b|backup[\s._-]*codes?|\b2fa\b|"
+    r"\bpin\s*(codes?|numbers?)\b", re.I)
+# File types that hold a key. Not every SECRET_EXT: .key is also a Keynote deck, and .kdbx is a password manager's own.
+TELL_EXT = {".env", ".pem", ".ppk", ".pfx", ".p12"}
 PASSWORD_LINE = re.compile(r"(?im)^\W*(?:password|passwd|pwd|pin|passcode)\s*[:=\-]\s*\S")
 # A folder with a program's own files straight in it is a program's or a game's (Git, a launcher, a game, a portable
 # app): left out whole, below the top folders (Downloads keeps its installers' neighbours). Tried on a PC, 24 Nov 2026:
@@ -616,7 +619,9 @@ def main():
             left["archives, code and apps' files" if kind in ("archive", "code") else "apps' and the system's files"] += 1
             return False
         if ext in SECRET_EXT or SECRET_NAME.search(os.path.splitext(name)[0]):
-            secrets.append(path)
+            # The owner is told only when the name plainly says so: a sound kit's "Secret Code" or "166 keys" isn't one.
+            if ext in TELL_EXT or SECRET_FOLDER.search(os.path.splitext(name)[0]):
+                secrets.append(path)
             left["named like passwords or keys"] += 1
             return False
         mine = norm(path) in explicit
