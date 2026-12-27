@@ -71,7 +71,7 @@ What each command does, step by step, and what to add if your brain has another 
 ## What the four steps do
 - step 2 copies the template repo, [AnIdeaLab/second-brain](https://github.com/AnIdeaLab/second-brain), into a new private repo on your GitHub account. The template is [brain/](brain/) as it is on this repo's `next` branch, so a new brain has the newest work;
 - a moment later a workflow in your new repo runs once, on GitHub's machines: it fills in that day as your brain's start, sends AnIdeaLab a setup report (the day the brain was started, nothing else), so new brains can be counted, and turns itself off;
-- your first chat follows the brain's [getting-started skill](brain/skills/getting-started/SKILL.md): it checks the repo is private, gets to know you (from a full scan of the documents on your computer if you say yes, or from a few questions), writes your first notes, offers the two extras for your computer (or, after step 4, tests the computer's connection), and shows you around;
+- your first chat follows the brain's [getting-started skill](brain/skills/getting-started/SKILL.md): it checks the repo is private, gets to know you by reading the documents on your computer (recommended; or it asks a few questions, if you'd rather), writes your first notes, offers the two extras for your computer (or, after step 4, tests the computer's connection), and shows you around;
 - the kit is free under AnIdeaLab's [terms of use](TERMS.md), which your first chat points you to.
 
 ## Brain updates
