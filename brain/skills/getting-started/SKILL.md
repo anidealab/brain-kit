@@ -1,6 +1,6 @@
 ---
 name: getting-started
-description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for (from a full scan of their computer's documents if they'd like it, or from what they tell you), write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, offer the weekly tidy-up and monthly deep audit, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
+description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for (from a full scan of their computer's documents, the recommended way, or from what they tell you if they'd rather not), write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, offer the weekly tidy-up and monthly deep audit, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
 ---
 
 # Getting started
@@ -8,7 +8,7 @@ This brain was started from the AnIdeaLab brain kit, one of two ways. Find out w
 - **From the template, with nothing installed:** `.github/workflows/first-run.yml` is in the repo. The brain is this GitHub repo and nothing else: the owner pressed a button on GitHub and opened Claude. There's no copy on their computer, no Obsidian and no runner, and they don't need any of them to start. Do step 0 first.
 - **By the installer:** that file isn't there. On the owner's Windows PC, the installer has already made this private GitHub repo and put the brain in it; put a copy in `<repo name>` in the brain's folder on the PC (`C:\ai-link-ail` as the installer makes it; a PC set up before brain update 13 has `C:\AI-Brain-Link` and keeps it; [the PC's note](../../knowledge/systems/my-pc.md) says which, on its "The brain's folder on this PC" line); opened it in Obsidian, with the Obsidian Git plugin syncing it, if they said yes to Obsidian; and set up the PC runner (a GitHub Actions self-hosted runner with the label `my-pc`, started hidden when the owner signs in to Windows, under their own account), unless they skipped it. Skip step 0.
 
-This skill is the first session: about 10 minutes of the owner's time. Keep each message short, and ask everything you need in as few messages as you can, since every message uses some of their plan. Make what you ask easy to spot: end every message that needs an answer with one question they can answer easily (yes or no, or a short choice), on a line of its own, in bold, as the very last thing in the message, after everything that explains it. A job you offer starts with its name on a line of its own, with what it does underneath. Don't tell them how long it takes: just do it. The computer extras come after the setup, not in the middle of it (step 4), unless they choose the full scan (step 2), which needs their computer connected first.
+This skill is the first session: about 10 minutes of the owner's time. Keep each message short, and ask everything you need in as few messages as you can, since every message uses some of their plan. Make what you ask easy to spot: end every message that needs an answer with one question they can answer easily (yes or no, or a short choice), on a line of its own, in bold, as the very last thing in the message, after everything that explains it. A job you offer starts with its name on a line of its own, with what it does underneath. Don't tell them how long it takes: just do it. The computer extras come after the setup, not in the middle of it (step 4), except for the full scan (step 2), which needs their computer connected first.
 
 ## 0. A brain from the template
 - **Its start date.** If `.github/first_run.py` is still there, the brain's "Start this brain" workflow didn't run, and the brain's start date is still a placeholder in curly brackets. Run `python3 .github/first_run.py` from the top of the brain, then commit ("Started this brain from the AnIdeaLab brain kit") and push to `main`, before anything else.
@@ -24,23 +24,26 @@ Three short lines:
 
 The rest (the core, the libraries, Obsidian, the brain graph, their computer, tuning guide mode down) comes up when it's useful, not now.
 
-## 2. The full scan, or just tell me
-There are two ways to get to know them, and it's their pick. Offer both in one message, with the full scan first: everyone gets the offer, whatever they do and however few files they think they have. In words like:
+## 2. The full scan
+The setup has one path: you read their computer's documents, and their brain knows them from the first day. That's what every owner gets unless they say they'd rather not, so put it to them as the next step, strongly recommended, and not as one of two equal choices. It saves them the slow part, which is explaining themselves to an AI. In words like:
 
-> There are two quick ways for me to get to know you:
-> - **The full scan.** I read the documents on your computer, work out what you do and what's on your plate, and write your brain's first notes from them. Then I tell you what I learned and where I'd help you most, and you put me right.
->   It reads documents only (PDFs, Word, Excel, notes and the like), not photos, videos or messages. It changes nothing, skips anything named for passwords, and leaves out any folder you name. The text it makes stays on your computer, and I only bring what I read into this chat.
-> - **Just tell me.** A few questions, and the brain learns the rest as you use it.
+> **Next, I get to know you, by reading the documents on your computer.**
+> It's the step I'd recommend most. It saves you a lot of explaining: I work out what you do and what's on your plate, write your brain's first notes, and tell you where I can help most. Your brain is ready to go straight off the bat.
 >
-> Either way, tell me your first name, the town you live in, how much you've used AI tools, and what you'd most like help with. A line is plenty.
+> I read documents only (PDFs, Word, Excel, notes and the like), not photos, videos or messages. I change nothing, and skip anything named for passwords. The text stays on your computer, apart from what I read here with you.
 >
-> **Full scan, or just tell me?**
+> Tell me your first name, the town you live in, how much you've used AI tools, and any folders to leave out.
+>
+> **Ready for me to start?**
+> (Rather not? Say "skip the scan", and I'll ask you a few questions instead.)
 
-Someone on a phone, away from their computer, or on Linux gets "just tell me", with the scan offered as a task they hold for when they're at a Windows PC or a Mac.
+Their yes is what starts it, never silence. If they only answer the questions: with their computer not connected yet, go on to connecting it, since pressing Allow there is their yes; with it connected already, ask "Shall I start the scan?" in a line.
 
-**If they say the full scan,** ask what to leave out, and whether it's a work computer, if they haven't said. Do step 3 with what they told you, connect their computer if it isn't (step 4, straight away this time, the app's steps only), then follow [the full scan](../file-intake/whole-computer.md). While it runs, do steps 5 and 6. It writes the rest of step 3's notes, and its "Tell them what you learned" comes before step 8. If their computer won't connect, or they change their mind, go on as "just tell me" and save the scan as a task they hold.
+Someone on a phone, away from their computer, or on Linux gets the questions below for now, with the scan saved as a task they hold for when they're at a Windows PC or a Mac.
 
-**If they say just tell me,** ask what's missing from this list, in one message:
+**On their yes,** ask whether it's a work computer if they haven't said. Do step 3 with what they told you, connect their computer if it isn't (step 4, straight away this time, the app's steps only), then follow [the full scan](../file-intake/whole-computer.md). While it runs, do steps 5 and 6. It writes the rest of step 3's notes, and its "Tell them what you learned" comes before step 8. If their computer won't connect, or they change their mind, ask the questions below instead and save the scan as a task they hold.
+
+**If they skip the scan,** ask what's missing from this list, in one message, and don't press them on it:
 - Their first name, and where they live (a town and country is enough), so reminders fall due in their own time.
 - What they'd like the brain to help with: projects, a business, study, life admin, learning to build things.
 - Any business or project names.
@@ -71,7 +74,7 @@ Two things connect it, and an owner may have either or both: **the Claude app** 
 
 Either one means their computer's connected: don't offer to connect it. Test it at step 8, in place of the offer: a runner as below, or, with a folder and no runner, as [Connected by the app only](#connected-by-the-app-only) says. With a runner, ask in the same message whether they also said yes to Obsidian, to tell them how to open it (below). If they say they ran the command and there's no sign of the runner, it stopped partway: ask them to paste what it showed.
 
-**A brain from the template** has nothing on their computer yet, unless it's already connected (above). **Unless they chose the full scan (step 2), don't offer to connect it here:** go on to step 5, and offer it once the brain is set up (step 8), as the first small job. Come back to this step then, or whenever they ask, or whenever a job needs their computer and neither check above finds it (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)).
+**A brain from the template** has nothing on their computer yet, unless it's already connected (above). **Unless the full scan is going ahead (step 2), don't offer to connect it here:** go on to step 5, and offer it once the brain is set up (step 8), as the first small job. Come back to this step then, or whenever they ask, or whenever a job needs their computer and neither check above finds it (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)).
 
 When it's time and nothing's connected, offer the app first and the command as an extra, in one message, explaining each as below, and end it with the question, last, on its own line, in bold: "**Would you like to connect your computer, and add the extras too?**"
 - **Connect your computer** (the Claude app): from a chat here or on your phone, you can have me use your files and run things on your PC or Mac, while the app's open there. A few clicks, once.
@@ -187,7 +190,7 @@ If they said they have files to bring in, a few can be read now if they like; a 
 - **A brain from the template whose computer is already connected** (step 4's checks): test it now, as the first small job: a runner as step 4 says, telling them how to open Obsidian if they chose it, or, with no runner, as [Connected by the app only](#connected-by-the-app-only) says.
 - **A brain from the template, with nothing connected:** offer to connect it as the first small job, its name on a line of its own ("**First small job: connect your computer to your brain**"), then underneath what it opens up: right now the brain only knows what they type or attach in a chat; with their computer connected, it can use what's on it (their files and folders, including a chat history exported from another AI app, which you can bring in and file the same way as their notes) and run programs and bigger jobs there. Then step 4's words, the app first and the command as an extra, ending with its question; then do what they pick, as step 4 says. If they say no or not now, say they can ask any time, and that you'll offer it again when a job needs their computer (the [my-pc skill](../my-pc/SKILL.md#not-set-up-yet)), and save "Connect my computer to my brain" as a task they hold.
 - **An owner with the runner and not the app** (a brain from the installer, or one whose runner is tested): make step 9's offer now, and suggest the first job once they've answered it or it's set up.
-- **Their computer's connected and they chose "just tell me"**, or connected it in this step: offer the full scan once more, in a line, now that it's one yes away. If they say no, say they can ask any time, and leave it.
+- **The scan hasn't run and their computer's connected now:** recommend it once more, in a line, since it's one yes away. If they say no, say they can ask any time, and leave it.
 - Then suggest one small first job that fits what they said they want, sized the guide-mode way: after a full scan, the first of the jobs you told them you'd help most with; otherwise bringing their files in, if they have some. If their work is a profession in the [professionals toolkit](../professionals-toolkit/SKILL.md), read its file first: it's what AnIdeaLab's site showed them the brain doing, and may hold a good one.
 
 ## 9. One more extra: Claude on their computer
