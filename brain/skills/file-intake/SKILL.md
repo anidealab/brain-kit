@@ -1,12 +1,14 @@
 ---
 name: file-intake
-description: "Bringing a pile of the owner's unsorted files into the brain as proper notes, accurately: a look-first survey of the pile, a table for picking the method by how much there is and what kind, one agent per subject for a big pile, a links agent, and a list of every file and what it became. Use when the owner has more than a few dozen files to bring in (a first session's documents, an old drive or folder), or asks to index, import or sort a lot of files."
+description: "Bringing a pile of the owner's unsorted files into the brain as proper notes, accurately: a look-first survey of the pile, a table for picking the method by how much there is and what kind, one agent per subject for a big pile, a links agent, and a list of every file and what it became. Also the full scan, which finds the documents on an owner's whole computer and gets to know them from those. Use when the owner has more than a few dozen files to bring in (a first session's documents, an old drive or folder), asks to index, import or sort a lot of files, or wants their computer scanned."
 ---
 
 # Bringing a pile of files in
 An owner's files arrive unsorted: years of documents, several projects mixed together, copies, scans, photos. The job is to turn them into the brain's notes without getting anything wrong and without missing anything. One agent reading the whole pile does it badly: its memory fills with every subject at once, detail gets summarised away, and nobody can say afterwards which files were read. So look first, pick the method the pile needs, give each subject to an agent with a clear head, and keep a list of every file and what it became.
 
 A few files need little of this: the "Small" row below is all it takes.
+
+**A whole computer,** when they'd rather not pick files, or the brain is new and doesn't know them yet: [the full scan](whole-computer.md).
 
 **What will the owner do with it afterwards?** Settle that before the method. This page is written for one kind of pile: mixed documents becoming notes the brain can be asked about. Two others come out differently:
 - **They want one thing to read or send** (a table, an answer, a list of what's owed): that's the result, not notes. What the agents find is working, kept in the work folder, and the coordinator writes the result from it. The survey, the split and an outcome for every file still hold.
