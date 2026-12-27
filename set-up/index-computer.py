@@ -553,7 +553,7 @@ def main():
         st_["bytes"] += st.st_size
         st_["newest"] = max(st_["newest"], st.st_mtime)
 
-    def walk(top):
+    def walk(top, *_):   # survey also hands it its own skip list; this one has its own below
         """intake.walk's way (a folder with .git is one row), plus a whole computer's rules: hidden folders and
         junctions, programs' and games' folders, backups, folders named like passwords or keys, the plan's skips,
         and tools' and caches' folders are left out."""
@@ -610,7 +610,7 @@ def main():
 
     intake.walk = walk
     print("Searching: " + "; ".join(tops), flush=True)
-    intake.survey(argparse.Namespace(paths=tops, upload_list=None, work=work))
+    intake.survey(argparse.Namespace(paths=tops, upload_list=None, work=work, also=""))
     bar.show(phase, f"Found {found[0]:,} documents in {walked[0]:,} files.", 100, force=True)
     bar.end()
     write_map(work, tops, fmap, programs, repos, clouds, intake.today())
