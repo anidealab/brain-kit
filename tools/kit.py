@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from datetime import datetime, timezone
 
@@ -246,6 +247,72 @@ def mac_check(notes):
     return problems
 
 
+def scan_check():
+    """The computer scan (set-up/index-computer.py) in every mode, on a made-up home folder of plain-text files, with
+    the brain's own intake.py. It broke unseen from 23 to 27 Dec 2026, when intake.py's survey changed under it."""
+    scan = os.path.join(REPO, "set-up", "index-computer.py")
+    intake = os.path.join(BRAIN, "skills", "file-intake", "intake.py")
+    home = tempfile.mkdtemp()
+    problems = []
+
+    def put(rel, text, days=1):
+        path = os.path.join(home, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        when = time.time() - days * 86400
+        os.utime(path, (when, when))
+    try:
+        put("Documents/plan.txt", "The plan for the garden, with a word or two in it.")
+        put("Documents/passwords.txt", "nothing")
+        put("Documents/numbers.csv", "1,2,3,4,5\n" * 500)
+        put("Documents/old/lease.txt", "The lease, from years ago.", 900)
+        put("Documents/table.txt", "| a | " + " " * 3000 + " |\n" + "Words in a padded table. " * 20)
+        for i in range(250):
+            put(f"Documents/Kit/Drums/{i}.wav", "")
+        put("Documents/Kit/Drums/about.txt", "Thanks for buying this kit.", 900)
+        put("Documents/Kit/Keys/c.wav", "")
+        put("Documents/Kit/Keys/chords.txt", "The chords, in words.")
+        put("Documents/my passwords/list.txt", "nothing")
+        put("Documents/router.txt", "Password: hunter2\nPIN: 1234\n")
+        plan = os.path.join(home, "plan-file")
+        put("plan-file", "read: " + os.path.join(home, "Documents", "old") + "\nmonths: 60\n")
+        work = os.path.join(home, "out")
+        env = dict(os.environ, HOME=home, USERPROFILE=home)
+
+        def run(*args):
+            r = subprocess.run([sys.executable, scan, "--work", work, "--intake", intake, *args], env=env,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+            if r.returncode:
+                problems.append(f"The computer scan failed ({' '.join(args) or 'full'}):\n{(r.stderr or r.stdout)[-800:]}")
+                return {}
+            rows = [ln.rstrip("\n").split("\t") for ln in open(os.path.join(work, "files.txt"), encoding="utf-8")]
+            at = {n: i for i, n in enumerate(rows[0])}
+            return {os.path.basename(r[at["path"]]): r[at["outcome"]] for r in rows[1:]}
+
+        def want(mode, got, kept, out):
+            if not got:
+                return
+            for f in kept:
+                if got.get(f, "missing") != "":
+                    problems.append(f"The computer scan ({mode}) should have kept {f}: {got.get(f, 'not listed')}")
+            for f in out:
+                if got.get(f, "skipped") != "skipped":
+                    problems.append(f"The computer scan ({mode}) should have left out {f}.")
+        want("full", run(), ["plan.txt", "lease.txt", "table.txt", "chords.txt"], ["passwords.txt", "numbers.csv", "about.txt", "list.txt", "router.txt"])
+        told = os.path.join(work, "passwords-found.txt")
+        if not os.path.exists(told) or len(open(told, encoding="utf-8").read().split("\n")) != 4:
+            problems.append("The computer scan should have told the owner about the three places that look like passwords.")
+        if any("hunter2" in open(os.path.join(d, f), encoding="utf-8").read() for d, _, fs in os.walk(work) for f in fs):
+            problems.append("The computer scan kept a password's text.")
+        run("--more")
+        want("map", run("--map"), ["plan.txt"], ["lease.txt", "passwords.txt", "list.txt"])
+        want("plan", run("--plan", plan), ["lease.txt"], ["plan.txt"])
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    return problems
+
+
 def build():
     """Rebuild brain/'s indexes and its copy of the sign-off's links, then check the kit, and a brain made on a Mac."""
     notes = []
@@ -271,6 +338,7 @@ def build():
     finally:
         shutil.rmtree(work, ignore_errors=True)
     problems += template_check()
+    problems += scan_check()
     mac = mac_check(notes)
     problems += mac or []
     for n in notes:

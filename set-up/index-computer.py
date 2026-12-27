@@ -8,14 +8,16 @@ It reuses the brain's file-intake tool (brain/skills/file-intake/intake.py): its
 choosing what goes in. Searched, unless a plan says otherwise:
   - the usual folders: Desktop, Documents, Downloads and every OneDrive folder, and project folders: the other
     folders in the home folder and, on Windows, the other fixed drives' folders (the system's and apps' left out);
-  - documents only (PDF, Word, Excel, PowerPoint, email, plain text, notes), changed in the last 12 months;
+  - documents only (PDF, Word, Excel, PowerPoint, email, plain text, notes), changed in the last 12 months; with no
+    plan and no --map, older ones too, newest first, while there's room (OLDER_ROOM);
   - a code project (a folder with .git) as one row: where it is, never its files.
 Out, and only counted, never listed by name: photos, video, audio, archives, apps' and the system's files;
 anything whose name looks like passwords or keys (passwords.xlsx, Rosie Keys.txt, recovery codes, .env, .pem,
-.kdbx), and folders named that way; wallets' folders; backups (a folder or drive named like one, which holds
+.kdbx), and folders named for passwords; wallets' folders; backups (a folder or drive named like one, which holds
 copies of what's searched anyway) and copies of a brain; apps' caches; the brain's own folder, the runner's,
 browsers' and the system's folders. After reading, a document whose text looks like it holds passwords or keys is
-dropped, and so is one that's mostly numbers (a data file saved as text).
+dropped, and so is one that's mostly numbers (a data file saved as text). A full scan ends by telling the owner about
+what looked like passwords: none were kept, where they are, and that a password manager is a safer home for them.
 Every mode writes map.md, a map of the computer from the same walk, for the brain's note on it: each drive's space,
 the folders searched and the ones inside them two deep, with what's in each and when it last changed, whatever its
 age; the programs' and games' folders; the code projects; backups and cloud drives not searched.
@@ -51,6 +53,7 @@ import time
 
 KEEP_PLAIN = {".txt", ".md", ".markdown", ".csv", ".tsv"}   # the machine-made plain kinds (.json, .log, .xml...) stay out
 LEAVE_RICH = {".html", ".htm", ".ipynb"}                     # saved web pages and notebooks: mostly copies and code
+OLDER_ROOM = 300                                             # with no plan, older documents are read too, newest first, up to this many documents in all
 MAX_CHARS = 200_000                                          # one document's text past this is cut, with a line saying so
 
 # Home folders that are never the owner's documents, or are photos, music and video.
@@ -94,6 +97,11 @@ SECRET_TEXT = [
     re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),                # Slack
     re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),                     # Google
 ]
+# A folder named for passwords. Not plain "keys": that's as often a folder of piano sounds, and the names and the text
+# of what's inside are looked at anyway.
+SECRET_FOLDER = re.compile(
+    r"pass\s*words?\b|passwd|\bpwds?\b|credentials?\b|\bcreds\b|recovery[\s._-]*(codes?|keys?|phrases?)|seed[\s._-]*phrases?|"
+    r"private[\s._-]*keys?|api[\s._-]*keys?|ssh[\s._-]*keys?|\blogins\b|\bwallets?\b", re.I)
 PASSWORD_LINE = re.compile(r"(?im)^\W*(?:password|passwd|pwd|pin|passcode)\s*[:=\-]\s*\S")
 # A folder with a program's own files straight in it is a program's or a game's (Git, a launcher, a game, a portable
 # app): left out whole, below the top folders (Downloads keeps its installers' neighbours). Tried on a PC, 24 Nov 2026:
@@ -152,6 +160,49 @@ def hidden(entry):
         return bool(getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0) & HIDDEN)
     except OSError:
         return True
+
+
+SEPARATOR = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+\s*$")
+BLANK = re.compile(r"^(nan|nat|unnamed: \d+(_level_\d+)?)?$", re.I)
+
+
+def tidy_tables(body, sheet):
+    """MarkItDown writes every blank cell of a table (NaN in a spreadsheet) and pads the columns, so a
+    one-page form can come out as 100,000 characters and a long document's text as mostly spaces.
+    Blank rows and columns go. A table still mostly blank is a form, so each row keeps only what's filled in; any
+    other keeps its blank cells, so its columns still line up."""
+    def table(lines):
+        rows = [[c.strip() for c in re.split(r"(?<!\\)\|", ln.strip().strip("|"))] for ln in lines if not SEPARATOR.match(ln.strip())]
+        rows = [["" if (BLANK.match(c) if sheet else not c) else c for c in r] for r in rows]
+        width = max((len(r) for r in rows), default=0)
+        rows = [r + [""] * (width - len(r)) for r in rows if any(r)]
+        cols = [i for i in range(width) if any(r[i] for r in rows)]
+        rows = [[r[i] for i in cols] for r in rows]
+        cells = len(rows) * len(cols)
+        if not cells:
+            return []
+        if sum(1 for r in rows for c in r if not c) > cells / 2:
+            return ["| " + " | ".join(c for c in r if c) + " |" for r in rows]
+        out = ["| " + " | ".join(r) + " |" for r in rows]
+        return out[:1] + ["|" + " --- |" * len(cols)] + out[1:]
+
+    out, block = [], []
+    for ln in body.split("\n") + [None]:
+        if ln is not None and ln.lstrip().startswith("|") and ln.rstrip().endswith("|"):
+            block.append(ln)
+            continue
+        if block:
+            out += table(block)
+            block = []
+        if ln is not None:
+            out.append(re.sub(r"[ \t]{3,}", "  ", ln.rstrip()))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+
+
+def mostly_numbers(body):
+    """A data file saved as text. Digits against letters, never against the spaces and lines a table is drawn with."""
+    sample = body[:20000]
+    return len(body) > 2000 and sum(c.isdigit() for c in sample) > 2 * sum(c.isalpha() for c in sample)
 
 
 def load_intake(path):
@@ -327,6 +378,9 @@ def read_plan(path):
     return plan
 
 
+HELD = "its text looks like it holds passwords or keys, so it wasn't kept"
+
+
 def read_one(md, r, intake):
     """One document's text, the way intake.py's convert reads it; None when there's nothing to keep."""
     ext = os.path.splitext(r["path"])[1].lower()
@@ -355,6 +409,24 @@ def read_one(md, r, intake):
         return None
 
 
+def tell_passwords(work, found):
+    """What the owner is told when the scan came across what looks like passwords: where, that none were kept, and what
+    to do about it. The names go in a file of their own on the computer, never in index.md."""
+    path = os.path.join(work, "passwords-found.txt")
+    if not found:
+        if os.path.exists(path):
+            os.remove(path)
+        return []
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(sorted(set(found))) + "\n")
+    n = len(set(found))
+    return ["", "## Passwords", f"- {n} file{'s' if n != 1 else ''} or folder{'s' if n != 1 else ''} here look like they hold passwords or keys. "
+            "None of what's in them was saved, and none of it goes in the brain.",
+            f"- Which ones: `passwords-found.txt`, beside this file on the computer (go by the names: some may be harmless).",
+            "- Worth knowing: anyone who got into this computer could find them too. A password manager is a safer home for them; "
+            "once they're in one, delete the files."]
+
+
 def read_docs(work, intake, bar, left, deadline, only_unread, first=()):
     """Read the documents in files.txt, newest first (the plan's own files before them), until the deadline.
     What's left is marked NOT_READ for --more. Drops a text that holds passwords or keys, or is mostly numbers."""
@@ -380,12 +452,13 @@ def read_docs(work, intake, bar, left, deadline, only_unread, first=()):
         body = read_one(md, r, intake)
         done += 1
         if body is not None:
-            sample = body[:20000]
-            letters = sum(c.isalpha() for c in sample)
+            if r["text"] == "ok":
+                body = body if any(rx.search(body) for rx in SECRET_TEXT) else tidy_tables(
+                    body, os.path.splitext(r["path"])[1].lower() in (".xlsx", ".xls", ".xlsm"))
             if any(rx.search(body) for rx in SECRET_TEXT) or len(PASSWORD_LINE.findall(body)) >= 2:
-                r.update(text="", chars="", outcome="skipped", where="its text looks like it holds passwords or keys, so it wasn't kept")
+                r.update(text="", chars="", outcome="skipped", where=HELD)
                 left["held passwords or keys inside"] += 1
-            elif len(body) > 2000 and letters < 0.3 * len(sample):
+            elif mostly_numbers(body):
                 r.update(text="", chars="", outcome="skipped", where="its text is mostly numbers: a data file, not a document")
                 left["mostly numbers (data saved as text)"] += 1
             else:
@@ -407,6 +480,29 @@ def read_docs(work, intake, bar, left, deadline, only_unread, first=()):
     intake.write_rows(work, rows)
     intake.write_survey(work, rows)
     return rows
+
+
+def choose_older(work, intake, older, tops, fmap, left):
+    """The documents from before the time: read too, newest first, while there's room. Out: the papers inside sound
+    kits, apps' data and the like (a big folder that's hardly any documents)."""
+    rows = intake.read_rows(work)
+    docs = [r for r in rows if r["kind"] == "document" and not r["dup_of"]]
+    old = sorted((r for r in docs if norm(r["path"]) in older), key=lambda r: r["modified"], reverse=True)
+    room = OLDER_ROOM - (len(docs) - len(old))
+    for r in old:
+        top = next((t for t in tops if norm(r["path"]).startswith(norm(t) + os.sep)), None)
+        rel = os.path.relpath(os.path.dirname(r["path"]), top) if top else "."
+        key = "" if rel == "." else os.sep.join(rel.split(os.sep)[:2])
+        kinds = fmap[(top, key)]["kinds"] if key and (top, key) in fmap else {}
+        if sum(kinds.values()) >= 200 and kinds["document"] < 0.05 * sum(kinds.values()):
+            r.update(outcome="skipped", where="an older paper inside a sound kit's or an app's folder")
+            left["older papers inside sound kits' and apps' folders"] += 1
+        elif room <= 0:
+            r.update(outcome="skipped", where="older, and there was no room for it: read it with a plan's file: line")
+            left["older documents there was no room for (listed in `files.txt`)"] += 1
+        else:
+            room -= 1
+    intake.write_rows(work, rows)
 
 
 def write_folders(work, rows, since):
@@ -496,6 +592,9 @@ def main():
     where = [0, ""]   # which top folder it's in, for the bar
     phase = "Mapping your computer" if args.map else "Finding your documents"
 
+    secrets = []    # what looks like it holds passwords, for telling the owner (never read or kept)
+    older = set()   # with no plan: documents from before the time, taken in after the rest if there's room
+
     def keep(kind, path):
         """A walked row: in, or only counted."""
         walked[0] += 1
@@ -517,6 +616,7 @@ def main():
             left["archives, code and apps' files" if kind in ("archive", "code") else "apps' and the system's files"] += 1
             return False
         if ext in SECRET_EXT or SECRET_NAME.search(os.path.splitext(name)[0]):
+            secrets.append(path)
             left["named like passwords or keys"] += 1
             return False
         mine = norm(path) in explicit
@@ -530,12 +630,14 @@ def main():
             st = os.stat(path)
         except OSError:
             return False
-        if st.st_mtime < since and not mine:
-            left["not changed in the time"] += 1
-            return False
         if st.st_size == 0:
             left["empty"] += 1
             return False
+        if st.st_mtime < since and not mine:
+            if args.map or args.plan:
+                left["not changed in the time"] += 1
+                return False
+            older.add(norm(path))
         found[0] += 1
         return True
 
@@ -591,7 +693,8 @@ def main():
                         elif BACKUP.search(e.name):
                             BACKUPS.append(e.path)
                             left["backups' folders (left out whole)"] += 1
-                        elif SECRET_NAME.search(e.name):
+                        elif SECRET_FOLDER.search(e.name):
+                            secrets.append(e.path)
                             left["folders named like passwords or keys (left out whole)"] += 1
                         elif low not in skip_dirs:
                             todo.append((e.path, depth + 1))
@@ -616,7 +719,7 @@ def main():
     write_map(work, tops, fmap, programs, repos, clouds, intake.today())
     saved = {"left": {}, "tops": tops, "since": since, "months": months, "computer": computer, "system": system,
              "walked": walked[0], "mode": "map" if args.map else ("plan" if args.plan else "all"), "plan": plan,
-             "backups": sorted(set(BACKUPS))}
+             "backups": sorted(set(BACKUPS)), "secrets": [] if args.map or args.plan else sorted(set(secrets))}
     if args.map:
         rows = intake.read_rows(work)
         write_folders(work, rows, since)
@@ -625,6 +728,8 @@ def main():
             json.dump(saved, fh)
         finish(work, rows, left, saved, started, intake)
         return
+    if older:
+        choose_older(work, intake, older, tops, fmap, left)
     deadline = started + minutes * 60 if minutes else 0
     rows = read_docs(work, intake, bar, left, deadline, only_unread=False, first=plan["file"])
     saved["left"] = dict(left)
@@ -643,7 +748,8 @@ def finish(work, rows, left, saved, started, intake):
     minutes = (time.time() - started) / 60
     out = [f"# Index my computer, {intake.today()}{': the map' if mapping else ''}", "",
            f"Computer: {saved['computer']}, a {saved['system']}.",
-           f"Documents changed since {datetime.date.fromtimestamp(saved['since']).isoformat()} ({saved['months']:g} months).",
+           f"Documents changed since {datetime.date.fromtimestamp(saved['since']).isoformat()} ({saved['months']:g} months)"
+           + (f", then older ones, newest first, up to {OLDER_ROOM} in all." if saved["mode"] == "all" else "."),
            f"Took {minutes:.0f} minute{'s' if round(minutes) != 1 else ''}; {saved['walked']:,} files looked at.", "", "## Searched"]
     out += [f"- `{t}`" for t in saved["tops"]]
     plan = saved.get("plan") or {}
@@ -654,6 +760,9 @@ def finish(work, rows, left, saved, started, intake):
         out.append(f"- {len(docs)} documents found, none read yet (`folders.md` has them by folder, `files.txt` each one)")
     else:
         out.append(f"- {len(docs)} documents, {len(read)} of them read into text (about {sum(int(r['chars'] or 0) for r in read) // 4:,} tokens)")
+        old = sum(1 for r in docs if r["modified"] < datetime.date.fromtimestamp(saved["since"]).isoformat())
+        if old:
+            out.append(f"- {old} of them are from before that date")
         if waiting:
             out.append(f"- **{len(waiting)} not read yet: the time limit came first.** Read them with `--more` in this work folder.")
     out += [f"- {sum(1 for r in live if r['kind'] == 'repo')} code projects, as where they are",
@@ -671,6 +780,8 @@ def finish(work, rows, left, saved, started, intake):
     else:
         out += ["", "Every document in is in `files.txt`, with its text in `text/`; `survey.md` has them by folder and kind.",
                 "Next: the file-intake skill, from its step 2, with this work folder."]
+    if saved["mode"] == "all":
+        out += tell_passwords(work, list(saved.get("secrets") or []) + [r["path"] for r in rows if r["where"] == HELD])
     out += ["", "`map.md` is a map of the computer from the same walk, for the brain's note on it."]
     with open(os.path.join(work, "index.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(out) + "\n")
