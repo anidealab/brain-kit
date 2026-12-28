@@ -8,9 +8,11 @@ table in knowledge/systems/routines.md whose Kind is "Reminder":
 - its When cell gives a weekday and a time in the owner's time zone, like "Saturdays 05:00",
   or the first of a weekday in each month, like "First Saturday of each month, 06:00" (for
   the monthly deep audit), or only in some months, like "First Saturday of June and
-  December, 06:00", and can add "from 24 Oct 2026" for the first time it's due;
+  December, 06:00", and can add "from 24 Oct 2026" for the first time it's due, or "from two
+  weeks after 24 Oct 2026" (the deep audit's row, so a new brain isn't asked for one in its first days);
 - its Log cell links to a note with one heading per run (or skipped week), newest
-  first, starting "## <day> <month> <year>", like the audit log.
+  first, starting "## <day> <month> <year>", like the audit log. When two reminders share a
+  log, the later row stands: that's how an owner's own time for a tidy-up wins over the brain's.
 
 The owner's time zone is in the core's "The owner" table (CLAUDE.md), which getting-started fills in:
 a time zone's name, like Pacific/Auckland or Europe/London. A brain set up before that table read it
@@ -63,7 +65,7 @@ MONTHLY = re.compile(r"\bfirst\s+(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b.*?(\d{1,2
 DAILY = re.compile(r"\b(?:daily|every\s+day)\b.*?(\d{1,2}):(\d{2})", re.I)
 MONTH_NAMES = re.compile(r"\b(january|february|march|april|may|june|july|august|september|october|november|december)\b", re.I)
 MONTHS_PART = re.compile(r"\bfirst\s+[a-z]+\s+of\s+(.*?)\d{1,2}:\d{2}", re.I)  # "of June and December, 07:00"
-FROM = re.compile(r"\bfrom\s+" + DATE, re.I)
+FROM = re.compile(r"\bfrom\s+(two\s+weeks\s+after\s+)?" + DATE, re.I)
 LINK = re.compile(r"\[([^\]]*)\]\(([^)\s#]*)[^)]*\)")
 # The owner's time zone: a name from the time zone database (Area/City, like Pacific/Auckland), or UTC.
 # The kit's line says "not set yet" until getting-started fills it in, which this doesn't match.
@@ -119,6 +121,12 @@ def to_date(day, month, year):
         return date(int(year), MONTHS.index(month.lower()) + 1, int(day))
     except ValueError:
         return None
+
+
+def start_date(found):
+    """The first day a row can fall due, from its FROM match, or None."""
+    day = to_date(*found.groups()[1:]) if found else None
+    return day + timedelta(days=14) if day and found.group(1) else day
 
 
 def owner_wall(utc):
@@ -234,10 +242,11 @@ def read_reminders():
             "weekday": None if daily else DAYS.index(when.group(1).lower()[:3]),
             "hour": int(when.group(1 if daily else 2)),
             "minute": int(when.group(2 if daily else 3)),
-            "start": to_date(*start.groups()) if start else None,
+            "start": start_date(start),
             "log": os.path.normpath(os.path.join(ROUTINES_DIR, log.group(2))),
         })
-    return rows, problems
+    last = {r["log"]: i for i, r in enumerate(rows) if not r["nudge"]}  # two reminders, one log: the later row
+    return [r for i, r in enumerate(rows) if r["nudge"] or last[r["log"]] == i], problems
 
 
 def owner_line(now):

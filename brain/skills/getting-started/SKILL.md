@@ -1,6 +1,6 @@
 ---
 name: getting-started
-description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for (from a full scan of their computer's documents, the recommended way, or from what they tell you if they'd rather not), write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, offer the weekly tidy-up and monthly deep audit, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
+description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for (from a full scan of their computer's documents, the recommended way, or from what they tell you if they'd rather not), write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, say the brain gets a weekly tidy-up and a monthly deep audit, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
 ---
 
 # Getting started
@@ -165,14 +165,12 @@ Only what applies to them now, in three short lines. Obsidian waits until they'r
 
 A skill they bring is copied in with [copy-skills](../copy-skills/SKILL.md). Adding a key by hand on GitHub is in [keys and accounts](../../knowledge/systems/keys-and-accounts.md); say either only if asked. Blocked sites need no line: when a job hits one, the agent asks to allow it then.
 
-## 6. Offer the tidy-ups, in one question
-The [brain-audit skill](../brain-audit/SKILL.md) tidies the brain once a week, and [the monthly deep audit](../brain-audit/deep-audit.md) checks it more deeply once a month (rules that clash, removed rules that survive elsewhere, rules the owner hasn't confirmed). Both are reminders, not scheduled jobs: nothing runs, and none of their plan is used, until they say yes on the day. Recommend both, in words like:
+## 6. The tidy-ups
+Nothing to ask here. A brain that's never tidied gets worse as it grows, so every brain has two reminders in [routines](../../knowledge/systems/routines.md) from the start: a weekly tidy-up (the [brain-audit skill](../brain-audit/SKILL.md)) and a deeper monthly check ([the deep audit](../brain-audit/deep-audit.md)). Tell the owner in a line, in words like:
 
-> We highly recommend enabling the quick weekly tidy and the deeper monthly check. They keep my answers sharp and only tidy your notes. They're reminders, not scheduled jobs, so neither runs unless you say yes on the day.
->
-> **Shall I turn them on?**
+> Once a week I'll tell you a quick tidy-up is due, and once a month a deeper check. They keep my answers sharp as your brain grows.
 
-If yes, add both rows to the owner's own table in [routines](../../knowledge/systems/routines.md), as the comment there shows: the tidy-up from the next Saturday, the deep audit from the first Saturday of next month, and commit. If they only want one, add that one.
+They're reminders, not scheduled jobs: each runs in a chat the owner starts, on their yes that day.
 
 ## 7. Their files, if they have some
 After a full scan, skip this: what's left to read is offered there.

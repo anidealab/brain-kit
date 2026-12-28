@@ -107,7 +107,7 @@ The brain is the only memory agents share. A chat ends, a task closes, and next 
 | The owner's answer or choice | The decisions shelf, straight away, in their words |
 | How to do a kind of job better | The skill itself ([how](#how-skills-learn)) |
 | How a whole job was done, to repeat it | A skill, written as [a way of working](saving-a-way-of-working.md) |
-| Something that slowed you down | The [friction log](../../knowledge/ideas/friction-log.md); friction with a project's own code goes in its repo's `CLAUDE.md` |
+| Something that slowed you down | A row at the end of the [friction log](../../knowledge/ideas/friction-log.md)'s "Open" table, never a bullet under it; friction with a project's own code goes in its repo's `CLAUDE.md` |
 | Where a job stands | Its task note, rewritten in place |
 | Code, a site, media | The project's own repo, or the PC |
 
