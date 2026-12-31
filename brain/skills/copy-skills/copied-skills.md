@@ -17,4 +17,4 @@ Some of these skills were written for Claude's apps. Any agent can do the same w
 | Spawn subagents | Use your tool's own agents; with none, do the steps yourself, keeping long output short, or hand a big piece to a fresh session with a hand-off as its brief |
 | Set up a scheduled task | A row in routines (`knowledge/systems/routines.md`); a scheduled AI job needs the owner's yes |
 | Claude's memory, a `CLAUDE.md` memory or `TASKS.md` | The brain's own notes: the knowledge library (`knowledge/README.md`), with tasks on its tasks shelf |
-| Claude in Chrome, the built-in browser, computer use | Your own browser or desktop tool, or a job on the owner's PC ([my-pc](../my-pc/SKILL.md)) |
+| Claude in Chrome, the built-in browser, computer use | Your own browser or desktop tool, or a job on the owner's PC ([my-pc](../my-pc/SKILL.md)); never a script-driven browser on other people's sites ([page-fetch](../page-fetch/SKILL.md)) |
