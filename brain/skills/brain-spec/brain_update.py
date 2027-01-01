@@ -45,7 +45,9 @@ is kept as it came, so the update's copy of each changed file replaces this brai
 brain's "In this brain" section put back at the end of its SKILL.md and its LESSONS.md untouched. But
 where this brain has brought a source up to date itself (`skill_updates.py update` moved its commit on
 in sources.md, so it isn't the kit's), the skill is left whole as it is, with that source's "From" line
-and its entry in the copied skills' map: an update never takes a skill back to an older copy. A source the kit has
+and its entry in the copied skills' map: an update never takes a skill back to an older copy. Where the kit has
+dropped that source from its record (its skills taken out, or cut down and made the brain's own), they go or change
+here too, refreshed or not, and `apply` names any this brain had changed before they went. A source the kit has
 added since the update this brain is on isn't one of those, even where this brain had copied it itself before: the
 kit's copy of each skill comes in, with the kit's "From" line and map entry in place of this brain's. A copied
 skill whose set has no commit is replaced only if this brain's copy is the kit's earlier one. A shelf's
@@ -596,6 +598,9 @@ def do_apply(args):
     # brain had copied itself before, comes in like any new one: the kit's copy of each skill (with this brain's "In this brain"
     # sections and LESSONS.md kept), and the kit's record of it in sources.md and the map in place of this brain's.
     own = {repo: line for repo, line in own_commits(mine_repos, old_repos, new_repos).items() if repo in old_repos}
+    # One the kit has dropped from its record goes here too, however new this brain's copy: else its old skills would stay, with
+    # no line in any list. `own` still goes into the kit's copies of the record, so its section comes out with no clash.
+    dropped = {repo for repo in old_repos if repo not in new_repos}
     new_to_kit = {repo: mine_repos[repo] for repo in new_repos if repo in mine_repos and repo not in old_repos}
     kept_lines = []  # this brain's lines in sources.md for skills from those sources that the kit doesn't have
     kit_copied = {**old_skills, **new_skills}  # each copied skill's source
@@ -668,6 +673,7 @@ def do_apply(args):
     # A copied skill is kept as it came, so it's never merged line by line: the update's copy of each changed file goes in
     # whole, or the whole skill stays as this brain has it.
     left, edited = [], []  # (skill, why it was left); files replaced that had this brain's own changes
+    gone = {}  # {skill the update took out: what of this brain's went with it, or is left in its folder}
     taken, extra = {}, []  # {source new to the kit: [(skill, whether this brain had its own copy)]}; files the kit's copies don't have
     for name in sorted(copied):
         repo = kit_copied[name]
@@ -675,7 +681,22 @@ def do_apply(args):
                   fill(blob(base, kit_path), start) if status != "A" else None,
                   fill(blob(target, kit_path), start) if status != "D" else None)
                  for status, rel, dest, mine, kit_path in copied[name]]
-        if repo in own:
+        if files and all(status == "D" for status, _, _, _, _, _ in files) and name not in new_skills and (repo is None or repo in dropped):
+            what = []
+            if any(mine is not None and rel == f"skills/{name}/SKILL.md" and IN_THIS_BRAIN.search(mine) for _, rel, _, mine, _, _ in files):
+                what.append("its \"In this brain\" section")
+            changed = [rel for _, rel, _, mine, old, _ in files if mine is not None and as_it_came(rel, mine) != as_it_came(rel, old)]
+            if changed:
+                what.append(f"{counted(len(changed), 'file')} not as the kit gave {'it' if len(changed) == 1 else 'them'}")
+            listed_files = {rel for _, rel, _, _, _, _ in files}
+            here = os.path.join(ROOT, "skills", name)
+            stay = [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/") for d, _, names in os.walk(here) for f in names]
+            stay = [rel for rel in stay if rel not in listed_files]
+            if stay:
+                what.append("still in its folder, not the kit's: " + listed(stay))
+            if what:
+                gone[name] = "; ".join(what)
+        if repo in own and repo not in dropped:
             kit_commit = (new_repos.get(repo) or old_repos[repo])[0][:7]
             left.append((name, f"this brain has brought {repo} up to date itself, to commit `{mine_repos[repo][0][:7]}` (the kit's copy is at `{kit_commit}`)"))
             continue
@@ -687,7 +708,7 @@ def do_apply(args):
                     rel = os.path.relpath(os.path.join(folder, f), ROOT).replace(os.sep, "/")
                     if f != "LESSONS.md" and rel not in kit_files:
                         extra.append(rel)
-        if repo is None and any(mine is not None and as_it_came(rel, mine) not in (as_it_came(rel, old), as_it_came(rel, new))
+        if repo is None and name in new_skills and any(mine is not None and as_it_came(rel, mine) not in (as_it_came(rel, old), as_it_came(rel, new))
                                 for _, rel, _, mine, old, new in files):
             left.append((name, "its set has no source commit to go by, and this brain's copy isn't the kit's earlier one, so it may be a newer copy this brain brought in"))
             continue
@@ -719,7 +740,7 @@ def do_apply(args):
     came = [f"{repo} (this brain's own copy at `{mine_repos[repo][0][:7]}`, the kit's at `{new_repos[repo][0][:7]}`): "
             + ", ".join(f"`{name}`" + ("" if had else " (new here)") for name, had in skills)
             for repo, skills in sorted(taken.items())]
-    report = start_report(n, [(m, found[m][0], found[m][2]) for m in waiting], done, waiting[0] - 1, start, before, places, left, came)
+    report = start_report(n, [(m, found[m][0], found[m][2]) for m in waiting], done, waiting[0] - 1, start, before, places, left, came, gone)
     print(("Update" if len(waiting) == 1 else f"Updates {', '.join(map(str, waiting[:-1]))} and") + f" {n} ({day}): {len(done['added'])} added, {len(done['merged'])} merged, {counted(len(done['both']), 'note')} with both sides kept "
           f"where both changed the same place, {len(done['clashed'])} with the update's lines "
           f"over this brain's, {len(done['kept'])} Obsidian settings kept as this brain had them, {counted(len(done['replaced']), 'copied-skill file')} "
@@ -733,6 +754,12 @@ def do_apply(args):
         if edited:
             print("These had changes of this brain's own outside that section, which went with the old copy (`git diff HEAD -- <file>` "
                   "shows them; put back only what's the owner's own, in the \"In this brain\" section): " + ", ".join(edited))
+    if gone:
+        print("\nSkills the update took out where this brain's copy wasn't just the kit's. It may be only a refresh from the skill's "
+              "source, or the owner's own: `git log -- skills/<name>` and `git show HEAD:<file>` tell. What's the owner's own goes in a "
+              "skill that stays or one of theirs; to keep a skill, `git checkout HEAD -- skills/<name>` and give it a line in a topic list.")
+        for name, what in sorted(gone.items()):
+            print(f"  - {name}: {what}.")
     if came or (new_to_kit and kept_lines):
         print("\nSources the kit has added since this brain's last update, that this brain had copied itself before. They aren't ones it "
               "brought up to date itself, so they came in like any new copied skill: the kit's copy of each file, with each skill's "
@@ -1010,7 +1037,7 @@ def listed(paths, limit=40):
     return ", ".join(f"`{p}`" for p in paths[:limit]) + (f" and {len(paths) - limit} more" if len(paths) > limit else "")
 
 
-def start_report(n, jumped, done, on, start, before, places, left=(), came=()):
+def start_report(n, jumped, done, on, start, before, places, left=(), came=(), gone={}):
     """The report of one go: n is the newest update, jumped is (number, message's path, day sent) for each update it brought in."""
     today = f"{date.today().day} {date.today():%b %Y}"
     def sent(day):
@@ -1059,6 +1086,9 @@ def start_report(n, jumped, done, on, start, before, places, left=(), came=()):
         lines.append("- Nothing: every file was already the same.")
     if left:
         lines.append("- **Copied skills the update changed, left whole as this brain has them:** " + "; ".join(f"`{name}` ({why})" for name, why in left))
+    if gone:
+        lines.append("- **Skills the update took out where this brain's copy wasn't just the kit's:** "
+                     + "; ".join(f"`{name}` ({what})" for name, what in sorted(gone.items())))
     if came:
         lines.append("- **Sources new to the kit that this brain had copied itself, now the kit's copies (with each skill's \"In this brain\" "
                      "section and LESSONS.md kept):** " + "; ".join(came))

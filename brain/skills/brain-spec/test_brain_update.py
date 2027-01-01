@@ -154,6 +154,20 @@ class BrainUpdateTest(unittest.TestCase):
         self.assertIn("a-one: this brain has brought o/a up to date itself", out)
         self.assertNotIn("had changes of this brain's own", out)
 
+    def test_source_the_kit_dropped_goes_even_if_refreshed(self):
+        # Update 3 takes o/a out of the record: a-one goes, though the brain had moved o/a on itself.
+        self.write(self.kit, "brain/skills/lists/sources.md", sources(source("o/hf", HF_KIT, ["hf-one", "hf-two"])))
+        self.write(self.kit, "brain/skills/sources/upstream.json", upstream(("o/hf", HF_KIT, ["hf-one", "hf-two"])))
+        self.git(self.kit, "rm", "-q", "brain/skills/a-one/SKILL.md")
+        self.write(self.kit, "updates/0003-third.md", "# Brain update 3 from AnIdeaLab: third\n\nSent.\n")
+        self.head = self.commit("Update 3")
+        out = self.apply()
+        self.assertFalse(os.path.exists(os.path.join(self.brain, "skills/a-one")))
+        self.assertNotIn("o/a", self.read("skills/lists/sources.md"))
+        self.assertNotIn("o/a", self.read("skills/sources/upstream.json"))
+        self.assertIn("a-one: 1 file not as the kit gave it.", out)
+        self.assertNotIn("has brought o/a up to date itself", out)
+
     def test_folder_the_update_empties_goes(self):
         self.apply()
         self.assertFalse(os.path.exists(os.path.join(self.brain, "skills/old-name")))
