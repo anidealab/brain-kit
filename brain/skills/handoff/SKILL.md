@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "How any agent in this brain hands work on. To a fresh chat: the job's task note, kept up to date as the work goes (it took the place of the session hand-off at brain update 6), brought up to date at the end of a stage or at the size nudge (after which the chat compacts itself and carries on), and its path given to the owner to paste only when a new chat is due (a chat stopping, or they ask), not at every stage, never a card. To an agent: a brief, and a report back (at the end of its work, or at its own nudge), on the hand-offs shelf. Saving what's lasting first, what to do at the nudge, and how to start from a task note or an old hand-off. Use whenever you hand a job on, brief an agent, report back, get the nudge, or are given a task's or hand-off's path."
+description: "How any agent in this brain hands work on. To a fresh chat: the job's task note, kept up to date as the work goes (it took the place of the session hand-off at brain update 6), brought up to date at the end of a stage or at the size nudge (after which the chat compacts itself and carries on), and its path given to the owner to paste only when a new chat is due (a chat stopping, or they ask), not at every stage, never a card. To an agent: a brief, and a report back (at the end of its work, or at its own nudge), on the hand-offs shelf. Saving what's lasting first, leaving every task the chat touched true, what to do at the nudge, and how to start from a task note or an old hand-off. Use whenever you hand a job on, brief an agent, report back, get the nudge, or are given a task's or hand-off's path."
 ---
 
 # Hand-offs
@@ -55,17 +55,31 @@ There's no lock and nothing in the middle keeping order: git is the only thing e
 ## Save what's lasting first
 Before you bring the task note up to date, or write a brief or a report, put what should outlive the job where it belongs, as the [brain spec](../brain-spec/SKILL.md#saving-knowledge) says: the owner's answers on the decisions shelf (a line in the project's `answers.md`, or a note of its own for a big choice), research and facts in their notes, how to do a kind of job better in its skill, friction in the friction log, and jobs still to do as tasks of their own (the owner's with `holder: owner`). The task note links to them rather than copying them. So it stays short, the brain stays the memory, and a later chat finds a fact on its shelf, not buried in a finished task.
 
+## Leave every task the chat touched true
+An owner talks about more than one job in a chat, and the task board is what they and the next agent go by. A task nobody went back to keeps asking for something they've already answered, or looks taken when it isn't. So each time you hand on or finish, go through every task this chat touched, not only its own job: what the owner told you, what you asked them, and what your work changed.
+
+| What happened in this chat | Its note |
+|---|---|
+| It's finished, or the owner says it is or drops it | Close it: `done` or `dropped` |
+| They answered what it asked | Save their words, take it out of Waiting on, and give it its next holder |
+| It now waits on them | `holder: owner`, with what they're asked, and your suggested answer, under Waiting on |
+| It moved on | `about`, `due`, `updated` and Where it stands say what's true now |
+| You're stopping with work left | Your link comes off `holder`: `open`, or `owner` if they're next |
+| They asked for something, or agreed to it, and no task has it | Fit it into one that covers it, or make one. Something only floated goes on the [ideas shelf](../../knowledge/ideas/README.md) |
+
+A note another chat holds gets a Progress line, not a new status ([two chats, one note](#two-chats-one-note)).
+
 ## At the end of a stage, or when a chat has to stop
 A big job runs in stages ([guide mode](../guide-mode/SKILL.md)). At the end of each, and whenever a chat has to stop before the work is done (the owner leaving, their plan's limit coming):
 1. **Save what's lasting** (above).
-2. **Bring the task note up to date:** rewrite its status, add a Progress line, and add The last messages, word for word, if the talk with the owner is mid-way. Cut long tool output, never the owner's words.
+2. **Bring the task note up to date:** rewrite its status, add a Progress line, and add The last messages, word for word, if the talk with the owner is mid-way. Cut long tool output, never the owner's words. Then the [other tasks this chat touched](#leave-every-task-the-chat-touched-true).
 3. **Commit and push** it: `git pull --rebase origin main`, run `python3 skills/brain-spec/library.py build`, commit only your paths (`git commit -- <paths>`), and push to `main`. A note only on your disk hands nothing on.
 4. **Tell the owner** in a few plain lines where things stand. No carry-on line here: the stage's end updates the note quietly, and the line comes only when a new chat is due (below).
 
 ## At the nudge
 In Claude Code, a hook tells you when the conversation has grown long. It isn't time for a new chat: the chat compacts itself soon after, by itself, and you carry on in it from the task note. Until the nudge comes, there's nothing to watch or tell the owner about the conversation's size: the nudge is the only word on it, and saying how much room is left only pulls attention onto it. Then:
 1. **Finish the step you're on,** to a safe point.
-2. **Save what's lasting, and rewrite the job's task note** so it's true now, as at a stage's end. Put in what only this conversation holds: anything the owner said that the job still depends on, in their words, and any agent or command still running. Rewrite, don't add on, and move old Progress lines out, so the note stays small however often this happens. If the job has no task note yet, make one. If the chat covers more than one job, update each one's note.
+2. **Save what's lasting, and rewrite the job's task note** so it's true now, as at a stage's end. Put in what only this conversation holds: anything the owner said that the job still depends on, in their words, and any agent or command still running. Rewrite, don't add on, and move old Progress lines out, so the note stays small however often this happens. If the job has no task note yet, make one. If the chat covers more than one job, update each one's note ([what to check](#leave-every-task-the-chat-touched-true)).
 3. **Commit it with "Carry on from <the note's path>" in the message,** and push. That line is how the right note is handed back to you, so name the job you're on now.
 4. **Go straight on with the work, in the same turn.** A chat that stops here has nothing to wake it. If the owner is owed an answer, give it in full. If everything left waits on them or on something still running, finish as usual: their message, or the agent or command finishing, starts you again.
 
@@ -119,6 +133,7 @@ The chat the owner talks to is the coordinator, and the agents it hands work to 
   - **A research brief says what the answer is for,** since that tells the agent when to stop. Picking a tool or a way that can be changed later: a brief comparison and one pick from what's quick to find; deeper tests only when the owner asks. Something relied on, published or hard to undo (the law, money, health): the source itself opened, where each fact came from, and what couldn't be confirmed.
   - **Changing something that already runs starts with tracing it:** the brief has the agent follow how it really works end to end first (the pages, the code, the emails, where the data lives, the brain's notes on it) and write that up before building. An owner who asks for such a build to be "researched" may mean this or reading the web: say back which you take it to be. Outside research when they name it, or when the job rests on something the brain and the code can't tell you.
   - **Fresh eyes get the owner's words and the material,** never your own picks, and the brief keeps the agent off notes and commits that hold them, or it finds your ideas again.
+  - **When the obvious answers are crowded** (where to get written about, who to approach, names, ideas), agents with the same brief mostly make the same first search and bring back the same list. So give each its own place to start: end its brief with an ordinary person to work as, from the world of a real customer or one of the owner's interests and one step sideways (for a dog groomer, whoever edits a breed club's newsletter), and have it start from what that person reads, belongs to and turns up to. Before that it writes down the ten answers any AI would give, and leaves those names out, but not the whole kind of thing. Send one plain agent too, since the obvious answer is sometimes the best. Then pick from all the lists for use, not oddness. It widens a search rather than making it better: in AnIdeaLab's one try, about four in five of these agents' finds were ones the plain agents had missed, but no more of them were worth using. Not for facts, law, prices, code or anything else with one right answer.
   - **A run nobody is watching** (overnight, or while the owner is away) does the critical path first, commits each working pass, and wakes itself after a usage limit resets: [handing a piece over](../agent-tree/SKILL.md#handing-a-piece-over).
   - **Agents side by side echo each other** (the same example business, the same names): tell each what the others are using, and read across their work before it ships.
   - **An agent in a worktree of its own** has a guard that refuses what it can't prove stays inside it: here-documents, `git -C <path>`, `cd <path> && git`, `git -c`, and clones outside the worktree or the scratchpad. So the brief names a scratchpad path for side clones, says to write files with the write tool and run plain git from inside each checkout, and has it test on `main` or a branch it can delete.

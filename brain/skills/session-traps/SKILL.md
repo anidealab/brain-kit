@@ -1,6 +1,6 @@
 ---
 name: session-traps
-description: "Traps in an agent's own session that each cost a round: several agents or a coordinator sharing one git checkout (git add -A, a rebase over a merge, a pull refused by unsaved edits, a shared scratch file), a pipe hiding a failed build's exit code, deleting a branch, and the auto-mode permission check refusing work (what gets through and what never should be routed round). Read before agents build side by side, before a chained command that commits, or when a check refuses something."
+description: "Traps in an agent's own session that each cost a round: several agents or a coordinator sharing one git checkout (git add -A, a rebase over a merge, a pull refused by unsaved edits, a shared scratch file), a pipe hiding a failed build's exit code, a GitHub job that fails with no log, deleting a branch, and the auto-mode permission check refusing work (what gets through and what never should be routed round). Read before agents build side by side, before a chained command that commits, when a GitHub job fails with no log, or when a check refuses something."
 ---
 
 # Session traps
@@ -14,6 +14,7 @@ Each of these cost a session at least a round when AnIdeaLab's own brain met the
 - **An unattended clone (a live preview on the owner's PC) refuses to pull over an unsaved change:** a tool there can write its own files, so its script pulls with `--autostash`.
 - **Never `git pull --rebase` over a merge commit you made:** the rebase flattens it, replays the merged branch's commits one by one and stops on conflicts. `git rebase --abort`, then `git fetch origin main` and push if nothing new came, or `git merge origin/main`.
 - **A pipe takes the last command's exit code.** `build 2>&1 | tail -1 && git commit` committed and pushed a failed build. Run the build on its own, or `set -o pipefail`, and read its result before committing.
+- **A GitHub job that fails in seconds with no steps and no log** gives its reason only in its check run's annotations: `gh api repos/<owner>/<repo>/check-runs/<job id>/annotations`. When it says account payments have failed or the spending limit needs raising, only the owner can fix it (github.com/settings/billing); jobs on their own computer's runner still run meanwhile.
 - **Delete a branch** with `gh api -X DELETE repos/<owner>/<repo>/git/refs/heads/<branch>`: it runs from any folder, where `git push <url> --delete` needs a git folder. A cloud session's own git proxy answers 403 to a delete; run the brain's Delete branches workflow instead ([delete-branch.yml](../../.github/workflows/delete-branch.yml)).
 
 ## When the permission check refuses
