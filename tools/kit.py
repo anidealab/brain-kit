@@ -157,6 +157,7 @@ def check(brain):
     lib = run(sys.executable, "skills/brain-spec/library.py", "check", "--strict", cwd=brain, check=False)
     links = run(sys.executable, "skills/brain-spec/check_links.py", cwd=brain, check=False)
     tests = run(sys.executable, "skills/brain-spec/test_library.py", cwd=brain, check=False)
+    link_tests = run(sys.executable, "skills/brain-spec/test_check_links.py", cwd=brain, check=False)
     skill_tests = run(sys.executable, "skills/brain-spec/test_skill_updates.py", cwd=brain, check=False)
     update_tests = run(sys.executable, "skills/brain-spec/test_brain_update.py", cwd=brain, check=False)
     merge_tests = run(sys.executable, "skills/brain-spec/test_brain_merge.py", cwd=brain, check=False)
@@ -170,6 +171,8 @@ def check(brain):
         problems.append("link check:\n" + links.stdout)
     if tests.returncode:
         problems.append("library tests:\n" + tests.stdout + tests.stderr)
+    if link_tests.returncode:
+        problems.append("link check tests:\n" + link_tests.stdout + link_tests.stderr)
     if skill_tests.returncode:
         problems.append("skill_updates tests:\n" + skill_tests.stdout + skill_tests.stderr)
     if update_tests.returncode:

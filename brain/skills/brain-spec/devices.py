@@ -300,6 +300,20 @@ class GitHub:
             return r.stdout
         return json.loads(r.stdout) if r.stdout.strip() else {}
 
+    def job_log(self, run_id, job_id):
+        """One job's log. A newer gh refuses to print it through `gh api` ("the response contains terminal
+        escape sequences", 23 Dec 2026), and `gh run view --log` still does, with the job and step before each line."""
+        try:
+            return self.call("GET", f"actions/jobs/{job_id}/logs", raw=True)
+        except RuntimeError as e:
+            if self.token or "escape sequences" not in str(e):
+                raise
+        r = subprocess.run(["gh", "run", "view", str(run_id), "-R", self.repo, "--log"],
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=60)
+        if r.returncode != 0:
+            raise RuntimeError(f"gh run view {run_id} --log: {(r.stderr or r.stdout).strip()[:300]}")
+        return "\n".join(line.split("\t", 2)[-1] for line in r.stdout.splitlines())
+
     def _http(self, method, path, body, raw):
         req = urllib.request.Request(
             f"https://api.github.com/{path}", method=method,
@@ -450,7 +464,9 @@ def status(wait=60, ref="main", ping=False):
         # say so at once rather than wait a minute for nothing (a brand-new brain has none at all).
         unset = [(n, l) for n, l in targets if l not in known]
         targets = [(n, l) for n, l in targets if l in known]
-        extras = [l for l in known if l not in listed]
+        # A second label on a runner that has its row (one saying what it has, like `gpu`) isn't another computer.
+        placed = {known[l][0] for l in listed if l in known}
+        extras = [l for l in known if l not in listed and known[l][0] not in placed]
     else:
         extras = [l for l in KIT_LABELS if l not in listed]
     targets += [(None, label) for label in extras]
@@ -513,7 +529,7 @@ def status(wait=60, ref="main", ping=False):
             now = f"**on**, answered in {took:.0f} s"
             try:
                 job = gh.call("GET", f"actions/runs/{run['id']}/jobs").get("jobs", [{}])[0]
-                facts = facts_from_log(gh.call("GET", f"actions/jobs/{job['id']}/logs", raw=True))
+                facts = facts_from_log(gh.job_log(run["id"], job["id"]))
                 details = "; ".join(f"{k}: {v}" for k, v in facts)
                 for k, v in facts:
                     if k == "timezone":

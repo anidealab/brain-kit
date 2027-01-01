@@ -37,7 +37,7 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))  # skills/brain-spec/ is two folders down
@@ -67,6 +67,8 @@ MAX_INDEX = 60   # entries in an index
 MAX_CORE = 8 * 1024  # CLAUDE.md, which every agent reads first: 8 KB since 31 Oct 2026, the kit's own included
 MAX_SKILLS_LIST = 8 * 1024  # skills/README.md, which agents read next: 8 KB since brain update 13, and the kit's own stays under 6 KB, leaving owners 2 KB; past it, move skills into topic lists
 MAX_SKILL_LINES = 500  # Anthropic's skill-creator: "Keep SKILL.md under 500 lines"
+# A session link, or a desktop chat's id (it may have no link), with an optional note in brackets after it.
+HOLDER_SESSION = re.compile(r"^((https?|claude)://\S+|local_[0-9a-f-]{36}( \(.*\))?)$")
 LESSONS_LINK = re.compile(r"\]\((?:\./)?LESSONS\.md\)")
 IN_MATTS_BRAIN = re.compile(r"^#+ In this brain", re.M)  # skill_updates.py ignores this section of a copied skill
 SOURCE_LINE = re.compile(r"From \[[^\]]+\]\(https://github\.com/[^)\s]+\), commit `[0-9a-f]{7,40}`")  # skill_updates.py reads these in sources.md
@@ -383,7 +385,9 @@ def check(lib):
             continue
         if not card.get("about"):
             problems.append(f"{rel}: no about line")
-        elif len(card["about"]) > MAX_ABOUT:
+        if "history" in rel.split("/")[:-1]:  # a retired card stays as it came
+            continue
+        if len(card.get("about") or "") > MAX_ABOUT:
             problems.append(f"{rel}: the about line is {len(card['about'])} characters, over {MAX_ABOUT}")
         if "\\" in str(card.get("about", "")):
             problems.append(f"{rel}: the about line has a backslash, which YAML reads as an escape; reword it")
@@ -399,14 +403,14 @@ def check(lib):
         for t in tags_of(card):
             if t not in tags:
                 problems.append(f'{rel}: the tag "{t}" isn\'t the name of a venture, area or subject')
-        if (top == "tasks" and not readme and "history" not in rel.split("/")[:-1] and st not in FINISHED
+        if (top == "tasks" and not readme and st not in FINISHED
                 and os.path.getsize(path) > BIG_TASK):
             problems.append(f"{rel}: the note is {os.path.getsize(path) / 1024:.1f} KB, over {BIG_TASK // 1024} KB; "
                             "move its old Progress and settled detail to history (the tasks shelf says how)")
-        if top == "tasks" and not readme:
+        if top == "tasks" and not readme and st not in FINISHED and (st or os.path.dirname(rel) == "knowledge/tasks"):
             h = card.get("holder", "")
-            if not (h in ("owner", "open") or re.match(r"^https?://\S+$", str(h))):
-                problems.append(f'{rel}: holder "{h}" should be owner, open or a session link')
+            if not (h in ("owner", "open") or HOLDER_SESSION.match(str(h))):
+                problems.append(f'{rel}: holder "{h}" should be owner, open, a session link or a desktop chat\'s id')
         if top == "handoffs" and not readme:
             problems += handoff_card(lib, rel, card)
     core = os.path.join(lib.root, "CLAUDE.md")
@@ -708,37 +712,72 @@ def shallow_edge(lib):
     return edge, max([d for d in days if d], default=date.today())
 
 
+def changes_by_note(lib, first, edge):
+    """Every note's changes since the day `first`, from one read of the history: {path now: [(commit time, lines), ...]},
+    and {an earlier path: the path it has now} for the notes moved since. Renames are followed from the newest commit
+    back, so a moved note keeps its changes. One git call a note took over 20 minutes on a big brain; this takes
+    seconds. The repo's own Actions, and the commits a shallow clone stops at, are left out."""
+    log = git(lib, "-c", "core.quotepath=off", "-c", "diff.renameLimit=5000", "log", "--numstat", "-M",
+              "--format=@%H %ct %an", f"--since={first.isoformat()}T00:00:00Z", "--", "knowledge")
+    now, out, skip, when = {}, {}, False, 0  # now: a path as it was at this point in the history -> the path it has today
+    for row in log.splitlines():
+        if row.startswith("@"):
+            commit, _, rest = row[1:].partition(" ")
+            stamp, _, author = rest.partition(" ")
+            when, skip = int(stamp), commit in edge or author.startswith("github-actions")
+            continue
+        parts = row.split("\t")
+        if len(parts) != 3:
+            continue
+        old = new = parts[2]
+        if " => " in new:
+            m = re.match(r"(.*)\{(.*) => (.*)\}(.*)$", new)
+            if m:
+                old, new = ((m.group(1) + m.group(i) + m.group(4)).replace("//", "/") for i in (2, 3))
+            else:
+                old, new = new.split(" => ")
+        today = now.get(new, new)
+        if old != new:
+            now[old] = today
+        if not skip and parts[0].isdigit():
+            out.setdefault(today, []).append((when, int(parts[0]) + int(parts[1])))
+    return out, now
+
+
+def finished_since(lib, since, edge):
+    """The paths, as they were then, whose card's status became a finished one since `since`."""
+    out, skip, path = set(), False, None
+    for row in git(lib, "-c", "core.quotepath=off", "log", "-p", "-U0", "-M", "-G^status:", "--format=@%H",
+                   f"--since={since.isoformat()}T00:00:00Z", "--", "knowledge").splitlines():
+        if re.match(r"@[0-9a-f]{40,}$", row):
+            skip = row[1:] in edge
+        elif row.startswith("+++ "):
+            path = row[6:]
+        elif not skip and re.match(r"\+status:\s*(" + "|".join(FINISHED) + r")\s*$", row):
+            out.add(path)
+    return out
+
+
 def audit(lib, since):
     """Notes changed by more than about 20 lines since their card's date, and tasks finished since `since`.
     In a shallow clone it counts what the clone's history holds, and also returns what it couldn't see:
     (changed, finished, a line to print or None)."""
     # A shallow clone's oldest commit adds every file, so every note would look changed (an audit once listed 151 instead of 2).
     edge, reach = shallow_edge(lib)
+    notes = [(path, card, lib.rel(path), to_date(card.get("updated"))) for path, card in lib.all_notes()]
+    changes, moved = changes_by_note(lib, min([c for _, _, _, c in notes if c] + [since]), edge)
+    done = {moved.get(rel, rel) for rel in finished_since(lib, since, edge)}  # a task finished, then moved to history/, counts
     changed, finished, unseen = [], [], 0
-    for path, card in lib.all_notes():
-        rel = lib.rel(path)
-        checked = to_date(card.get("updated"))
+    for path, card, rel, checked in notes:
         if checked:
-            log = git(lib, "log", "--follow", "--numstat", "--format=@%H %an",
-                      f"--since={(checked + timedelta(days=1)).isoformat()}T00:00:00Z", "--", rel)
-            lines, skip = 0, False
-            for row in log.splitlines():
-                if row.startswith("@"):
-                    commit, _, author = row[1:].partition(" ")
-                    skip = author.startswith("github-actions") or commit in edge  # the repo's own Actions; where a shallow clone stops
-                    continue
-                parts = row.split("\t")
-                if not skip and len(parts) == 3 and parts[0].isdigit():
-                    lines += int(parts[0]) + int(parts[1])
+            after = datetime(checked.year, checked.month, checked.day, tzinfo=timezone.utc).timestamp() + 86400
+            lines = sum(n for when, n in changes.get(rel, []) if when >= after)
             if lines > 20:
                 changed.append(f"{rel}: {lines} lines changed since its card was checked ({card.get('updated')})")
             elif reach and checked < reach:
                 unseen += 1  # changes between its card's date and where this clone's history starts can't be counted
-        if lib.top(path) == "tasks" and card.get("status") in FINISHED:
-            diff = git(lib, "log", "--follow", "-p", "--format=@%H", f"--since={since.isoformat()}T00:00:00Z", "--", rel)
-            diff = "".join(part for part in re.split(r"(?m)^@", diff) if part.split("\n", 1)[0].strip() not in edge)
-            if re.search(r"^\+status:\s*(" + "|".join(FINISHED) + r")\s*$", diff, re.M):
-                finished.append(f"{rel}: {card.get('status')}: {card.get('about', '')}")
+        if lib.top(path) == "tasks" and card.get("status") in FINISHED and rel in done:
+            finished.append(f"{rel}: {card.get('status')}: {card.get('about', '')}")
     note = None
     if reach:
         day = f"{reach.day} {reach:%b %Y}"

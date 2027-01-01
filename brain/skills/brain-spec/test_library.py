@@ -5,6 +5,9 @@ Run it from anywhere: python3 skills/brain-spec/test_library.py
 It makes the tree in a temporary folder and never touches the brain itself.
 """
 import os
+import pathlib
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -46,6 +49,12 @@ class LibraryTest(unittest.TestCase):
                                                   holder="https://claude.ai/code/session_x"),
             "knowledge/tasks/old-job.md": note("An old job.", status="done", holder="open"),
             "knowledge/tasks/bad-holder.md": note("Nobody knows.", status="open", holder="bob"),
+            "knowledge/tasks/desktop-job.md": note("A desktop chat's job.", status="doing",
+                                                   holder="local_01234567-89ab-4cde-8f01-23456789abcd (desktop app)"),
+            "knowledge/tasks/desktop-link.md": note("The same, by its link.", status="doing",
+                                                    holder="claude://claude.ai/chat/local_01234567-89ab-4cde-8f01-23456789abcd"),
+            "knowledge/tasks/build-site/README.md": SHELF.format(about="The site task's files.", title="Its files"),
+            "knowledge/tasks/build-site/colours.md": note("The colours picked, beside the task: no status, so no holder."),
             "knowledge/ventures/README.md": SHELF.format(about="Things with a goal.", title="Ventures"),
             "knowledge/ventures/bakery/README.md": SHELF.format(about="The store.", title="Bakery"),
             "knowledge/ventures/bakery/order-flow.md": note("How an order flows.", tags="[bakery, money]"),
@@ -53,6 +62,7 @@ class LibraryTest(unittest.TestCase):
             "knowledge/ventures/lab/README.md": SHELF.format(about="The lab.", title="Lab"),
             "knowledge/ventures/lab/robot/README.md": SHELF.format(about="A project in the lab.", title="Robot"),
             "knowledge/ventures/lab/history/README.md": SHELF.format(about="Old notes.", title="History"),
+            "knowledge/ventures/lab/history/first-plan.md": note("An old plan. " * 30, status="done (all live)", tags="[nowhere-now]"),
             "knowledge/tasks/build-robot.md": note("Build the robot.", tags="[lab, robot]", status="open",
                                                    holder="open"),
             "knowledge/areas/README.md": SHELF.format(about="Ongoing things.", title="Areas"),
@@ -154,6 +164,8 @@ class LibraryTest(unittest.TestCase):
         self.assertIn('knowledge/ideas/odd.md: status "current"', problems)
         self.assertIn('the tag "nowhere"', problems)
         self.assertIn('knowledge/tasks/bad-holder.md: holder "bob"', problems)
+        for fine in ("desktop-job.md", "desktop-link.md", "colours.md", "history/first-plan.md"):
+            self.assertNotIn(fine, problems, "a desktop chat's id or link, a task's own file, a retired card")
         self.assertIn("skills/other/SKILL.md: a skill links into the notes (../../knowledge/tasks/send-pack.md)", problems)
         self.assertNotIn("skills/brain-spec", problems)
         self.assertNotIn("skills/mine/SKILL.md: a skill links", problems, "the owner's own skill, marked, may link notes")
@@ -315,19 +327,40 @@ class LibraryTest(unittest.TestCase):
         write(older, note("An older one.", status="current") + "Narrowed by [the newer](2026-10-18-newer.md).\n")
         self.assertEqual(library.one_way_decisions(self.lib), [], "a link back answers it")
 
-    def test_audit_in_a_shallow_clone(self):
-        import pathlib
-        import shutil
-        import subprocess
-        from datetime import date
+    def git(self, *args, day=None, cwd=None):
+        """git in the throwaway tree, with a commit's date if `day` is given."""
         if not shutil.which("git"):
             self.skipTest("no git here")
-        root = self.tmp.name
+        env = dict(os.environ, GIT_AUTHOR_DATE=f"{day}T12:00:00Z", GIT_COMMITTER_DATE=f"{day}T12:00:00Z") if day else None
+        subprocess.run(["git", "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *args],
+                       cwd=cwd or self.tmp.name, env=env, check=True, capture_output=True)
 
-        def git(*args, day=None, cwd=root):
-            env = dict(os.environ, GIT_AUTHOR_DATE=f"{day}T12:00:00Z", GIT_COMMITTER_DATE=f"{day}T12:00:00Z") if day else None
-            subprocess.run(["git", "-c", "user.name=A test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", *args], cwd=cwd, env=env,
-                           check=True, capture_output=True)
+    def test_audit_follows_a_moved_note(self):
+        root, git = self.tmp.name, self.git
+
+        def write(rel, text):
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            with open(os.path.join(root, rel), "w", encoding="utf-8") as fh:
+                fh.write(text)
+        body = "".join(f"Step {i} of the site, and what it took.\n" for i in range(40))
+        site = dict(tags="[bakery]", holder="open")
+        write("knowledge/tasks/build-site.md", note("Build the site.", status="doing", **site) + body)
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-q", "-m", "start", day="2026-10-18")
+        write("knowledge/tasks/build-site.md", note("Build the site.", status="done", **site) + body + "And it's live.\n" * 30)
+        git("commit", "-qam", "finished", day="2026-10-25")
+        os.makedirs(os.path.join(root, "knowledge", "tasks", "history"))
+        git("mv", "knowledge/tasks/build-site.md", "knowledge/tasks/history/build-site.md")
+        git("commit", "-qm", "moved", day="2026-10-27")
+        moved = "knowledge/tasks/history/build-site.md"
+        changed, finished, _ = library.audit(self.lib, date(2026, 10, 20))
+        self.assertEqual([c.split(":")[0] for c in changed], [moved], "its changes before the move count")
+        self.assertEqual([f.split(":")[0] for f in finished], [moved], "finished, then moved")
+        self.assertEqual(library.audit(self.lib, date(2026, 10, 26))[1], [], "finished before the day asked about")
+
+    def test_audit_in_a_shallow_clone(self):
+        root, git = self.tmp.name, self.git
 
         def grow(rel, day):
             with open(os.path.join(root, rel), "a", encoding="utf-8") as fh:

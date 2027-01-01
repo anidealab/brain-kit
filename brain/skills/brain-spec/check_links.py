@@ -17,10 +17,12 @@ and the shared files they use) is copied, and every other skill is the brain's o
 over). The lists themselves are the brain's, and checked.
 
 Run it from anywhere: python3 skills/brain-spec/check_links.py
-It exits with 1 if any link is broken, so it can also run as a check.
+It exits with 1 if any link in a live note is broken, so it can also run as a check. Notes in a history/
+folder are records: their dead links are counted in one line, and --history lists them (read it after a move).
 How the audit uses it: skills/brain-audit/SKILL.md.
 """
 import collections
+import html
 import os
 import re
 import subprocess
@@ -29,6 +31,7 @@ from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # skills/brain-spec/ is two folders down
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+ELSEWHERE = re.compile(r"[a-z]+:|/(?!.*\.\w+(#|$))")  # a web address, or a page of a website's own in its copy, like /terms: not a note's link
 FENCE = re.compile(r"```.*?```", re.S)
 CODE = re.compile(r"(`+)(?!`)[^\n]+?(?<!`)\1(?!`)")  # words in backticks on one line: a link written there is an example, not a link
 TEXT = {".md", ".py", ".js", ".mjs", ".cjs", ".css", ".json", ".yml", ".yaml", ".txt", ".html", ".gitignore", ".sh", ".ps1", ".gyroflow", ".xml", ".xsd", ".dtd", ".ent", ".patch"}
@@ -41,19 +44,40 @@ HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.M)
 ANCHOR = re.compile(r'<a\s+(?:id|name)="([^"]+)"')
 
 
+def slug(heading):
+    """A heading's anchor, as GitHub makes it: the words as they show on the page (a link's words, what's in backticks;
+    no tags or _italic_ marks), in lower case, with only letters, digits, _, - and spaces kept, and each space a dash."""
+    code = [m.group(0).strip("`") for m in CODE.finditer(heading)]
+    text = CODE.sub("\0", heading)  # what's in backticks shows as it's written, so it's put back last
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"</?[a-zA-Z][^>]*>", "", text)
+    text = html.unescape(re.sub(r"(?<!\w)(_+)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", text))
+    text = re.sub("\0", lambda m: code.pop(0), text)
+    return re.sub(r"[^\w\- ]", "", text.lower()).replace(" ", "-")
+
+
+def anchors_in(text):
+    """Every section link a note's text offers. An <a id> written in backticks is an example, so it doesn't count."""
+    text = FENCE.sub("", text)
+    seen, found = collections.Counter(), set(ANCHOR.findall(CODE.sub("", text)))
+    for heading in HEADING.findall(text):
+        name = slug(heading)
+        found.add(name if not seen[name] else f"{name}-{seen[name]}")
+        seen[name] += 1
+    return found
+
+
 def anchors(path, cache={}):
-    """The section links a note offers, as GitHub makes them from its headings."""
+    """The section links a note offers, read once."""
     if path not in cache:
         with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
-            text = FENCE.sub("", fh.read())
-        seen, found = collections.Counter(), set(ANCHOR.findall(text))
-        for heading in HEADING.findall(text):
-            plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
-            slug = re.sub(r"[^\w\- ]", "", plain.lower()).replace(" ", "-")
-            found.add(slug if not seen[slug] else f"{slug}-{seen[slug]}")
-            seen[slug] += 1
-        cache[path] = found
+            cache[path] = anchors_in(fh.read())
     return cache[path]
+
+
+def links_in(text):
+    """Every link's target in a note's text, leaving out examples in backticks and fenced blocks."""
+    return LINK.findall(CODE.sub("", FENCE.sub("", text)))
 
 
 def copied_skills():
@@ -93,6 +117,12 @@ def finished(path):
     return False
 
 
+def record(path):
+    """True for a note kept in a history/ folder: a record of its day, so a link in it to something since taken
+    away isn't a fault. Listed one by one, the same old ones came up every week and hid the new."""
+    return "/history/" in path
+
+
 def tracked():
     """The repo's files: tracked ones, and new ones not yet added that git doesn't ignore.
 
@@ -110,9 +140,9 @@ def main():
     broken, sections, inbound = [], [], collections.Counter()
     for note in notes:
         with open(os.path.join(ROOT, note), encoding="utf-8") as fh:
-            text = CODE.sub("", FENCE.sub("", fh.read()))
-        for target in LINK.findall(text):
-            if re.match(r"^[a-z]+:", target):
+            text = fh.read()
+        for target in links_in(text):
+            if ELSEWHERE.match(target):
                 continue
             file, _, section = unquote(target).partition("#")
             path = os.path.normpath(os.path.join(os.path.dirname(note), file)).replace(os.sep, "/") if file else note  # git's paths use /, on Windows too
@@ -137,11 +167,19 @@ def main():
         key=lambda x: -x[1],
     )
 
+    old = [b for b in broken + sections if record(b[0])]
+    broken = [b for b in broken if not record(b[0])]
+    sections = [s for s in sections if not record(s[0])]
     print(f"{len(notes)} notes. Broken links: {len(broken)}. Broken section links: {len(sections)}. Notes nothing links to: {len(orphans)}.")
     for note, target in broken:
         print(f"  broken: {note} -> {target}")
     for note, target in sections:
         print(f"  no such section: {note} -> {target}")
+    if old:
+        print(f"  and {len(old)} in history/ notes, to things since moved or deleted: left as the record (--history lists them)")
+        if "--history" in sys.argv[1:]:
+            for note, target in old:
+                print(f"    old: {note} -> {target}")
     for note in orphans:
         print(f"  no links in: {note}")
     if binary:

@@ -144,15 +144,29 @@ def relink(note, new_note, text, new_path):
     return "".join(out), changed
 
 
-def mention_pattern(old):
-    """A pattern for a plain-text mention of an old path."""
-    if old.endswith("/"):  # a folder: only its name with the slash, so plain words don't match
-        return re.compile(r"(?<![\w.-])" + re.escape(old))
-    return re.compile(r"(?<![\w.-])" + re.escape(old) + r"(?![\w-])")
+def finder(olds):
+    """A function from a line to the first old path it mentions in plain text, or None. It looks only where a line has
+    an old path's first folder: a pattern per path on every line took minutes for a thousand moves (25 Dec 2026)."""
+    first = {o.split("/", 1)[0] for o in olds}
+    start = re.compile(r"(?<![\w.-])(?:" + "|".join(re.escape(f) for f in sorted(first, key=len, reverse=True)) + r")(?=/|(?![\w-]))")
+    after = re.compile(r"[\w-]")
+
+    def find(line):
+        at = [m.start() for m in start.finditer(line)]
+        if at:
+            for old in olds:
+                for i in at:
+                    # a folder: only its name with the slash, so plain words don't match
+                    if line.startswith(old, i) and (old.endswith("/") or not after.match(line, i + len(old))):
+                        return old
+        return None
+    return find
 
 
 def report(paths, olds):
-    patterns = [(o, mention_pattern(o)) for o in olds]
+    if not olds:
+        return []
+    find = finder(olds)
     hits = []
     for p in paths:
         ext = os.path.splitext(p)[1].lower()
@@ -165,12 +179,25 @@ def report(paths, olds):
         except UnicodeDecodeError:
             continue
         for n, line in enumerate(lines, 1):
-            plain = LINK.sub(lambda m: m.group(1) + m.group(4), line) if ext == ".md" else line
-            for old, pat in patterns:
-                if pat.search(plain):
-                    hits.append(f"{p}:{n}: {old}: {line.strip()[:160]}")
-                    break
+            plain = LINK.sub(lambda m: m.group(1) + m.group(4), line) if ext == ".md" and "](" in line else line
+            old = find(plain)
+            if old:
+                hits.append(f"{p}:{n}: {old}: {line.strip()[:160]}")
     return hits
+
+
+def git_mv(moves):
+    """git mv for every (old, new): the files that keep their name go a folder at a time, since one git call a file is slow."""
+    together = {}
+    for p, q in moves:
+        os.makedirs(os.path.join(ROOT, os.path.dirname(q)), exist_ok=True)
+        if os.path.basename(p) == os.path.basename(q) and os.path.dirname(q):
+            together.setdefault(os.path.dirname(q), []).append(p)
+        else:
+            git("mv", p, q)
+    for folder, paths in together.items():
+        for i in range(0, len(paths), 100):  # Windows allows about 32,000 characters a command
+            git("mv", *paths[i:i + 100], folder + "/")
 
 
 def main(argv):
@@ -219,9 +246,7 @@ def main(argv):
         for note, new_text, _ in edits:
             with open(os.path.join(ROOT, note), "w", encoding="utf-8", newline="") as fh:
                 fh.write(new_text)
-        for p, q in moves:
-            os.makedirs(os.path.join(ROOT, os.path.dirname(q)), exist_ok=True)
-            git("mv", p, q)
+        git_mv(moves)
         for p, _ in moves:
             d = os.path.dirname(os.path.join(ROOT, p))
             while d != ROOT and os.path.isdir(d) and not os.listdir(d):
