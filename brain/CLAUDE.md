@@ -30,7 +30,7 @@ They came from the AnIdeaLab brain kit ([the starting rules](knowledge/decisions
 - **Computer work goes to the owner's computer:** a folder of theirs connected to this chat when there is one and they're around, else its runner (`my-pc`, or `my-mac` on a Mac), so needing their computer or a GPU never rules a route out; nothing connected? offer the Claude app first (how: the [my-pc skill](skills/my-pc/SKILL.md), or the my-mac skill on a Mac).
 - **Give the owner a command:** when something has to happen on their computer, run it through the runner if you can; if they have to do it, give one command to paste (PowerShell on a PC, Terminal on a Mac), not click-by-click steps.
 - **Not tied to one AI provider:** plain Markdown, relative links and plain scripts; a tool's own features are shortcuts, written down so any agent can do the same by hand.
-- **No Claude artifacts:** whatever you make or save goes where any agent can get it (this repo or the owner's PC), never only in one chat (an artifact or app page). Only in-chat use: a saved file as a chat download, not a GitHub link.
+- **No Claude artifacts:** whatever you make or save goes where any agent can get it (this repo, a project's repo, or `My Brain Files` on their computer), never only in one chat (an artifact or app page). Only in-chat use: a saved file as a chat download, not a GitHub link.
 - **Keep the raw original** of anything you change, as the benchmark.
 - **Ship it yourself:** once the owner has said go, push, merge and publish when a change works; git history is the safeguard.
 - **Best guess, light checks:** do a job to your best guess, in one pass and a fix-up pass, without much verifying along the way; the owner checks it when they try it.

@@ -17,7 +17,8 @@ C:\ai-link-ail\
   Tools\          shared tools, and watch-jobs.ps1 (the job window)
   <repo name>\    the owner's copy of this brain, opened in Obsidian if they have it
   Repos\<name>\  the owner's code repos, each cloned when first needed
-  <Project>\<Stage>\<job>\   a job's data, made when a job first needs it
+  My Brain Files\  the owner's files: everything that's not a note or code, a folder for each project
+  <Project>\<Stage>\<job>\   a job's working files, made when a job first needs it
 ```
 
 ## What's on the PC

@@ -1,6 +1,6 @@
 ---
 name: backup
-description: "The backup to the owner's cold storage drive, an external drive they plug in for it and unplug after, through the runner on their connected computer: the brain with all its history and any other repos they name, plus only the folders or files they ask for. Only for a brain with a connected computer. Setting up what it saves, the Mac's optional iCloud step, running it, the tripwire, logging it and restoring. Use at the weekly tidy-up's optional last step when the owner says yes, or whenever they ask for a backup or a restore."
+description: "The backup to the owner's cold storage drive, an external drive they plug in for it and unplug after, through the runner on their connected computer: the brain with all its history and any other repos they name, their My Brain Files folder, plus only the other folders or files they ask for. Only for a brain with a connected computer. Setting up what it saves, the Mac's optional iCloud step, running it, the tripwire, logging it and restoring. Use at the weekly tidy-up's optional last step when the owner says yes, or whenever they ask for a backup or a restore."
 ---
 
 # The backup to a cold storage drive
@@ -28,7 +28,7 @@ The drive has to be **exFAT**, the one format Windows and Macs can both read and
 [backup.py](backup.py) does it: Python 3 and git, which the computer has (on Windows the job below installs Python for the owner's account the first time, without admin rights).
 
 **The first time, set up what it saves, with the owner.** It isn't a backup of everything they own: it's the brain, their working projects and the documents they've been working on, the essentials, and only what they ask for, so it never feels like the agent is going through all their files. So:
-1. **The brain is always in.** Say so; there's nothing to choose.
+1. **The brain is always in, and so is `My Brain Files`,** the folder their files go in ([what it is](../brain-spec/SKILL.md#where-an-owners-files-go)). Say so; there's nothing to choose, and no line to add: the script finds it in the brain's folder.
 2. **Other repos:** ask whether there are other repos they'd like a copy of too, like a project's or a website's code on GitHub. Each goes in `repos` by `owner/name` (a bare name means the brain's own owner), as a full copy with all its history. If you can see their repos, you can list them to choose from.
 3. **Then only what they ask for:** ask whether there are folders or files on this computer they'd like kept as well, things they're working on. Add only what they name. Don't go looking through their folders to suggest things, by size, type or anything else. If they're not sure where something is, look for that one thing by its name.
 4. **Left out, unless they ask by name:** Downloads (mostly things from the internet: if something of theirs is in there, add that file, or suggest moving it where it belongs); personal photos and videos (big, and a Mac's Photos library is usually closed to the runner anyway); music and films. Programs, games and installers can be got back, so they're never worth the room. If they ask for one of these, it's their call: say it may be big, then add it.

@@ -56,6 +56,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIST_FILE = os.path.join(HERE, "my-folders.json")
 ROOT_NAME = "Brain backup"
+FILES_NAME = "My Brain Files"  # the owner's files, in the brain's folder on the computer: always backed up
 GOOD_FORMAT = "exfat"
 TRIP_SHARE, TRIP_MIN = 0.10, 200
 
@@ -491,6 +492,28 @@ def read_list():
     return repos, cfg.get("folders", [])
 
 
+def files_folder():
+    """The owner's My Brain Files folder on this computer, or None: in the brain's folder, which the runner's job
+    names, or else the folder that holds the owner's own copy of the brain."""
+    top, _ = brain_origin()
+    for parent in (os.environ.get("BRAIN_FOLDER", ""), os.path.dirname(top) if top else ""):
+        path = os.path.join(parent, FILES_NAME) if parent else ""
+        if path and os.path.isdir(path):
+            return os.path.normpath(path)
+    return None
+
+
+def with_files(folders):
+    """This computer's folders with My Brain Files first, unless the owner's list already has it."""
+    path = files_folder()
+    if not path:
+        return folders
+    full = lambda p: os.path.normcase(os.path.normpath(os.path.expandvars(os.path.expanduser(p))))
+    if any(full(f.get("from", "")) == os.path.normcase(path) or f.get("to") == FILES_NAME for f in folders or []):
+        return folders
+    return [{"from": path, "to": FILES_NAME}] + (folders or [])
+
+
 def run(args):
     global summary_file
     drive = pick_drive(args.drive)
@@ -531,9 +554,10 @@ def run(args):
     tripped = False
     if not args.brain_only:
         if folders is None:
-            say("No my-folders.json yet, so only the brain was backed up. The first backup asks the owner what "
-                "else to save.")
-        else:
+            say("No my-folders.json yet, so only the brain and My Brain Files are backed up. The first backup asks the "
+                "owner what else to save.")
+        folders = with_files(folders)
+        if folders is not None:
             state_path = os.path.join(mine, "_backup-state.json")
             state = {}
             if os.path.exists(state_path):

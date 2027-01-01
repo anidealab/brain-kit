@@ -16,7 +16,8 @@ A Mac set up before brain update 13 has `~/AI-Brain-Link` and keeps it, and then
   _logs/          the installer's install.log, and mac-run output, one log per run
   Tools/          GitHub's command line (Tools/bin), watch-jobs.sh and other shared tools
   <repo name>/    the owner's copy of this brain, opened in Obsidian if they have it
-  <Project>/<Stage>/<job>/   a job's data, made when a job first needs it
+  My Brain Files/  the owner's files: everything that's not a note or code, a folder for each project
+  <Project>/<Stage>/<job>/   a job's working files, made when a job first needs it
   AnIdeaLab job window.command  opens Terminal on the jobs as they run (Spotlight finds it)
 ```
 
