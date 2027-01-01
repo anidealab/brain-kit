@@ -27,7 +27,7 @@ add("PostToolUse", nudge, "*")
 add("Stop", nudge)
 add("SessionStart", nudge, "compact")
 add("PreCompact", nudge, "auto")
-s.setdefault("autoCompactWindow", 300000)
+s.setdefault("autoCompactWindow", 315000)
 s.setdefault("env", {}).setdefault("CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS", "230000")
 if n > 1:
     add("SessionStart", f'python3 "{b}/skills/brain-spec/reminders.py" 2>/dev/null || true', "startup")

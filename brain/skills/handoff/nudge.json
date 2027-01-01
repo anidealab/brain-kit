@@ -1,5 +1,5 @@
 {
-  "_how": "Settings for nudge.py, which Claude Code's hooks run. The kit's policy: up to three nudges before each compact, at 225,000 tokens, 240,000 (only if nothing's saved since the first) and 255,000 (always); the chat then compacts itself at about 270,000 (autoCompactWindow in .claude/settings.json) and carries on from its task note, and the nudges start again. A sub-agent's nudges come at 300,000 tokens of its own conversation, 315,000 and 330,000, the last urgent, and its compact is held until 350,000. What each setting does is at the top of nudge.py and in the nudge's note. 0 turns a setting off.",
+  "_how": "Settings for nudge.py, which Claude Code's hooks run. The kit's policy: up to three nudges before each compact, at 225,000 tokens, 240,000 (only if nothing's saved since the first) and 255,000 (always); the chat then compacts itself at about 282,000, or 271,000 in a cloud chat (autoCompactWindow in .claude/settings.json) and carries on from its task note, and the nudges start again. A sub-agent's nudges come at 300,000 tokens of its own conversation, 315,000 and 330,000, the last urgent, and its compact is held until 350,000. What each setting does is at the top of nudge.py and in the nudge's note. 0 turns a setting off.",
   "first_at": 225000,
   "repeat_every": 15000,
   "repeat_most": 3,
