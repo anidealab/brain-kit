@@ -4,7 +4,7 @@ description: "Turn real clips (drone, action cam, phone) into a finished edit wi
 ---
 
 # Footage edits: real clips to a finished edit
-Raw clips go in; a finished edit comes out. [make_edit.py](make_edit.py) does the whole job from one folder of clips and one small options file, so a job can be run again, changed and run again. Titles, motion graphics and [video made from code](../hyperframes/SKILL.md) are another kind of job: this skill cuts real footage. So is making a clip with an AI video model ([fal](../fal/SKILL.md), its prompt written by [squarezero-video-prompting](../squarezero-video-prompting/SKILL.md)), though once made, such clips cut like any other.
+Raw clips go in; a finished edit comes out. [make_edit.py](make_edit.py) does the whole job from one folder of clips and one small options file, so a job can be run again, changed and run again. Titles, motion graphics and [films built in 3D](../film-studio/SKILL.md) are another kind of job: this skill cuts real footage. So is making a clip with an AI video model ([fal](../fal/SKILL.md), its prompt written by [squarezero-video-prompting](../squarezero-video-prompting/SKILL.md)), though once made, such clips cut like any other.
 
 **How it's cut is yours.** This page says what a good edit does, what the tools do, and the traps that have cost a redo. None of it is a style to copy.
 
@@ -75,7 +75,7 @@ Give them as flags, or in `edit.json` under the same names with underscores, so 
 | `--encoder` | `auto`, `nvenc` or `x264`. `--crf` sets the quality (default 18; lower is better and bigger). |
 | `--no-stills` | Skip the stills. |
 
-**What it can't do.** It's a tool, not a limit: where a job needs one of these, use plain FFmpeg or [video made from code](../hyperframes/SKILL.md), before or after it.
+**What it can't do.** It's a tool, not a limit: where a job needs one of these, use plain FFmpeg or a page you write and film frame by frame, before or after it.
 - **One picture track:** it can't lay a picture over another shot's sound. Someone talking on under other shots is their sound as the `--voiceover`, with those shots' own `"audio"` low or off.
 - **No titles or logos,** and one plain caption style.
 - **One LUT for every shot,** so clips from different cameras won't match by themselves: grade copies towards the best-looking one first.
