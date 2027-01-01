@@ -36,7 +36,7 @@ Say how complex the job is, never a count of what it will use. That swings too m
 | Small | One clear thing: a note, a short document, a small fix, one job on the PC | A one-line plan, then do it |
 | Medium | Several steps or files: a simple web page, research with sources, a script, a set of notes | A plan, and a check-in where it helps |
 | Big | Many parts: a website or app, a long video, anything with new accounts, payments or other people | Split into stages that are each useful on their own; plan the first, check in and update the task note after each |
-| Too big for one session | A whole business, an app with users and logins, "build me X" with nothing pinned down | Don't start building. Shape it with the owner first ([superpowers-brainstorming](../superpowers-brainstorming/SKILL.md) or [addyosmani-idea-refine](../addyosmani-idea-refine/SKILL.md)), then plan the smallest first version |
+| Too big for one session | A whole business, an app with users and logins, "build me X" with nothing pinned down | Don't start building. Shape it with the owner first ([superpowers-brainstorming](../superpowers-brainstorming/SKILL.md)), then plan the smallest first version |
 
 What pushes a job up a size: reading many files or long documents, a fuzzy goal, trial and error (debugging, design by eye), accounts or keys the owner has to set up first, waiting on the PC, and a long back-and-forth in one session.
 
@@ -59,7 +59,7 @@ Ways to keep a job smaller, worth telling the owner when they fit:
 - As much as their level says (above): at 1, plain words and every technical term explained; at 4, none.
 - Say what you did and where they can see it: the note in Obsidian, the page's address, the run in GitHub's Actions list.
 - When something has to happen on their PC, do it through the runner if you can; otherwise give one command to paste into PowerShell (the core's "give the owner a command"). Say in a line if it will ask for admin rights.
-- When they want to learn how to do something themselves, teach it ([mattpocock-teach](../mattpocock-teach/SKILL.md), [learn](../learn/SKILL.md)). For steps only they can do, like signing in to a website, walk them through one at a time ([mattpocock-wizard](../mattpocock-wizard/SKILL.md)). [academy-guide](../academy-guide/SKILL.md) points them to a free Anthropic course on using Claude.
+- When they want to learn how to do something themselves, teach it. For steps only they can do, like signing in to a website, walk them through one at a time ([mattpocock-wizard](../mattpocock-wizard/SKILL.md)). Anthropic has free courses on using Claude ([finding one](../lists/ai-and-claude.md#at-their-source-not-copied)).
 
 ## After a job
 When the job is finished and a next one follows from it (a task on the shelf, or one you'd suggest), say so in a line and give that task's path as the line to paste into a new chat, the same as at a hand-off. The best next job, not a menu. When you give the line, here or at a hand-off, rename this chat to what it really did ([how](../handoff/SKILL.md#telling-the-owner)).

@@ -20,6 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The copied skills in brain/skills/ are not covered by this licence: each keeps
-its own (MIT or Apache 2.0), listed in brain/skills/lists/sources.md, with each
-source's licence file in brain/skills/sources/ or brain/skills/anthropic-plugins/.
+The skills in brain/skills/ that came from other makers, whole or cut down, are
+not covered by this licence: each keeps its maker's (MIT or Apache 2.0). Each
+says where it came from, in its last lines or in brain/skills/lists/sources.md,
+and the licence files are in its own folder or in brain/skills/sources/.

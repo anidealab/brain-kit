@@ -5,7 +5,7 @@
 These terms are between you and AnIdeaLab, and cover the AnIdeaLab brain kit: the setup script, the brain it makes for you, the brain updates AnIdeaLab sends, and the scripts in this repo. The setup asks you to accept them before it installs or makes anything. If you don't accept them, don't use the kit.
 
 ## 1. The kit is free
-You don't pay AnIdeaLab anything for the kit or its updates. The kit's own files are under the MIT licence ([LICENSE](LICENSE)). The skills copied into the brain from elsewhere keep their own licences, MIT or Apache 2.0, listed in [brain/skills/lists/sources.md](brain/skills/lists/sources.md). The services the brain uses (GitHub, Claude or another AI tool, Obsidian and anything you connect) are yours to sign up for, under their own terms and prices.
+You don't pay AnIdeaLab anything for the kit or its updates. The kit's own files are under the MIT licence ([LICENSE](LICENSE)). The skills that came from other makers, whole or cut down, keep their makers' licences, MIT or Apache 2.0: each says where it came from, and the licence files are in its folder or in [brain/skills/sources](brain/skills/sources). The services the brain uses (GitHub, Claude or another AI tool, Obsidian and anything you connect) are yours to sign up for, under their own terms and prices.
 
 ## 2. Your brain is yours
 Your brain lives in a private repo on your own GitHub account, and what you put in it is yours. You're responsible for what's in it, for what you and your agents do with it, and for the accounts and keys it uses. Keep keys and passwords out of its files: the brain's rules say where they go.

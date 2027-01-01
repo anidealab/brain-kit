@@ -1,44 +1,22 @@
 ---
 name: mattpocock-wizard
-description: Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.
+description: "A bash template for a wizard that walks a person through steps only they can do: opens each page, captures values, hides secrets, sets GitHub secrets and shows progress. Open when setting up keys, a third-party dashboard or a manual cutover by hand."
 ---
 
-# Wizard
+# A wizard for the person's own steps
+A bash script that walks someone through a manual procedure, one stage at a time. [template.sh](template.sh) already does the progress, confirmations, URL opening (also from WSL), hidden entry, resuming and the closing summary. The stages are yours.
 
-A **wizard** is a bash script that walks a human, step by step, through a manual procedure that's tedious to do by hand and tedious to re-explain to an AI every time. It opens each URL, says exactly what to click and copy, captures the values, writes them where they belong (`.env`, GitHub secrets), confirms at every stage, and shows how many stages are left. It might configure third-party services, run a one-off migration, or move the project from one state to another.
+Copy it, and edit only below the `STAGES` marker: set `TOTAL_STAGES`, and keep every stage inside `run_wizard` with the last line `run_wizard "$@"; exit` (bash then reads the whole file first, so an edit mid-run can't break it).
 
-The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
+Helpers: `banner "Title"`, `stage "Name"` (clears the screen), `say`, `step`, `note`, `warn`, `open_url URL`, `ask KEY "Prompt"`, `ask_secret KEY "Prompt"`, `write_env KEY "$VALUE"`, `set_secret NAME "$VALUE"`, `set_var NAME "$VALUE"`, `pause`, `confirm "Question"` (y/N), `finish`.
 
-A wizard is ephemeral by default: built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the user wants a repeatable setup path that should live in the repo.
+## Watch for
+- **Keys:** `write_env` puts the value in `.env` (`ENV_FILE` changes the path), and the brain keeps no keys in files. Store them with `set_secret` or the host's own secret settings. The example stage writes a secret key to `.env`, so replace it.
+- A re-run offers saved values only for keys in that file, so a value that went only to GitHub is asked for again.
+- Without a signed-in `gh`, `set_secret` and `set_var` skip with a warning and list it at the end. It doesn't stop.
+- `set_secret` names must match the `secrets.*` names in the repo's workflows exactly.
+- `confirm` before anything that can't be undone.
+- Don't run it yourself: it opens browsers and waits for typing. Check with `bash -n` (and `shellcheck`), and trace that each value lands where it should.
+- Don't guess a dashboard's buttons. Check the current docs.
 
-## Process
-
-### 1. Scope the procedure
-
-Work out every manual step the human must take and every value that gets captured along the way. Read the repo first, don't ask cold:
-
-- For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*` (every `secrets.*` / `vars.*` reference is a value the wizard must produce).
-- For a migration or transition: the current state, the target state, and the irreversible actions between them.
-
-Then show the user the ordered list of stages and the values each produces, and confirm: they may add, drop, or reorder.
-
-**Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it's written (`.env`, a GitHub secret, both, or nowhere; some stages are pure actions), and (c) whether it's secret (hidden entry) or public.
-
-### 2. Map each stage's journey
-
-For each stage, write the precise path a human follows: which URL to open, what to do there, where a value is shown, which variable it fills: e.g. "Dashboard → Developers → API keys → Reveal test key → copy". Where you don't actually know the current UI or the exact command, say so and ask the user or check the docs: never invent steps that may not exist.
-
-**Done when:** every stage traces to concrete instructions a stranger could follow.
-
-### 3. Author the wizard
-
-Copy `template.sh` to the target path. Replace the example stage with one `stage` per step, in dependency order. Use the library helpers: `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm`. Set `TOTAL_STAGES` to the number of stages you wrote.
-
-Hold the bar the template sets: open the URL before asking for its value, use `ask_secret` for anything secret, `write_env` every persisted value, `set_secret` only the values CI actually needs, and `confirm` before any irreversible action. Each `stage` clears the screen so only the current step is visible: keep a stage to one focused task so nothing the human needs scrolls away. Don't touch the library above the marker.
-
-### 4. Verify and hand off
-
-- `bash -n <script>`; run `shellcheck` if available.
-- `chmod +x <script>`.
-- Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user how to run it. If it's a repeatable setup path, commit it and link it from the README so the next person runs the script instead of asking an AI.
+Cut down on 31 Dec 2026 from [mattpocock/skills](https://github.com/mattpocock/skills/tree/688f28b/skills/engineering/wizard), commit `688f28b`.

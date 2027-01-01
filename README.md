@@ -93,4 +93,4 @@ AnIdeaLab sends fixes, new rules and new parts to brains made from the kit. A br
 - **[.github/workflows/](.github/workflows/)**: the kit's own workflows: one tries the Mac installer on GitHub's Macs, one publishes the template.
 
 ## Licence
-MIT for the kit's own files ([LICENSE](LICENSE)). The copied skills in `brain/skills/` keep their own licences, MIT or Apache 2.0, listed in [brain/skills/lists/sources.md](brain/skills/lists/sources.md).
+MIT for the kit's own files ([LICENSE](LICENSE)). The skills in `brain/skills/` that came from other makers, whole or cut down, keep their makers' licences, MIT or Apache 2.0: each says where it came from, and the licence files are in its folder or in [brain/skills/sources](brain/skills/sources).

@@ -214,6 +214,14 @@ def frozen():
     return out
 
 
+def recorded():
+    """Every skill with a line in sources.md, so kept whole from its maker. Any other is the brain's own, whatever its name."""
+    if not os.path.isfile(SOURCES):
+        return set()
+    with open(SOURCES, encoding="utf-8") as f:
+        return {m.group(1) for m in map(ITEM.match, f) if m}
+
+
 def match(brain_names, upstream, texts):
     """Pair each brain skill with its upstream folder: same description first, then the name."""
     info = {d: frontmatter(texts.get(oid, "")) for d, oid in upstream.items()}
@@ -380,7 +388,8 @@ def check_local():
     """The 18 Oct 2026 Anthropic copies against the copies on this machine, if it has them."""
     import glob
     dirs = [d for pattern in LOCAL_ANTHROPIC for d in glob.glob(pattern) if os.path.isdir(d)]
-    if not dirs:
+    ours_copied = recorded()
+    if not dirs or not ours_copied:
         return None
     def norm(p, skill_md):
         try:
@@ -397,6 +406,8 @@ def check_local():
             theirs, ours = os.path.join(base, name), os.path.join(SKILLS, name)
             if not os.path.isfile(os.path.join(theirs, "SKILL.md")):
                 continue
+            if os.path.isdir(ours) and name not in ours_copied:
+                continue  # the brain's own, even where a session has one of the same name
             if not os.path.isdir(ours):
                 report.append((name, "not in the brain"))
                 continue
@@ -415,6 +426,9 @@ def check_local():
 
 
 def do_check(args):
+    if not recorded():
+        print("No skill here is kept whole from another maker (skills/lists/sources.md lists none), so there's nothing to check.")
+        return 0
     sources = [s for s in load() if not args.source or s["repo"] == args.source]
     ice = frozen()
     if args.offline:

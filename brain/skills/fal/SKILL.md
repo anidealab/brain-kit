@@ -82,7 +82,7 @@ fal's prices on 13 Nov 2026, as a guide to what's cheap; they change, and `--pri
 - **Image to video keeps a look steady.** A still is cheap and quick to try again, so it's often worth making first and animating the pick.
 - **Price a model you haven't used** before planning a batch around it. Some are priced per token or per "unit", where the estimate is rougher: read the docs page's Pricing lines, and start with one run.
 - **Model names and ids change.** If an endpoint named here isn't found, search for it.
-- **A prompt for a named video model** (Seedance, Veo, MiniMax H3, Wan, LTX): write it by that model's guide in [squarezero-video-prompting](../squarezero-video-prompting/SKILL.md) (its Seedance 2.5 guide gives fal's limits too). A prompt written to the model's own rules wastes fewer paid runs.
+- **A prompt for a named video model** (Seedance, Veo, MiniMax H3, Wan, LTX): go by its section in [squarezero-video-prompting](../squarezero-video-prompting/SKILL.md). A prompt written to the model's own rules wastes fewer paid runs.
 - **A prompting skill copied in** (fal's own, or another): take its advice on models and prompts, but run every model through `run_fal.py` in the AI job, not the `genmedia` tool they name, so the key stays in the repo's secrets and the money rules hold.
 
 ## When something goes wrong

@@ -1,12 +1,12 @@
 # Copied skills: how they're kept, and the plain way
 
-Most of the brain's skills are copied from outside and kept as they came ([the skills list](../README.md) says which are which, and `skills/lists/sources.md` names each one's source). Read this when a copied skill's folder, name or links puzzle you, or when one tells you to use a tool only Claude's apps have. How to copy one in and update it: [copy-skills](SKILL.md).
+Read this when a skill tells you to use a tool only Claude's apps have, or when a skill kept whole from another maker ([lists/sources.md](../lists/sources.md) names them) puzzles you. How to bring one in: [copy-skills](SKILL.md).
 
-## How they're kept
-Kept as they came, from Anthropic first, then the companies behind the tools, then very popular collections. All are under the MIT or Apache 2.0 licence. What was changed, and nothing else: each folder's name (an Anthropic plugin's skill is `<plugin>-<skill>`, another source's `<source>-<skill>`), its `name:` line to match, and links to shared files, which are in [anthropic-plugins/](../anthropic-plugins/) (Anthropic's plugins' notes and licences) and [sources/](../sources/) (each other source's README and licence). Where a copied skill names a sibling as `superpowers:<name>`, the brain's copy is `superpowers-<name>`, and the same for the other sets. Where one asks for more reviewers, tests or checks than the core's "best guess, light checks" and "one check is enough", the core wins; how a job is split among agents is the [agent-tree skill's](../agent-tree/SKILL.md) call. An email, reply, letter or other message a skill drafts for someone outside the brain follows the core's rule on the sign-off, whatever the skill's own template says.
+## How one is kept whole
+As it came, apart from its folder's name (`<source>-<skill>`), its `name:` line to match, and links to shared files, which go in [sources/](../sources/) with the maker's README and licence. Where the core's "best guess, light checks" and "one check is enough" ask for less than the skill does, the core wins; how a job is split among agents is the [agent-tree skill's](../agent-tree/SKILL.md) call. A message it drafts for someone outside the brain follows the core's rule on the sign-off.
 
 ## Claude-only parts, and the plain way
-Some of these skills were written for Claude's apps. Any agent can do the same with these swaps.
+Some skills were written for Claude's apps. Any agent can do the same with these swaps.
 
 | When a skill says | Do this instead |
 |---|---|

@@ -1,14 +1,16 @@
 # AI, Claude and skills
 
-The brain's own skills come first, under "The brain's own": written for this brain. The rest are copied, kept as they came; where each came from, its commit and its licence are in [sources.md](sources.md). A new skill on this topic gets a line here saying when to use it, in its group.
+Adding skills, and building on Claude. A new skill on this topic gets a line here saying when to use it.
 
 ## The brain's own
-- [copy-skills](../copy-skills/SKILL.md): copy a skill in from its source, and keep copied skills up to date.
+- [copy-skills](../copy-skills/SKILL.md): bring a skill in: reading one at its source, cutting it down, or keeping it whole.
 - [apply-a-skill](../apply-a-skill/SKILL.md): save a skill someone sends as a link or one file ("apply <link>"): read it as a skill to judge, save and list it, and tell the owner what it does. Also the one-file shape for sending a skill.
+- [claude-api](../claude-api/SKILL.md): what code written from memory gets wrong on the Claude API (models, thinking, tools, caching, refusals, money), and where the current manual is. Before writing code that calls Claude.
+- [mcp-builder](../mcp-builder/SKILL.md): building an MCP server, so agents can use a tool: its SDK's traps, the current docs, and a script that tests whether a model can use it.
+- [skill-creator](../skill-creator/SKILL.md): writing and testing a skill: what goes in it, and scripts for test runs.
 
-## Copied
-- [claude-api](../claude-api/SKILL.md): build on the Claude API: models, prices, tools, caching.
-- [mcp-builder](../mcp-builder/SKILL.md): build an MCP server, so agents can use a tool.
-- [skill-creator](../skill-creator/SKILL.md): make, test and tune a skill.
-- [mattpocock-writing-for-agents](../mattpocock-writing-for-agents/SKILL.md): write notes and instructions agents follow well.
-- [claude-md-management-claude-md-improver](../claude-md-management-claude-md-improver/SKILL.md): improve a project's `CLAUDE.md`.
+## At their source, not copied
+Links to the makers' own manuals ([how to read one](../copy-skills/SKILL.md#read-one-at-its-source)).
+
+- **Improving a project's `CLAUDE.md`** (1): [claude-plugins-official/claude-md-improver](https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/claude-md-management/skills/claude-md-improver).
+- **Free Anthropic courses on using Claude** (1): [anthropics/skills/academy-guide](https://github.com/anthropics/skills/tree/HEAD/skills/academy-guide). Which course suits someone learning Claude.

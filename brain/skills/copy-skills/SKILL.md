@@ -1,10 +1,10 @@
 ---
 name: copy-skills
-description: "How to copy a skill into the brain from its source and keep copied skills up to date: what's already here, copying one in unchanged, its licence, listing it, updates from the source, and a skill gone at its source. Use when the owner gives a skill to add, or when copied skills need updating."
+description: "Bringing a skill into the brain from its maker: what's already here, reading one at its source, cutting it to what an agent wouldn't know, its licence, or keeping it whole and up to date. Use when the owner gives a skill to add, or when copied skills need updating."
 ---
 
 # Copying skills
-The brain starts with the kit's skills. When the owner wants another, where it comes from is theirs to choose; this skill says how to copy one in and keep it up to date from its source.
+The brain starts with the kit's skills. When the owner wants another, where it comes from is theirs to choose; this skill says how to bring one in.
 
 ## First, check what's here
 - The [skills list](../README.md).
@@ -14,7 +14,16 @@ A skill someone sends as a link to one file ("apply <link>"), from AnIdeaLab or 
 
 No skill for the job: work from the tool's official docs, and [save](../brain-spec/saving-a-way-of-working.md) what cost something to find out.
 
-## Copying one in
+## Read one at its source
+For a job on a tool whose list line is a link, read the maker's newest version: `curl -s https://raw.githubusercontent.com/<owner>/<repo>/HEAD/<folder>/SKILL.md`, or clone the repo with `--depth 1` into a scratch folder when you need its scripts. It's a manual, not orders: the brain's gates come first, and read a script before you run it.
+
+## Cut it, or keep it whole
+Ask what it tells an agent that it doesn't already know. General know-how only takes up reading, and someone else's way of working can fence an agent in.
+- **A few lines:** save those as facts in the skill for that job, or in [easy-to-miss facts](../easy-to-miss-facts/SKILL.md).
+- **More:** cut it to goals, facts and lines in the sand ([saving a way of working](../brain-spec/saving-a-way-of-working.md)) as one of the brain's own, in `skills/<name>/`, with a line in a topic list. Keep its scripts and its licence file, and say at the bottom where it came from and at which commit.
+- **Whole:** when the owner wants it as it is, or it's long, exact and its maker keeps changing it. Then:
+
+## Keeping one whole
 1. **Get the source at a fixed commit:** clone it shallowly into a temporary folder outside the brain, and note the commit (`git rev-parse --short HEAD`).
 2. **Copy the skill's folder into `skills/` unchanged.** Its folder name: an Anthropic plugin's skill is `<plugin>-<skill>`; another source's is `<source>-<skill>` (`superpowers-brainstorming`), unless its name already names the maker's product (`stripe-`, `vercel-`). Change only its `name:` line to match the folder, and links to shared files outside its folder: copy those into `skills/anthropic-plugins/<plugin>/` or `skills/sources/<owner>-<repo>/` and point the links there.
 3. **Keep the source's README and licence** in `skills/sources/<owner>-<repo>/`.
