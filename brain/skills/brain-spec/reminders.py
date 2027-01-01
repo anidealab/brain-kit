@@ -42,6 +42,7 @@ has a heading for that day in the owner's time zone.
 It starts with one line saying which computer the session is on, from devices.py, then one saying who
 the owner is and what time it is where they live, from the core's first line ("<Name>'s second brain"),
 their note in knowledge/people/ and the time zone, so every session knows both without being told again.
+A tidy-up that keeps being missed is asked about more firmly: see missed(). It still never runs without a yes.
 Try it: python3 skills/brain-spec/reminders.py --now 2026-10-24T03:00Z
 """
 import os
@@ -60,6 +61,7 @@ DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]  # weekday() counts Mon
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 DATE = r"(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})"
 HEADING = re.compile(r"^##\s+" + DATE, re.M)
+SKIPPED = re.compile(r"\W*skip", re.I)  # what follows the date in "## 25 Oct 2026: skipped (owner)"
 WHEN = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\s+(\d{1,2}):(\d{2})", re.I)
 MONTHLY = re.compile(r"\bfirst\s+(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b.*?(\d{1,2}):(\d{2})", re.I)
 DAILY = re.compile(r"\b(?:daily|every\s+day)\b.*?(\d{1,2}):(\d{2})", re.I)
@@ -193,6 +195,37 @@ def last_logged(path, today):
     return max(dates) if dates else None
 
 
+def last_run(path, today):
+    """The newest date heading in a log that isn't a skip, up to tomorrow (UTC), or None."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return None
+    dates = [to_date(*m.groups()) for m in map(HEADING.match, lines)
+             if m and not SKIPPED.match(m.string[m.end():])]
+    return max((d for d in dates if d is not None and d <= today + timedelta(days=1)), default=None)
+
+
+def missed(row, due, ran, now):
+    """How far a tidy-up has been let go: (0, 1 or 2, whole weeks). A skipped week doesn't start the count again.
+    Weekly: 1 at two weeks since it last ran, 2 at three. Monthly: 1 at two weeks past the first one missed, 2 at four.
+    One that never ran counts from the row's "from" date; with neither, it has only just fallen due."""
+    since = ran or row["start"]
+    if since is None:
+        return 0, 0
+    if row["monthly"]:
+        while True:
+            before = latest_due_monthly(due - timedelta(minutes=1), row["weekday"], row["hour"], row["minute"], row["months"])
+            if before >= due or before.date() <= since:
+                break
+            due = before
+        days = (now.date() - due.date()).days
+        return (2 if days >= 28 else 1 if days >= 14 else 0), days // 7
+    days = (now.date() - since).days
+    return (2 if days >= 21 else 1 if days >= 14 else 0), days // 7
+
+
 def plain(cell):
     """A table cell as plain text: links become their words, bold marks go."""
     return LINK.sub(r"\1", cell).replace("**", "").replace("`", "").strip()
@@ -300,7 +333,7 @@ def main(argv):
     if who:
         print(who)
     rows, problems = read_reminders()
-    due_lines, due_rows, nudge_lines = [], [], []
+    due_lines, tidy_levels, nudge_lines = [], [], []
     zone = f"{ZONE_NAME} time" if ZONE is not None else "this computer's time"
     for r in rows:
         if r["daily"]:
@@ -321,11 +354,19 @@ def main(argv):
         if r["nudge"]:
             nudge_lines.append(f"- {r['name']} ({r['owner']}): {r['what']} Log: {log}.")
             continue
-        due_rows.append(r)
+        behind = ""
+        if "audit" in (r["what"] + r["name"] + r["log"]).lower() or "tidy" in r["name"].lower():
+            ran = last_run(r["log"], now.date())
+            level, weeks = missed(r, due, ran, now)
+            tidy_levels.append(level)
+            if level:
+                behind = (f" MISSED, {'firmest' if level == 2 else 'firmer'} wording: "
+                          + (f"{weeks} weeks past due" if r["monthly"] else f"{weeks} weeks without one")
+                          + (f", last run {ran.day} {ran:%b %Y}." if ran else ", and it has never run."))
         due_lines.append(
             f"- {r['name']} ({r['owner']}): due {local:%A} {local.day} {local:%b %Y}, {local:%H:%M} {zone} "
             f"[UTC date {due.day} {due:%b %Y}]. What runs: {r['what']}. "
-            f"Log: {log}; {newest}.")
+            f"Log: {log}; {newest}.{behind}")
     if due_lines:
         print(
             "Reminders due, from knowledge/systems/routines.md. The brain's rule: a reminder is not a "
@@ -338,14 +379,27 @@ def main(argv):
             "this if the owner didn't start this session (a scheduled run or another agent's session), "
             "or if, after you pull, the log has an entry dated on or after the UTC date given."
         )
-        if any("audit" in (r.get("what", "") + r.get("name", "") + r.get("log", "")).lower() or "tidy" in r.get("name", "").lower()
-               for r in due_rows):
+        if tidy_levels:
             print(
-                "For the weekly tidy-up or the monthly deep audit, keep it to one short, friendly line, not a chore or a "
+                "For a tidy-up, weekly or monthly, keep it to one short, friendly line, not a chore or a "
                 "warning (\"audit\" can sound like a chore): call it a tidy-up, say it keeps their brain's "
                 "answers sharp and is worth it if answers have felt a bit off lately, that it only tidies their notes, "
                 "and that \"not now\" is fine. Example: \"Your weekly tidy-up is due: it keeps answers sharp, handy if "
                 "things have felt a bit off. Want me to run it, or leave it for now?\""
+            )
+        if 1 in tidy_levels:
+            print(
+                "Where a tidy-up says MISSED, firmer wording: say how long it's been and that you'd do it today. Example: "
+                "\"It's been two weeks since your brain's last tidy-up, and notes drift out of date without one. I'd do "
+                "it today. Shall I run it?\""
+            )
+        if 2 in tidy_levels:
+            print(
+                "Where a tidy-up says MISSED, firmest wording: make it the first thing in your reply, say how long it's "
+                "been and what it costs them, and recommend running it before anything else. Example: \"Your brain hasn't "
+                "been tidied in three weeks. Out-of-date notes build up, and that's when I start getting things wrong. "
+                "I recommend we do it now, before anything else. Shall I?\" Still plain and kind, never a telling-off; "
+                "if they say no, leave it and get on with what they asked."
             )
     if nudge_lines:
         print(
