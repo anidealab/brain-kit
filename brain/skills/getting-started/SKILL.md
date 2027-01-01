@@ -1,6 +1,6 @@
 ---
 name: getting-started
-description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for (from a full scan of their computer's documents, the recommended way, or from what they tell you if they'd rather not), write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, say the brain gets a weekly tidy-up and a monthly deep audit, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
+description: "The first session in a new brain, made from the template with nothing installed or by the installer: welcome the owner, learn who they are and what they want the brain for (from a full scan of their computer's documents, the recommended way, or from what they tell you if they'd rather not), write their first notes, offer to connect their computer or test it (the Claude app first, the runner and Obsidian as extras), send the cloud setup's one approval, show them skills and where keys go, say the brain gets a weekly tidy-up and a monthly deep tidy-up, ask about files to bring in, and mark the brain set up. Use when the core says the brain is new, or when the owner asks to redo their setup."
 ---
 
 # Getting started

@@ -15,5 +15,5 @@ How, with examples: [the brain spec](../../skills/brain-spec/SKILL.md#saving-kno
 <!-- index:start -->
 - [the-brain/](the-brain/README.md): Brain-wide decisions: the owner's rules and defaults for every agent, and how the brain runs. Read before changing how the brain works or setting a rule for everyone. [the-brain]
 
-- [rules](rules.md): The rules table: every rule outside the core that limits what agents can do, whether the owner has confirmed it, and their words. Read before writing a rule like that, and in the monthly deep audit. [the-brain]
+- [rules](rules.md): The rules table: every rule outside the core that limits what agents can do, whether the owner has confirmed it, and their words. Read before writing a rule like that, and in the monthly deep tidy-up. [the-brain]
 <!-- index:end -->

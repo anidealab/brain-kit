@@ -7,7 +7,7 @@ tells them, and they decide whether to run it. Each reminder is a row in the
 table in knowledge/systems/routines.md whose Kind is "Reminder":
 - its When cell gives a weekday and a time in the owner's time zone, like "Saturdays 05:00",
   or the first of a weekday in each month, like "First Saturday of each month, 06:00" (for
-  the monthly deep audit), or only in some months, like "First Saturday of June and
+  the monthly deep tidy-up), or only in some months, like "First Saturday of June and
   December, 06:00", and can add "from 24 Oct 2026" for the first time it's due, or "from two
   weeks after 24 Oct 2026" (the deep audit's row, so a new brain isn't asked for one in its first days);
 - its Log cell links to a note with one heading per run (or skipped week), newest

@@ -1,5 +1,5 @@
 ---
-about: "The brain itself: how it was started, the job sizes agents have learned, and the logs of the weekly tidy-up and the monthly deep audit. Read for the brain's overall state or before changing how it works."
+about: "The brain itself: how it was started, the job sizes agents have learned, and the logs of the weekly tidy-up and the monthly deep tidy-up. Read for the brain's overall state or before changing how it works."
 tags: [the-brain]
 updated: {KIT_DATE}
 ---
@@ -16,7 +16,7 @@ It was started on {KIT_DATE} from the AnIdeaLab brain kit: the core, both librar
 - [reports/](reports/README.md): The weekly reports for the owner, one per weekly tidy-up. Read for what happened in a past week, or before writing the next report. [the-brain]
 
 - [audit-log](audit-log.md): One entry per weekly tidy-up, newest first; the session-start reminder reads its date headings. Read before running a tidy-up, or to see what the last one found. [the-brain]
-- [deep-audit-log](deep-audit-log.md): One entry per monthly deep audit, newest first; the session-start reminder reads its date headings. Read before running a deep audit, or to see what the last one found. [the-brain]
+- [deep-audit-log](deep-audit-log.md): One entry per monthly deep tidy-up, newest first; the session-start reminder reads its date headings. Read before running a deep audit, or to see what the last one found. [the-brain]
 - [job-sizes-older](job-sizes-older.md): Job sizes' older lines, moved here word for word when the main note passed five lines, so it stays short. Read for how a kind of job has sized in the past. [the-brain]
 - [job-sizes](job-sizes.md): Jobs that turned out much bigger or smaller than the size an agent gave them, one dated line each, so sizes get truer for this owner. Read the newest lines before sizing a job in guide mode. [the-brain]
 - [tier-log](tier-log.md): What each model tier handled: one dated line per try of a piece of work on a cheaper tier than the chat's, and how it went, so plans pick tiers from what happened. Read the newest lines before giving a piece to a cheaper model (the agent-tree skill). [the-brain]

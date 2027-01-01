@@ -1,4 +1,6 @@
-# The monthly deep audit
+# The monthly deep tidy-up
+
+**Call it that to the owner:** "audit" can sound like a chore. This page, its log and the notes that point here keep the older name, "deep audit".
 
 The brain has two levels of audit. The [weekly tidy-up](SKILL.md) is cheap: scripts and cards, not notes. This monthly one reads notes in full, to catch what only reading does: rules that clash without linking, and a removed rule surviving in other words. It uses more of the owner's plan, so it comes once a month. With a connected computer it also lists the brain's folder on the computer by size, so the owner can clear what's finished with before it fills the drive (step 3).
 
